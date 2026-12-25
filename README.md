@@ -13,6 +13,10 @@ TabRecorder 可以录制你指定的 Chrome 标签页，将有声视频、独立
 | 临时录一次 | [下载单文件版](https://github.com/jiejiejlj/tabrecorder/releases/latest/download/tabrecorder.html)，用桌面版 Chrome 打开。 |
 | 经常录制 | [下载扩展 ZIP](https://github.com/jiejiejlj/tabrecorder/releases/latest/download/tabrecorder-extension.zip)，解压到固定位置，再按下方步骤安装。 |
 
+上方链接始终指向最新正式版。想试用新功能，可在 [dev 的 CI 记录](https://github.com/jiejiejlj/tabrecorder/actions/workflows/ci.yml?query=branch%3Adev+event%3Apush)中打开最近一次成功的开发版构建，登录 GitHub 后下载 Artifacts 中的 `tabrecorder-dev-…`。附件保留 14 天。解压后可直接打开 HTML，或继续解压其中的扩展 ZIP。
+
+录制台顶部显示版本号。带 `-dev` 的是开发版，带 `-rc.1` 等后缀的是候选版。重要录制建议使用正式版。
+
 ![TabRecorder 录制本地演示课件及实时声音](assets/recording.png)
 
 ## 切换语言 / Language
@@ -65,7 +69,7 @@ Use the language menu in the top right to switch between English and 简体中�
 
 扩展由原生 JavaScript、HTML 和 CSS 组成，可以直接加载 `extension/` 开发。修改后，在扩展管理页点击「重新加载」，再打开录制台。用 Python 3.10 或更新版本运行 `python tools/build.py`，即可同步单文件版并在 `dist/` 生成发布文件。录制时不需要 Python。
 
-欢迎提交改进。请从 `main` 创建短期分支，按[贡献指南](CONTRIBUTING.md)检查后发起 Pull Request。合并到 `main` 不会更新下载文件，正式版本通过 [GitHub Releases](https://github.com/jiejiejlj/tabrecorder/releases) 发布。
+欢迎提交改进。日常开发从 `dev` 创建短期分支，按[贡献指南](CONTRIBUTING.md)检查后向 `dev` 发起 Pull Request。`main` 保留正式版代码。合并到 `main` 后，维护者推送正式版本标签才会更新 [GitHub Releases](https://github.com/jiejiejlj/tabrecorder/releases) 的下载文件。
 
 | 路径 | 内容 |
 | --- | --- |

@@ -105,14 +105,30 @@ def build_locales(check):
     return files
 
 
-def build(*, check=False):
-    DIST.mkdir(exist_ok=True)
-    manifest = json.loads(read("manifest.json"))
-    version = manifest["version"]
-    if (not re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,5}){2}", version)
+def version_numbers(version):
+    if (not isinstance(version, str)
+            or not re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,5}){2}", version)
             or version == "0.0.0"
             or any(str(int(n)) != n or int(n) > 65535 for n in version.split("."))):
         raise ValueError(f"Invalid Chrome extension version (expected X.Y.Z): {version!r}")
+    return tuple(map(int, version.split(".")))
+
+
+def display_version(manifest):
+    version = manifest["version"]
+    version_numbers(version)
+    if "version_name" not in manifest:
+        return version
+    name = manifest["version_name"]
+    if not isinstance(name, str) or not re.fullmatch(re.escape(version) + r"-(dev|rc\.[1-9][0-9]*)", name):
+        raise ValueError(f"Expected {version}-dev or {version}-rc.N, got {name!r}")
+    return name
+
+
+def build(*, check=False):
+    DIST.mkdir(exist_ok=True)
+    manifest = json.loads(read("manifest.json"))
+    version = display_version(manifest)
 
     # Keep the unpacked extension usable without running a build at startup.
     page = EXT / "recorder.html"
