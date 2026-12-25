@@ -9,7 +9,8 @@ import re
 ROOT = Path(__file__).resolve().parent.parent
 EXT = ROOT / "extension"
 DIST = ROOT / "dist"
-SCRIPTS = ("locales.generated.js", "i18n.js", "recorder.js")
+SCRIPTS = ("locales.generated.js", "i18n.js", "asr-core.js", "asr.js", "recorder.js")
+ASR_FILES = ("asr-worker.js", "vendor/sherpa.js", "vendor/NOTICES.txt")
 
 
 def read(name):
@@ -35,13 +36,22 @@ def standalone():
         "'data:text/javascript;charset=utf-8,' + encodeURIComponent("
         + json.dumps(processor, ensure_ascii=False) + ")",
     )
+    # The file: worker has no network access. Supply the same local code as the extension.
+    worker = replace_once(read("asr-worker.js"), "importScripts('asr-core.js','vendor/sherpa.js');",
+                          read("asr-core.js") + "\n" + read("vendor/sherpa.js"))
+    inline = json.dumps(worker, ensure_ascii=False).replace("<", r"\u003c")
+    code = replace_once(code, "chrome.runtime.getURL('asr-worker.js')",
+                        "URL.createObjectURL(new Blob([" + inline + "],{type:'text/javascript'}))")
     policy = (
-        "default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; "
+        "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data:; "
+        "worker-src blob: data:; style-src 'unsafe-inline'; "
         "media-src blob: mediastream:; img-src data:; object-src 'none'; "
         "base-uri 'none'; form-action 'none'"
     )
     icon = base64.b64encode((EXT / "icons/icon32.png").read_bytes()).decode("ascii")
-    page = replace_once(page, "<!doctype html>", "<!doctype html>\n<!--\n" + read("LICENSE") + "\n-->")
+    notices = read("vendor/NOTICES.txt").replace("-->", "-- >")
+    page = replace_once(page, "<!doctype html>", "<!doctype html>\n<!--\n" + read("LICENSE") + "\n"
+                        + notices + "\n-->")
     page = replace_once(page, '<link rel="stylesheet" href="studio.css">',
                         f'<meta http-equiv="Content-Security-Policy" content="{policy}">\n<style>\n{css}\n</style>')
     page = replace_once(page, 'href="icons/icon32.png"', f'href="data:image/png;base64,{icon}"')
@@ -140,7 +150,7 @@ def build(*, check=False):
     sync(EXT / "LICENSE", (ROOT / "LICENSE").read_bytes(), check)
     files = {
         "manifest.json", "LICENSE", "launch.js", "recorder.html", *SCRIPTS,
-        "pcm-worklet.js", "studio.css", *manifest["icons"].values(), *build_locales(check),
+        "pcm-worklet.js", "studio.css", *ASR_FILES, *manifest["icons"].values(), *build_locales(check),
     }
     archive = DIST / "tabrecorder-extension.zip"
     with ZipFile(archive, "w") as out:

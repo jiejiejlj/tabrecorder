@@ -46,6 +46,25 @@
     <div class="caption"><label for="output" data-i18n="output.title"></label><button type="button" popovertarget="filesHelp" data-i18n-aria-label="help.files.label">?</button></div>
     <select id="output"><option value="both" data-i18n="output.both"></option><option value="video" data-i18n="output.video"></option><option value="wav" hidden data-i18n="output.wav"></option></select>
    </section>
+   <section class="transcription">
+    <div class="flex">
+     <div class="caption"><label for="transcribe" data-i18n="asr.title"></label><button type="button" popovertarget="asrHelp" data-i18n-aria-label="asr.help">?</button></div>
+     <input type="checkbox" role="switch" id="transcribe" autocomplete="off" aria-controls="modelOptions">
+    </div>
+    <div id="modelOptions" hidden>
+     <p class="minor" id="modelStatus" role="status"></p>
+     <div id="modelImport">
+      <p class="minor" data-i18n="asr.importHint"></p>
+      <label class="remember"><input id="rememberModel" type="checkbox" autocomplete="off"><span data-i18n="asr.remember"></span></label>
+      <input id="modelFiles" type="file" accept=".bin,.onnx,.txt" multiple hidden>
+      <div class="actions">
+       <button type="button" id="chooseModel" data-i18n="asr.import"></button>
+       <a href="https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-bilingual-zh-en-2023-02-16.tar.bz2" target="_blank" rel="noreferrer" data-i18n="asr.download"></a>
+      </div>
+     </div>
+     <button type="button" id="forgetModel" hidden data-i18n="asr.forget"></button>
+    </div>
+   </section>
    <section class="output" aria-live="polite" aria-atomic="true">
     <div class="flex">
      <div class="caption"><h2 data-i18n="output.estimate"></h2><button type="button" popovertarget="outputHelp" data-i18n-aria-label="help.output.label">?</button></div>
@@ -53,6 +72,7 @@
     </div>
     <div class="fileRow" id="videoFile"><span class="badge" id="videoFormat"></span><span data-i18n="output.video"></span><span class="mono" id="videoSize"></span></div>
     <div class="fileRow" id="wavFile"><span class="badge">WAV</span><span id="wavLabel"></span><span class="mono" id="wavSize"></span></div>
+    <p id="textFiles" class="minor" hidden data-i18n="asr.extra"></p>
    </section>
    <section id="videoOptions">
     <h2 data-i18n="video.settings"></h2>
@@ -130,6 +150,15 @@
    <div class="spec"><span id="sumRate"></span><span id="sumCh"></span><span id="sumBits"></span></div>
    <p id="audioDescription"></p>
   </div>
+  <section id="live" class="transcript" hidden>
+   <div class="flex">
+    <h2 data-i18n="asr.title"></h2>
+    <button type="button" class="copyText" data-i18n="asr.copy" disabled></button>
+   </div>
+   <div class="cues" tabindex="0" data-i18n-aria-label="asr.title" role="log"></div>
+   <p id="draft"></p>
+   <p id="liveStatus" class="minor" role="status"></p>
+  </section>
   <div class="counter"><div id="clock">00:00:00</div><div class="bars"><div class="flex"><span>−60</span><span id="meterText"></span><span>0</span></div><div class="bar"><i id="level"></i></div></div></div>
   <div class="timing flex"><span id="remaining"></span><span class="mono" id="size"></span></div>
   <div class="flex" id="sources" hidden><span data-i18n="audio.tab"></span><span id="micState" role="status"></span></div>
@@ -167,6 +196,13 @@
   <details open>
    <summary><span class="sessionName"></span><span class="sessionInfo"></span><span class="progress"></span></summary>
    <p class="minor report"></p>
+   <section class="transcript" hidden>
+    <div class="flex">
+     <h2 data-i18n="asr.title"></h2>
+     <button type="button" class="copyText" data-i18n="asr.copy"></button>
+    </div>
+    <div class="cues" tabindex="0" role="region" data-i18n-aria-label="asr.title"></div>
+   </section>
    <div class="fileList"></div>
    <div class="players"></div>
   </details>
@@ -191,6 +227,11 @@
  <b data-i18n="help.mode.title"></b>
  <p data-i18n="help.mode.screen"></p>
  <p data-i18n="help.mode.meeting"></p>
+</div>
+<div id="asrHelp" popover>
+ <b data-i18n="asr.title"></b>
+ <p data-i18n="asr.explain"></p>
+ <p data-i18n="asr.privacy"></p>
 </div>
 <div id="micHelp" popover>
  <b data-i18n="help.mic.title"></b>
@@ -260,6 +301,8 @@
 </div>
 <script src="locales.generated.js"></script>
 <script src="i18n.js"></script>
+<script src="asr-core.js"></script>
+<script src="asr.js"></script>
 <script src="recorder.js"></script>
 </body>
 </html>

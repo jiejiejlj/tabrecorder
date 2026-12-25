@@ -25,7 +25,7 @@
     "service_worker": "launch.js"
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'none'; script-src 'self'; worker-src 'self'; object-src 'none'; style-src 'self'; img-src 'self'; media-src 'self' blob: mediastream:; connect-src 'none'; base-uri 'none'; form-action 'none';"
+    "extension_pages": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; style-src 'self'; img-src 'self'; media-src 'self' blob: mediastream:; connect-src 'none'; base-uri 'none'; form-action 'none';"
   },
   "short_name": "TabRecorder",
   "homepage_url": "https://github.com/jiejiejlj/tabrecorder"
