@@ -139,7 +139,7 @@
   <div class="folder">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>
    <div class="destination">
-    <div><span class="caption"><b id="destinationLabel">保存方式</b><button type="button" popovertarget="saveHelp" aria-label="保存方式说明">?</button></span> <span id="destination"></span></div>
+    <div><span class="caption"><b>保存位置</b><button type="button" popovertarget="saveHelp" aria-label="保存位置说明">?</button></span> <span id="destination"></span></div>
     <p class="minor" id="saveTip"></p>
    </div>
    <div class="actions" id="folderActions"><button type="button" id="folder">选择文件夹</button><button id="unset" type="button" hidden>改为手动下载</button></div>
@@ -153,7 +153,28 @@
   </div>
  </section>
 </div>
-<section class="panel result" id="result" hidden><h2>录制结果</h2><p class="minor" id="report"></p><div id="files"></div><video id="review" controls playsinline hidden></video><audio id="reviewWav" controls hidden></audio></section>
+<section class="panel result" id="result" aria-labelledby="resultsTitle" hidden>
+ <div class="flex"><h2 id="resultsTitle">录制结果</h2><span class="minor" id="resultCount" role="status"></span></div>
+ <p class="minor">仅保留在本页。刷新或关闭后列表会清空，请先确认下载完成。移除记录不会删除磁盘上的文件。</p>
+ <div id="recordings"></div>
+</section>
+<template id="recording">
+ <article class="recording">
+  <details open>
+   <summary><span class="sessionName"></span><span class="sessionInfo"></span><span class="progress"></span></summary>
+   <p class="minor report"></p>
+   <div class="fileList"></div>
+   <div class="players"></div>
+  </details>
+  <button type="button" class="remove">移除记录</button>
+ </article>
+</template>
+<template id="file">
+ <div class="files">
+  <div><b></b><p class="minor"><span class="info"></span>　<span class="fileState"></span></p></div>
+  <button type="button" class="save"></button>
+ </div>
+</template>
 <details><summary>第一次录制要注意什么？</summary>
 <ol>
 <li>点击扩展图标可回到已打开的录制台。在同一浏览器中打开回放，暂停在起点，收起不需要的聊天和通知。建议先试录 30 秒，检查声音和画面细节。</li>
@@ -224,8 +245,9 @@
 </div>
 <div id="saveHelp" popover>
  <b>保存到哪里？</b>
- <p>短片可在停止后手动下载。浏览器会暂存录制数据，长时间录制可能受内存或磁盘空间限制。</p>
- <p>长录制建议先选文件夹。录制时会分块写入临时文件，停止后完成保存。开始录制后不能更换文件夹。</p>
+ <p>默认在停止后逐个点击下载，位置由 Chrome 决定，通常是系统的“下载”文件夹。若开启了下载前询问，按浏览器提示选择位置。</p>
+ <p>本页可暂存多次录制，刷新或关闭后清空。录制台无法确认浏览器下载是否完成，请在 Chrome 中检查。</p>
+ <p>长录制建议先选文件夹，录制时分块写入，停止后完成保存，无需再下载。开始后不能更换文件夹。</p>
 </div>
 <div id="recordHelp" popover>
  <b>怎样共享标签页？</b>

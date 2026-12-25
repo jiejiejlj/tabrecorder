@@ -191,7 +191,8 @@ const formats=[
  ['webm','video/webm;codecs=vp9,opus'],['webm','video/webm;codecs=vp8,opus'],
  ['webm','video/webm']
 ];
-let folder=null,active=null,urls=[],unsaved=new Set();
+const modeNames={screen:'录屏',audio:'录音',meeting:'会议'};
+let folder=null,active=null;
 function config(){
  const mode=document.querySelector('input[name=mode]:checked').value;
  const meeting=mode==='meeting',output=$('output').value;
@@ -220,7 +221,7 @@ function ready(c=config()){
  $('limitLabel').textContent=running?'初始时长':'录制时长';
  $('folderActions').hidden=!!active||!window.showDirectoryPicker;
  $('saveTip').textContent=folder?'分块写入文件夹，完成保存后再关闭。':
-  active?'请在录制结束后下载文件。':window.showDirectoryPicker?'长时间录制建议先选择文件夹。':'当前浏览器仅支持手动下载，建议先试录短片。';
+  active?'录制结束后请逐个点击下载。':'停止后手动下载，通常保存在系统的“下载”文件夹。';
  return can&&c.limit>0;
 }
 function settings(){
@@ -229,8 +230,7 @@ function settings(){
  $('size').textContent='0.0 MB';
  $('meterText').textContent='音频电平';
  const c=config(),can=ready(c);
- $('destinationLabel').textContent=folder?'保存位置':'保存方式';
- $('destination').textContent=folder?'「'+folder.name+'」':'停止后手动下载';
+ $('destination').textContent=folder?'「'+folder.name+'」':'浏览器默认下载位置';
  $('folder').textContent=folder?'更换文件夹':'选择文件夹';
  $('unset').hidden=!folder;
  refreshOptions(c);
@@ -285,30 +285,81 @@ class Sink{
   if(this.out)await this.out.abort().catch(()=>{});
  }
 }
-function clearResults(){
- for(const id of ['review','reviewWav']){
-  const p=$(id);p.pause();p.removeAttribute('src');p.load();p.hidden=true;
+// 结果只属于当前页面。每份文件有独立的下载状态和一个可释放的预览地址。
+function updateResults(entry){
+ const list=$('recordings');
+ if(entry){
+  const pending=entry.querySelectorAll('.pending').length;
+  const progress=entry.querySelector('.progress');
+  progress.textContent=pending?pending+' 个待下载':entry.querySelector('.saved')?'已存入文件夹':'已发起下载';
+  progress.classList.toggle('waiting',pending>0);
  }
- for(const u of urls)URL.revokeObjectURL(u);
- urls=[];unsaved.clear();$('result').hidden=true;$('files').replaceChildren();
+ const count=list.childElementCount,pending=list.querySelectorAll('.pending').length;
+ $('resultCount').textContent='本页 '+count+' 次录制'+(pending?' · '+pending+' 个文件待下载':'');
+ $('result').hidden=!count;
 }
-function showFile(s,blob){
- const url=URL.createObjectURL(blob);urls.push(url);
- const item=document.createElement('div');item.className='files';
- const about=document.createElement('div'),name=document.createElement('b'),sub=document.createElement('p');
- name.textContent=s.name;sub.className='minor';
- const info=size(blob.size)+(s.wav?'　'+formatText(s.session.c.fmt):'');
- sub.textContent=info+(s.handle?'　已保存到「'+s.session.dir.name+'」':'　尚未下载');
- about.append(name,sub);
- const a=document.createElement('a');a.className='save';a.download=s.name;a.href=url;
- a.textContent=(s.handle?'另存':'下载')+' '+s.ext.toUpperCase();
- if(!s.handle)unsaved.add(s.name);
- a.onclick=()=>{unsaved.delete(s.name);if(!s.handle)sub.textContent=info+'　已请求下载，请确认文件已保存'};
- item.append(about,a);$('files').append(item);
- if(s.wav&&s.session.part>1){
-  const player=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=url;about.append(player);
- }else{const player=$(s.wav?'reviewWav':'review');player.src=url;player.hidden=false}
+function addFile(entry,s,blob){
+ const row=$('file').content.firstElementChild.cloneNode(true);
+ const button=row.querySelector('.save');
+ const ext=s.ext.toUpperCase();
+ row.querySelector('b').textContent=s.name;
+ row.querySelector('.info').textContent=size(blob.size)+(s.wav?'　'+formatText(s.session.c.fmt):'');
+ row.querySelector('.fileState').textContent=s.handle?'已保存到「'+s.session.dir.name+'」':'待下载';
+ row.classList.add(s.handle?'saved':'pending');
+ button.textContent=(s.handle?'下载副本':'下载')+' '+ext;
+ button.dataset.url=URL.createObjectURL(blob);
+ entry.querySelector('.fileList').append(row);
+ const player=document.createElement(s.wav?'audio':'video');
+ player.controls=true;player.preload='none';player.playsInline=true;
+ player.setAttribute('controlslist','nodownload');
+ player.setAttribute('aria-label','预览 '+s.name);
+ player.src=button.dataset.url;
+ if(s.wav&&s.session.part>1)row.firstElementChild.append(player);
+ else entry.querySelector('.players').append(player);
 }
+function addRecording(r,files,report){
+ const entry=$('recording').content.firstElementChild.cloneNode(true);
+ const title=modeNames[r.c.mode]+'　'+r.date.toLocaleString('zh-CN',{hour12:false});
+ entry.querySelector('.sessionName').textContent=title;
+ entry.querySelector('.sessionInfo').textContent=clock(r.frames/r.c.fmt.rate)+' · '+files.length+' 个文件'+(r.c.mic?' · 含麦克风':'');
+ entry.querySelector('.report').textContent=report;
+ entry.querySelector('.remove').setAttribute('aria-label','移除记录 '+title);
+ for(const {sink,blob} of files)addFile(entry,sink,blob);
+ for(const group of $('recordings').querySelectorAll('details[open]'))group.open=false;
+ $('recordings').prepend(entry);
+ updateResults(entry);
+}
+function downloadFile(button){
+ const row=button.closest('.files');
+ const name=row.querySelector('b').textContent;
+ const saved=row.classList.contains('saved');
+ const warning=row.classList.contains('requested')?'已发起过下载，请先检查浏览器的下载记录。':
+  saved?'已保存到所选文件夹。':'';
+ if(warning&&!confirm('「'+name+'」'+warning+'仍要再下载一份吗？'))return;
+ const link=document.createElement('a');
+ link.href=button.dataset.url;link.download=name;link.click();
+ row.classList.remove('pending');row.classList.add('requested');
+ if(!saved)row.querySelector('.fileState').textContent='已发起下载，请在浏览器中确认';
+ button.textContent='再次下载 '+name.split('.').pop().toUpperCase();
+ updateResults(row.closest('.recording'));
+}
+function removeRecording(entry){
+ const warning=entry.querySelector('.pending')?'还有文件未下载，移除后将无法找回。':'请确认文件已保存。';
+ if(!confirm(warning+'移除本次录制的预览和下载入口吗？已保存的文件不受影响。'))return;
+ for(const player of entry.querySelectorAll('video,audio')){
+  player.pause();player.removeAttribute('src');player.load();
+ }
+ for(const button of entry.querySelectorAll('.save'))URL.revokeObjectURL(button.dataset.url);
+ entry.remove();updateResults();
+ if(!active&&$('result').hidden)settings();
+}
+$('recordings').onclick=e=>{
+ if(e.target.matches('.save'))downloadFile(e.target);
+ if(e.target.matches('.remove'))removeRecording(e.target.closest('.recording'));
+};
+$('recordings').addEventListener('toggle',e=>{
+ if(!e.target.open)for(const player of e.target.querySelectorAll('audio,video'))player.pause();
+},true);
 function micStatus(selected,track){
  const live=track?.readyState==='live';
  $('toggleMic').hidden=!live;
@@ -436,15 +487,15 @@ async function end(r,reason='录制结束'){
   if(!s.result)return s.close();
   const result=await s.result;if(result.error)throw result.error;return result.file;
  }));
- const problems=r.failure?[r.failure]:[];let ok=0;
+ const problems=r.failure?[r.failure]:[],files=[];
  for(let i=0;i<final.length;i++){
   const s=r.sinks[i],f=final[i];
-  if(f.status==='fulfilled'){showFile(s,f.value);ok++}
+  if(f.status==='fulfilled')files.push({sink:s,blob:f.value});
   else{await s.abort();problems.push(s.ext.toUpperCase()+' 未完整保存，'+f.reason.message)}
  }
- const summary=problems.length?problems.join('。'):r.dir?'已保存到「'+r.dir.name+'」。建议检查画面、声音和结束位置。':'请分别下载下方文件，确认已保存后再关闭本页。';
- $('result').hidden=!ok;
- $('report').textContent=clock(r.frames/r.c.fmt.rate)+'　'+reason+'。'+(r.sound?'':'未检测到明显声音。')+summary;
+ const ok=files.length>0;
+ const summary=problems.length?problems.join('。'):r.dir?'已保存到「'+r.dir.name+'」。建议检查画面、声音和结束位置。':'请在下方逐个下载文件，确认保存后再关闭本页。';
+ if(ok)addRecording(r,files,reason+'。'+(r.sound?'':'未检测到明显声音。')+problems.join('。'));
  $('previewTitle').textContent=ok?'录制已结束':'没有生成可用文件';
  $('previewHint').textContent=ok?'在本页下方检查录制结果。':'请检查浏览器权限和磁盘空间。';
  $('meterText').textContent='已停止';$('level').style.width='0%';$('size').textContent=size(r.sinks.reduce((a,s)=>a+s.n,0));
@@ -457,10 +508,9 @@ async function end(r,reason='录制结束'){
 }
 async function start(){
  if(active||!ready())return;
- if(unsaved.size&&!confirm('上一场还有文件没有下载，新录制会替换之前的试听内容。仍要继续吗？'))return;
- for(const id of ['review','reviewWav'])$(id).pause();
+ for(const player of $('recordings').querySelectorAll('audio,video'))player.pause();
  const c=config(),date=new Date(),stamp=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,19).replace('T','_').replaceAll(':','');
- const r=active={c,dir:folder,name:'回放_'+stamp+'_'+crypto.randomUUID().slice(0,6),sinks:[],frames:0,blocks:[],sound:0,part:0};
+ const r=active={c,date,dir:folder,name:modeNames[c.mode]+'_'+stamp+'_'+crypto.randomUUID().slice(0,6),sinks:[],frames:0,blocks:[],sound:0,part:0};
  ready();label('busy','选择共享来源','请只选择要录制的标签页，并勾选共享标签页音频。');
  try{
   const p=c.profile;
@@ -490,7 +540,14 @@ async function start(){
   }
   if(!c.video)r.screen.enabled=false;
   else{try{r.screen.contentHint='detail'}catch(e){}}
-  if([r.screen,r.audio].some(t=>t.readyState!=='live'))throw Error('共享已结束，请重新选择标签页。');
+  const tracks=[r.screen,r.audio];
+  for(const t of tracks){
+   if(t.readyState!=='live')throw Error('共享已结束，请重新选择标签页。');
+   t.addEventListener('ended',()=>{
+    if(r.started)end(r,'已停止共享');
+    else r.mic?.stop(); // 准备编码器或等待文件夹写入时也立即释放麦克风。
+   },{once:true});
+  }
   if(c.mic)await requestMic(r);
   r.source=audioInput(r);
   if(c.video)videoRecorder(r);
@@ -501,14 +558,10 @@ async function start(){
   r.node=new AudioWorkletNode(r.context,'pcm-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCountMode:'max',processorOptions:c.fmt});
   r.node.port.onmessage=e=>update(r,e.data);
   r.node.onprocessorerror=()=>{r.failure='音频处理意外中断';end(r)};
-  for(const t of [r.screen,r.audio]){
-   if(t.readyState!=='live')throw Error('共享已结束，请重新选择标签页。');
-   t.addEventListener('ended',()=>end(r,'已停止共享'),{once:true});
-  }
+  if(tracks.some(t=>t.readyState!=='live'))throw Error('共享已结束，请重新选择标签页。');
   if(r.mic&&r.mic.readyState!=='live')throw Error('麦克风已断开，请检查设备。');
   r.source.connect(r.node);r.node.connect(r.context.destination);
   r.rec?.start(2000);r.started=performance.now()||1;
-  clearResults();
   if(c.video){
    const preview=$('monitor');preview.muted=true;preview.srcObject=r.stream;preview.hidden=false;$('empty').hidden=true;
    preview.play().catch(()=>{});
@@ -554,6 +607,6 @@ $('toggleMic').onclick=()=>{
  $('msg').textContent=meetingMessage(r);
 };
 $('start').onclick=start;$('stop').onclick=()=>end(active);
-window.addEventListener('beforeunload',e=>{if(active||unsaved.size){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(active||$('recordings').querySelector('.pending')){e.preventDefault();e.returnValue=''}});
 $('mic').checked=false;
 settings();

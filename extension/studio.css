@@ -22,10 +22,10 @@ header small svg{width:15px}
 .name svg{width:29px;height:27px;color:var(--green);stroke-width:3}
 .version{font:12px var(--mono);color:var(--green);background:#d8eee4;padding:3px 7px;border-radius:5px}
 [hidden]{display:none!important}
-button,select,input,a.save{font:inherit;color:inherit;border:1px solid var(--edge);background:white;border-radius:8px;margin:0}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--edge);background:white;border-radius:8px;margin:0}
 button,select,input[type=checkbox],input[type=radio],summary{cursor:pointer}
-button,a.save{padding:8px 13px;font-size:13px;font-weight:600;color:var(--green);text-decoration:none;justify-content:center}
-button:hover:enabled,a.save:hover{filter:brightness(.95)}
+button{padding:8px 13px;font-size:13px;font-weight:600;color:var(--green);text-decoration:none;justify-content:center}
+button:hover:enabled{filter:brightness(.95)}
 button:disabled,select:disabled,input:disabled{cursor:default;opacity:.6}
 :focus-visible,.choice:has(:focus-visible){outline:3px solid #d09130;outline-offset:2px}
 .layout{display:grid;grid-template-columns:minmax(322px,41%) minmax(0,1fr);gap:var(--gap) 17px;margin:var(--gap) 0}
@@ -165,17 +165,30 @@ figure,.audioPanel{
 .controls>.actions{max-width:100%;justify-content:flex-end}
 #toggleMic{border-color:var(--green)}
 #unset,#untimed{border-color:transparent;padding-inline:5px}
-#start,#stop,a.save{border:0;color:white;background:var(--green)}
+#start,#stop,.pending .save{border:0;color:white;background:var(--green)}
 #start,#stop{font-size:15px;min-width:188px;padding:12px 18px;border-radius:10px}
 #stop{background:#b54635}
 #stop:enabled::before{content:'';width:12px;height:12px;border-radius:2px;background:white}
 .result{margin-bottom:16px}
 .result h2{font-size:17px}
 .result .minor{font-size:13px;margin-top:4px}
-.files{padding:12px 0 2px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:12px;overflow-wrap:anywhere}
+.result>.flex{flex-wrap:wrap;gap:4px}
+.recording{position:relative;border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
+.recording details{padding:0;color:var(--fg)}
+.recording summary{padding:3px 90px 3px 0;font-variant-numeric:tabular-nums}
+.sessionName{color:var(--fg)}
+.sessionInfo,.progress{display:inline-block;margin-left:14px;font-size:13px;font-weight:400}
+.sessionInfo{color:var(--muted)}
+.progress{background:var(--wash);border-radius:6px;padding:1px 8px}
+.progress.waiting{color:#805016;background:#fff4df}
+.recording .remove{position:absolute;top:12px;right:0;padding:5px 8px;border-color:transparent;font-weight:400;color:var(--muted)}
+.recording .remove:hover{color:#a33728;background:#fff4ef}
+.files{padding:10px 13px;flex-wrap:wrap;background:#f5f8f6;border-radius:10px;margin-top:9px;overflow-wrap:anywhere}
 .files>div{min-width:0;flex:1}
-#review{width:100%;max-height:460px;display:block;margin-top:15px;background:#0b2928;border-radius:8px}
-.result audio{width:100%;margin-top:12px}
+.files .fileState{color:var(--green)}
+.pending .fileState{color:#805016}
+.result video{width:100%;max-height:460px;display:block;margin-top:13px;background:#0b2928;border-radius:8px}
+.result audio{width:100%;margin-top:12px;display:block}
 details{padding:6px 3px 15px;color:var(--muted);line-height:1.7}
 summary{color:var(--green);font-weight:600}
 ol{margin:10px 0 0 22px;padding:0}
@@ -233,6 +246,10 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
  .controls>.actions{justify-content:flex-end}
  #start,#stop{flex:1;min-width:100px}
  .spec span{padding-inline:7px}
+ .sessionName{display:inline-block}
+ .sessionInfo{margin-left:0}
+ .files>div{flex-basis:100%}
+ .files .save{margin-left:auto}
 }
 @media(max-width:380px){
  main{padding-inline:6px}
