@@ -5,7 +5,7 @@ import re
 import subprocess
 from zipfile import ZipFile
 
-from build import DIST, EXT, ROOT, build
+from build import DIST, EXT, ROOT, SCRIPTS, build, read
 
 
 def check_assets():
@@ -13,7 +13,8 @@ def check_assets():
         manifest = json.loads(archive.read("manifest.json"))
         required = {
             manifest["background"]["service_worker"], *manifest["icons"].values(),
-            "recorder.html", "recorder.js", "pcm-worklet.js", "studio.css", "LICENSE",
+            "recorder.html", *SCRIPTS, "pcm-worklet.js", "studio.css", "LICENSE",
+            *(path.relative_to(EXT).as_posix() for path in (EXT / "_locales").glob("*/messages.json")),
         }
         for name in sorted(required):
             if archive.read(name) != (EXT / name).read_bytes():
@@ -23,9 +24,18 @@ def check_assets():
         subprocess.run(["node", "--check", script], check=True)
     page = (DIST / "tabrecorder.html").read_text(encoding="utf-8")
     scripts = re.findall(r"<script>(.*?)</script>", page, re.DOTALL)
-    if len(scripts) != 1 or "chrome.runtime." in scripts[0]:
+    if len(scripts) != 1 or "chrome.runtime." in scripts[0] or "<script src=" in page:
         raise ValueError("Expected a single inline script independent of the extension")
     subprocess.run(["node", "--check", "-"], input=scripts[0].encode("utf-8"), check=True)
+    if read("locales.generated.js") not in scripts[0] or read("i18n.js") not in scripts[0]:
+        raise ValueError("Missing translations in standalone HTML")
+
+
+def check_locales():
+    # Run the same locale selection and formatting code used by both pages.
+    tests = (ROOT / "tools/check-i18n.js").read_text(encoding="utf-8")
+    code = "\n".join([read("locales.generated.js"), read("i18n.js"), tests])
+    subprocess.run(["node", "-"], cwd=EXT, input=code.encode(), check=True)
 
 
 def check_changelog(version, tag):
@@ -51,5 +61,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     version = build(check=True)
     check_assets()
+    check_locales()
     check_changelog(version, args.tag)
     print(f"TabRecorder v{version} checks passed.")

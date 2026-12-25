@@ -17,8 +17,11 @@ header,header small,.name,.flex,.fileRow,.status,.panelTitle,.counter,.message,.
 }
 header,.flex,.panelTitle,.files{justify-content:space-between}
 header{border-bottom:1px solid var(--edge);padding-bottom:12px;flex-wrap:wrap}
-header small{gap:6px}
+header small{gap:6px;margin-inline-start:auto}
 header small svg{width:15px}
+.language{position:relative;display:flex;align-items:center;flex:none;margin-inline-start:6px}
+.language svg{position:absolute;inset-inline-start:10px;width:16px;color:var(--green);pointer-events:none}
+.language select{width:auto;max-width:160px;height:32px;padding-inline:31px 6px;margin:0;color:var(--green);font-weight:600}
 .name svg{width:29px;height:27px;color:var(--green);stroke-width:3}
 .version{font:12px var(--mono);color:var(--green);background:#d8eee4;padding:3px 7px;border-radius:5px}
 [hidden]{display:none!important}
@@ -84,7 +87,7 @@ legend{font-size:17px;font-weight:700;margin-bottom:11px}
 #estimate{font-size:14px;color:var(--green)}
 #count::after{content:' · '}
 .fileRow{font-size:13px;margin-top:8px}
-.fileRow .mono{margin-left:auto;color:var(--muted)}
+.fileRow .mono{margin-inline-start:auto;color:var(--muted);white-space:nowrap}
 .badge{width:46px;text-align:center;font:bold 12px/22px var(--mono);border-radius:5px;background:#d8eee4;color:var(--green)}
 #wavFile .badge{background:#e6eaf9;color:#485d97}
 
@@ -99,9 +102,10 @@ select,input[type=number]{width:100%;display:block;margin-top:4px;height:var(--f
 select:enabled:hover{border-color:var(--green)}
 input[type=number]{font:15px var(--mono)}
 input:invalid{border-color:#bd513e}
-.preset{display:flex;align-items:center;gap:6px}
+.preset{display:flex;align-items:center;gap:6px;max-width:100%}
+#audioOptions>.flex,.timing{flex-wrap:wrap;row-gap:4px}
 .preset select,#limit,#output{margin:0;height:min(var(--field),34px)}
-#output{width:58%}
+#output{width:max(58%,15em)}
 .preset select{width:auto;height:min(var(--field),31px)}
 #limit{width:49%}
 .settings p{margin-top:6px;line-height:1.6}
@@ -161,7 +165,7 @@ figure,.audioPanel{
 .destination{min-width:0;overflow-wrap:anywhere}
 #destination{vertical-align:middle}
 #saveTip{margin-top:3px}
-.actions{flex:none;flex-wrap:wrap}
+.actions{flex:none;flex-wrap:wrap;max-width:100%}
 .controls>.actions{max-width:100%;justify-content:flex-end}
 #toggleMic{border-color:var(--green)}
 #unset,#untimed{border-color:transparent;padding-inline:5px}
@@ -219,8 +223,8 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
  .controls{padding-block:9px}
 }
 @media(max-width:900px){
- .controls:has(#toggleMic:not([hidden])){flex-wrap:wrap}
- .controls:has(#toggleMic:not([hidden]))>.actions{margin-left:auto}
+ .controls{flex-wrap:wrap}
+ .controls>.actions{margin-inline-start:auto}
  main{padding-inline:12px}
  .layout{column-gap:12px}
  .panel,.stage{padding-inline:14px}
@@ -235,15 +239,17 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
  .actions{gap:6px}
  #start,#stop{min-width:150px;padding-inline:12px;font-size:14px}
 }
+@media(max-width:760px){
+ header small{display:none}
+}
 @media(max-width:671px){
  main{max-width:536px;padding-top:10px}
  header{border:0;padding-bottom:0}
- header small{display:none}
  .layout{grid-template-columns:1fr;gap:12px;margin-top:12px}
  .stage{gap:12px;padding:14px}
  .controls{flex-direction:column;align-items:stretch;padding:12px}
  .folder{justify-content:space-between;gap:6px}
- .controls>.actions{justify-content:flex-end}
+ .controls>.actions{justify-content:flex-end;margin-inline-start:0}
  #start,#stop{flex:1;min-width:100px}
  .spec span{padding-inline:7px}
  .sessionName{display:inline-block}
@@ -255,6 +261,13 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
  main{padding-inline:6px}
  .panel,.stage{padding-inline:11px}
  .version{display:none}
+ header,.name{gap:5px}
+ h1{font-size:16px}
+ .language{margin-inline-start:auto}
+ .language select{max-width:120px}
+ .choice{padding-inline:2px}
+ #output{width:65%}
+ .recording summary{padding-right:78px}
  .pair{grid-template-columns:1.15fr .85fr;gap:6px}
  select{font-size:12px;padding-inline:2px}
  .triple{gap:4px}

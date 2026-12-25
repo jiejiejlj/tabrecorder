@@ -15,12 +15,18 @@ TabRecorder 可以录制你指定的 Chrome 标签页，将有声视频、独立
 
 ![TabRecorder 录制本地演示课件及实时声音](assets/recording.png)
 
+## 切换语言 / Language
+
+在录制台右上角的语言菜单中选择「简体中文」或「English」。录制和回放都不会中断。首次打开时按浏览器偏好选择语言，未匹配时使用英文。扩展版和单文件版分别记住选择，移动本地文件或浏览器禁用存储后可能需要重选。
+
+Use the language menu in the top right to switch between English and 简体中文, even while recording. Chrome controls the language of its own sharing and permission dialogs.
+
 ## 安装 Chrome 扩展
 
 1. 使用桌面版 Chrome 116 或更新版本，建议选择较新的稳定版。把扩展 ZIP 解压到一个固定的文件夹。
 2. 打开 `chrome://extensions/`，开启「开发者模式」，点击「加载已解压的扩展程序」。
 3. 选择解压后直接包含 `manifest.json` 的文件夹。如果下载的是完整源码，选择其中的 **extension** 文件夹。
-4. 打开浏览器工具栏的扩展菜单，将「TabRecorder · 页录」固定到工具栏。加载后保留这个目录。更新本地文件后，到扩展管理页点「重新加载」。
+4. 打开浏览器工具栏的扩展菜单，将 TabRecorder 固定到工具栏。加载后保留这个目录。更新本地文件后，到扩展管理页点「重新加载」。
 
 ## 第一次录制
 
@@ -67,6 +73,7 @@ TabRecorder 可以录制你指定的 Chrome 标签页，将有声视频、独立
 | [standalone/](standalone) | 可独立打开的 HTML 文件 |
 | [tools/build.py](tools/build.py) | 从扩展源码生成单文件 HTML 和扩展 ZIP |
 | [tools/check.py](tools/check.py) | 检查 JavaScript 语法、构建产物、版本号和更新记录 |
+| [docs/i18n.md](docs/i18n.md) | 维护翻译、新增语言和验证切换效果 |
 | [assets/](assets) | 用本地演示素材录制的界面截图 |
 
 提交 [Issue](https://github.com/jiejiejlj/tabrecorder/issues) 时请说明 Chrome 版本、系统、录制模式和复现步骤。请勿上传涉及他人隐私的录音、视频或截图。

@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "TabRecorder"
+  },
+  "appDescription": {
+    "message": "Record one tab as video with sound, WAV or both. Add your microphone in Meeting mode. Everything stays on your device."
+  },
+  "openRecorder": {
+    "message": "Open TabRecorder"
+  }
+}

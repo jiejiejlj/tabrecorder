@@ -1,0 +1,89 @@
+// tools/check.py 在 Node 中先加载两个入口共用的语言包与 i18n.js。
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const source = name => readFileSync(name, 'utf8');
+const base = localePacks.find(pack => pack.meta.locale === 'zh-CN').messages;
+const keys = Object.keys(base).sort();
+const tags = new Set();
+
+function checkKeys(actual, label) {
+ const missing = keys.filter(key => !actual.has(key));
+ const extra = [...actual].filter(key => !Object.hasOwn(base, key));
+ assert.ok(!missing.length && !extra.length,
+  label + ' / missing: ' + missing.join(', ') + ' / extra: ' + extra.join(', '));
+}
+
+function placeholders(value, label) {
+ assert.ok(typeof value === 'string' && value.trim(), label + ': empty translation');
+ const names = [...value.matchAll(/\{([a-zA-Z]\w*)\}/g)].map(match => match[1]);
+ assert.doesNotMatch(value.replace(/\{[a-zA-Z]\w*\}/g, ''), /[{}]/, label + ': invalid placeholder');
+ return [...new Set(names)].sort();
+}
+
+for (const {meta, messages} of localePacks) {
+ const {locale, name, direction, aliases} = meta;
+ assert.ok(name.trim() && ['ltr', 'rtl'].includes(direction) && Array.isArray(aliases), locale);
+ for (const tag of [locale, ...aliases]) {
+  assert.equal(new Intl.Locale(tag).baseName, tag, 'Use a canonical language tag: ' + tag);
+  assert.ok(!tags.has(tag), 'Duplicate locale or alias: ' + tag);
+  tags.add(tag);
+ }
+ const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories.sort();
+ checkKeys(new Set(Object.keys(messages)), locale);
+ for (const key of keys) {
+  const label = locale + ' / ' + key;
+  const value = messages[key];
+  if (typeof base[key] === 'string') {
+   assert.deepEqual(placeholders(value, label), placeholders(base[key], label), label + ': incorrect placeholders');
+  } else {
+   assert.deepEqual(Object.keys(value).sort(), categories, label + ': incorrect plural forms');
+   for (const form of categories) {
+    assert.deepEqual(placeholders(value[form], label), placeholders(base[key].other, label), label + ' / ' + form);
+   }
+  }
+ }
+}
+
+// 静态标记和业务代码直接引用完整的翻译键，避免拼接键名掩盖拼写错误。
+const used = new Set(['app.description', 'app.open', 'help.firstUse.standalone']);
+for (const match of source('recorder.html').matchAll(/data-i18n(?:-aria-label)?="([^"]+)"/g)) used.add(match[1]);
+for (const match of source('recorder.js').matchAll(/['"]([a-z]+\.[\w.]+)['"]/g)) used.add(match[1]);
+checkKeys(used, 'Recorder / referenced keys');
+
+// 模拟偏好和不可用的本地存储，不需要在 CI 启动浏览器。
+const navigator = {languages: ['zh-Hans-SG', 'en-US']};
+const document = {documentElement: {}, querySelectorAll: () => []};
+let saved = 'removed-locale';
+const localStorage = {
+ getItem: () => saved,
+ setItem: (key, value) => { saved = value; }
+};
+i18n.init();
+assert.equal(i18n.getLocale(), 'zh-CN');
+assert.equal(saved, 'removed-locale');
+i18n.setLocale('en');
+assert.equal(saved, 'en');
+i18n.init();
+assert.equal(document.documentElement.lang, 'en');
+assert.equal(i18n.t('output.files', {count:0}), '0 files');
+assert.equal(i18n.t('output.files', {count:1}), '1 file');
+assert.equal(i18n.t('output.files', {count:2}), '2 files');
+const english = localePacks.find(pack => pack.meta.locale === 'en').messages;
+const ready = english['status.ready'];
+delete english['status.ready'];
+assert.equal(i18n.t('status.ready'), base['status.ready']);
+english['status.ready'] = ready;
+localStorage.getItem = localStorage.setItem = () => { throw Error('storage unavailable'); };
+navigator.languages = ['und', 'zh-CN'];
+i18n.init();
+assert.equal(i18n.getLocale(), 'zh-CN');
+navigator.languages = [];
+i18n.init();
+assert.equal(i18n.getLocale(), 'en');
+for (const {meta} of localePacks) {
+ i18n.setLocale(meta.locale);
+ assert.equal(document.documentElement.dir, meta.direction);
+ assert.equal(i18n.getLocale(), meta.locale);
+ assert.ok(i18n.t('timer.remaining', {time:'12:34:56'}).includes('12:34:56'));
+}
+console.log(localePacks.length + ' locales, ' + keys.length + ' translation keys checked.');

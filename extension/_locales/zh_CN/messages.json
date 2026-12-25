@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "TabRecorder · 页录"
+  },
+  "appDescription": {
+    "message": "录制你选择并授权的单个标签页，保存有声视频、独立 WAV 或两者。会议模式可单独授权录入麦克风，内容仅在本机处理。"
+  },
+  "openRecorder": {
+    "message": "打开 TabRecorder · 页录"
+  }
+}
