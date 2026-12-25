@@ -5,7 +5,7 @@ import re
 import subprocess
 from zipfile import ZipFile
 
-from build import DIST, EXT, ROOT, SCRIPTS, build, read
+from build import DIST, EXT, ROOT, SCRIPTS, build, read, version_numbers
 
 
 def check_assets():
@@ -13,7 +13,7 @@ def check_assets():
         manifest = json.loads(archive.read("manifest.json"))
         required = {
             manifest["background"]["service_worker"], *manifest["icons"].values(),
-            "recorder.html", *SCRIPTS, "pcm-worklet.js", "studio.css", "LICENSE",
+            "manifest.json", "recorder.html", *SCRIPTS, "pcm-worklet.js", "studio.css", "LICENSE",
             *(path.relative_to(EXT).as_posix() for path in (EXT / "_locales").glob("*/messages.json")),
         }
         for name in sorted(required):
@@ -38,29 +38,41 @@ def check_locales():
     subprocess.run(["node", "-"], cwd=EXT, input=code.encode(), check=True)
 
 
-def check_changelog(version, tag):
-    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+def release_notes(text, version, tag=None, channel=None):
+    number, _, suffix = version.partition("-")
+    actual = suffix.partition(".")[0] or "stable"
+    if channel is not None and actual != channel:
+        raise ValueError(f"Expected a {channel} build, got {version}")
+    if tag is not None and (actual != "stable" or tag != f"v{number}"):
+        raise ValueError(f"Tag {tag!r} requires a matching stable build, got {version}")
+
     sections = re.split(r"^## ", text, flags=re.MULTILINE)
     if len(sections) < 3:
         raise ValueError("Expected an unreleased section and a version section in CHANGELOG.md")
     heading, _, pending = sections[1].partition("\n")
     latest, _, notes = sections[2].partition("\n")
-    if heading != "未发布" or latest != version or not notes.strip():
-        raise ValueError(f"Expected '## 未发布' followed by '## {version}' with release notes")
-    if tag is not None:
-        if tag != f"v{version}":
-            raise ValueError(f"Tag {tag!r} does not match manifest version v{version}")
-        if pending.strip():
-            raise ValueError("Move pending changes from 未发布 into the version section before tagging")
-        (DIST / "release-notes.md").write_text(notes.strip() + "\n", encoding="utf-8")
+    if heading != "未发布" or not notes.strip():
+        raise ValueError("Expected '## 未发布' followed by a version with release notes")
+    if actual == "dev":
+        if version_numbers(number) <= version_numbers(latest):
+            raise ValueError(f"Development version {version} must be newer than {latest}")
+    elif latest != number:
+        raise ValueError(f"Expected '## {number}' immediately after '## 未发布'")
+    if (tag is not None or actual == "rc") and pending.strip():
+        raise ValueError("Move pending changes from 未发布 into the version section before release")
+    return notes.strip() + "\n"
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", help="Validate a release tag and extract its changelog entry")
+    parser.add_argument("--channel", choices=("stable", "dev", "rc"), help="Require this kind of build")
     args = parser.parse_args()
     version = build(check=True)
     check_assets()
     check_locales()
-    check_changelog(version, args.tag)
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    notes = release_notes(text, version, args.tag, args.channel)
+    if args.tag is not None:
+        (DIST / "release-notes.md").write_text(notes, encoding="utf-8", newline="\n")
     print(f"TabRecorder v{version} checks passed.")

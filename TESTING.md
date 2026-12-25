@@ -8,6 +8,15 @@
 
 自动检查不启动 Chrome。改动录制、保存或界面时，请用扩展和单文件版分别验证受影响的操作，并在 PR 中写明环境、结果和未测项目。
 
+## 版本与发布流程
+
+运行 `python -m unittest discover -s tools` 验证版本格式、开发周期、候选版转正式版和错误标签。构建或发布逻辑变更时，再复制源码到隔离目录进行以下检查。全程无需推送标签。
+
+1. 在清单中设置高于最近已发布版本的 `version` 和对应的 `version_name`（如 `0.3.0-dev`），在「未发布」中填写测试说明。运行 `python tools/build.py` 和 `python tools/check.py --channel dev`。检查 ZIP 中的清单、录制台及离线 HTML 的版本显示相同。尝试 `--tag v0.3.0`，应被拒绝。
+2. 将说明移到 `## 0.3.0`，保留空的「未发布」。改为 `0.3.0-rc.1` 并重新构建，`--channel rc` 应通过，正式标签仍应被拒绝。
+3. 移除 `version_name`，重新构建，运行 `python tools/check.py --channel stable --tag v0.3.0`。核对 `dist/release-notes.md` 仅含本期内容。错误标签、未清空的「未发布」和未同步的页面都应使发布检查失败。
+4. 在 Chrome 中分别加载解压的 ZIP 和本地 HTML，核对版本标识与窄窗口布局，并按下方步骤使用自制素材短测。正式发布后核对下载文件，开发版 CI 附件不应出现在 Releases。
+
 ## 中英文切换
 
 运行 `python tools/check.py` 会核对所有语言的键、占位符、复数和别名，检查语言选择、回退和本地存储不可用的情况。按以下步骤分别检查解压后的扩展和离线 HTML。

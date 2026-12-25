@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
   push:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
@@ -17,5 +17,29 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - run: python3 tools/check.py
+      - run: python3 -m unittest discover -s tools
+      - name: Check the target branch and build both downloads
+        id: build
+        run: |
+          channel=stable
+          if [[ "${GITHUB_BASE_REF:-$GITHUB_REF_NAME}" == dev ]]; then
+            channel=dev
+            # dev can briefly point at the stable commit when a release is synced.
+            if [[ "$GITHUB_EVENT_NAME" == push ]] && git diff --quiet origin/main HEAD; then
+              channel=stable
+            fi
+          fi
+          python3 tools/check.py --channel "$channel"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+      - name: Upload development downloads
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && steps.build.outputs.channel == 'dev'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tabrecorder-dev-${{ github.sha }}
+          path: |
+            dist/tabrecorder-extension.zip
+            dist/tabrecorder.html
+          if-no-files-found: error
+          retention-days: 14
