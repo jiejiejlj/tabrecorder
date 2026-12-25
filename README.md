@@ -42,13 +42,16 @@ TabRecorder 可以录制你指定的 Chrome 标签页，将有声视频、独立
 
 ## 开发与反馈
 
-扩展由原生 JavaScript、HTML 和 CSS 组成，无需构建或安装依赖。修改扩展后，在扩展管理页点击「重新加载」，再打开录制台。开发者可以在项目根目录用 Python 3.10 或更新版本运行 `python tools/build.py`，同步单文件版并在 `dist/` 生成发布文件。录制时不需要 Python。
+扩展由原生 JavaScript、HTML 和 CSS 组成，可以直接加载 `extension/` 开发。修改后，在扩展管理页点击「重新加载」，再打开录制台。用 Python 3.10 或更新版本运行 `python tools/build.py`，即可同步单文件版并在 `dist/` 生成发布文件。录制时不需要 Python。
+
+欢迎提交改进。请从 `main` 创建短期分支，按[贡献指南](CONTRIBUTING.md)检查后发起 Pull Request。合并到 `main` 不会更新下载文件，正式版本通过 [GitHub Releases](https://github.com/jiejiejlj/tabrecorder/releases) 发布。
 
 | 路径 | 内容 |
 | --- | --- |
 | [extension/](extension) | Manifest V3 扩展，包括工具栏入口、录制台和 PCM 音频处理模块 |
 | [standalone/](standalone) | 可独立打开的 HTML 文件 |
 | [tools/build.py](tools/build.py) | 从扩展源码生成单文件 HTML 和扩展 ZIP |
+| [tools/check.py](tools/check.py) | 检查 JavaScript 语法、构建产物、版本号和更新记录 |
 | [assets/](assets) | 用本地演示素材录制的界面截图 |
 
 提交 [Issue](https://github.com/jiejiejlj/tabrecorder/issues) 时请说明 Chrome 版本、系统、录制模式和复现步骤。请勿上传涉及他人隐私的录音、视频或截图。

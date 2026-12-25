@@ -24,3 +24,4 @@ recordings/
 *.srt
 *.vtt
 node_modules/
+__pycache__/
