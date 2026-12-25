@@ -1,0 +1,398 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const presets={
+ speech:[16000,1,16],voice:[24000,1,16],stereo:[44100,2,16],edit:[48000,2,24]
+};
+const names=['rate','channels','bits'];
+const segmentBytes=2000000000;
+function formatOf(rate,channels,bits){
+ const align=channels*bits/8;
+ return {rate,channels,bits,align,bps:rate*align,header:bits>16?68:44,partBytes:Math.floor(segmentBytes/(rate*align))*rate*align};
+}
+function audioFormat(wav){
+ return formatOf(...(wav?names.map(id=>Number($(id).value)):presets.speech));
+}
+function formatText(fmt){
+ return (fmt.rate/1000)+' kHz · '+fmt.bits+' 位 PCM · '+(fmt.channels===1?'单声道':'双声道');
+}
+function readDuration(){
+ const x=$('limit').value;
+ if(x==='manual')return Infinity;
+ if(x!=='custom')return Number(x);
+ const fields=['hours','minutes','seconds'].map($);
+ if(fields.some(f=>!f.validity.valid||!Number.isInteger(f.valueAsNumber)))return NaN;
+ const [h,m,s]=fields.map(f=>f.valueAsNumber);
+ return h*3600+m*60+s;
+}
+function updateSettings(e){
+ const field=e?.target?.id;
+ if(field==='preset'&&presets[$('preset').value]){
+  const values=presets[$('preset').value];
+  names.forEach((name,i)=>$(name).value=values[i]);
+ }else if(names.includes(field)){
+  const values=names.map(name=>Number($(name).value));
+  $('preset').value=Object.keys(presets).find(k=>presets[k].every((v,i)=>values[i]===v))||'custom';
+ }
+ settings();
+}
+function timer(limit,seconds,running){
+ const timed=Number.isFinite(limit)&&limit>0;
+ $('remaining').textContent=timed?(running?'剩余 ':'定时 ')+clock(Math.ceil(Math.max(0,limit-seconds))):limit===Infinity?'手动停止 · 未设置定时':'请填写有效时长';
+ $('extend').hidden=$('untimed').hidden=!(running&&timed);
+}
+function changeTimer(extend){
+ const r=active;if(!r||!r.started||r.stopping)return;
+ r.c.limit=extend?r.c.limit+600:Infinity;
+ timer(r.c.limit,r.frames/r.c.fmt.rate,true);
+ estimate(r.c);
+}
+function estimate(c){
+ const seconds=c.limit===Infinity?3600:c.limit;
+ const bytes=seconds*((c.video?(c.profile.bits+128000)/8:0)+(c.wav?c.fmt.bps:0));
+ const parts=c.wav&&c.limit!==Infinity?Math.ceil(seconds*c.fmt.bps/c.fmt.partBytes):0;
+ $('estimate').textContent=!(seconds>0)?'':(c.limit===Infinity?'每小时约 ':'预计约 ')+size(bytes)+(parts>1?'，WAV 分为 '+parts+' 份':'');
+}
+function refreshOptions(c){
+ const fmt=audioFormat(true);
+ $('audioOptions').hidden=!c.wav;
+ $('customTime').hidden=$('limit').value!=='custom';
+ $('error').hidden=c.limit>0;
+ $('error').textContent=c.limit>0?'':'时长至少 1 秒。小时填 0–99，分、秒填 0–59 的整数。';
+ $('wavChoice').textContent=formatText(fmt);
+ $('audioTitle').textContent=$('preset').selectedOptions[0].textContent.split(' · ')[0];
+ $('sumRate').textContent=fmt.rate/1000+' kHz';
+ $('sumCh').textContent=fmt.channels===1?'单声道':'双声道';
+ $('sumBits').textContent=fmt.bits+' 位';
+ $('audioTip').textContent=(c.video?'只影响独立 WAV。':'')+
+  (fmt.bits!==16?'请确认模型支持 '+fmt.bits+' 位整数 PCM。':fmt.channels===2?'单声道音源会复制到左右声道。':'转写时请按模型要求选择采样率。');
+ $('stage').dataset.only=String(!c.video);
+ $('audioPanel').hidden=c.video;
+ document.querySelector('figure').hidden=!c.video;
+ $('audioDescription').textContent='只保存所选标签页的声音，每分钟约 '+size(fmt.bps*60)+'。';
+ timer(c.limit,0,false);estimate(c);
+}
+function wavHeader(n,f){
+ const b=new ArrayBuffer(f.header),d=new DataView(b);
+ function tag(i,s){for(const c of s)d.setUint8(i++,c.charCodeAt(0))}
+ function u16(i,v){d.setUint16(i,v,true)}
+ function u32(i,v){d.setUint32(i,v,true)}
+ if(!Number.isSafeInteger(n)||n<0||n%f.align||n+f.header+(n%2)-8>0xffffffff)throw Error('WAV 数据长度超出范围。');
+ const ext=f.bits>16;
+ tag(0,'RIFF');u32(4,n+f.header+(n%2)-8);tag(8,'WAVE');tag(12,'fmt ');u32(16,ext?40:16);
+ u16(20,ext?65534:1);u16(22,f.channels);u32(24,f.rate);u32(28,f.bps);u16(32,f.align);u16(34,f.bits);
+ if(ext){
+  u16(36,22);u16(38,f.bits);u32(40,f.channels===1?4:3);
+  new Uint8Array(b,44,16).set([1,0,0,0,0,0,16,0,128,0,0,170,0,56,155,113]);
+ }
+ tag(f.header-8,'data');u32(f.header-4,n);
+ return b;
+}
+function openPart(r){
+ const sink=new Sink(r,'wav','audio/wav');
+ const id=++r.part;
+ sink.name=r.name+(id>1?'_part'+String(id).padStart(2,'0'):'')+'.wav';
+ r.sinks.push(sink);r.wav=sink;return sink;
+}
+function commitBlocks(r){
+ if(!r.blocks.length)return;
+ const f=r.c.fmt;
+ let b=new Blob(r.blocks.splice(0));
+ while(b.size){
+  if(r.wav.n===f.partBytes){
+   const prev=r.wav;
+   prev.result=prev.close().then(file=>({file}),error=>{r.failure=error.message;end(r,'分段写入失败');return {error}});
+   const next=openPart(r);
+   if(r.dir)next.queue=next.open().catch(e=>{next.failed=e.message||'无法打开下一份文件';end(r,'分段写入失败')});
+  }
+  const n=Math.min(b.size,f.partBytes-r.wav.n);
+  r.wav.push(b.slice(0,n));b=b.slice(n);
+ }
+}
+
+const capable=!!(window.isSecureContext&&navigator.mediaDevices?.getDisplayMedia&&window.AudioContext&&window.AudioWorkletNode);
+const profiles={
+ '1080':{width:1920,height:1080,fps:30,bits:5500000},
+ 'slides':{width:1920,height:1080,fps:15,bits:3200000},
+ '720':{width:1280,height:720,fps:24,bits:2400000}
+};
+const formats=[
+ ['mp4','video/mp4;codecs="avc1.640028,mp4a.40.2"'],
+ ['mp4','video/mp4;codecs="avc1.42E028,mp4a.40.2"'],
+ ['webm','video/webm;codecs=vp9,opus'],['webm','video/webm;codecs=vp8,opus'],
+ ['webm','video/webm']
+];
+let folder=null,active=null,urls=[],unsaved=new Set();
+function config(){
+ const mode=document.querySelector('input[name=mode]:checked').value;
+ return {video:mode!=='wav',wav:mode!=='video',fmt:audioFormat(mode!=='video'),profile:profiles[$('quality').value],limit:readDuration(),
+  types:formats.filter(([ext,mime])=>($('codec').value==='auto'||ext==='webm')&&window.MediaRecorder?.isTypeSupported(mime))};
+}
+function clock(s){return [Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function size(n){return n>=1e9?(n/1e9).toFixed(2)+' GB':(n/1e6).toFixed(1)+' MB'}
+function label(mode,headline,body){
+ $('stage').dataset.mode=mode;$('status').textContent=headline;$('msg').textContent=body;
+ document.title=(mode==='rec'?'● ':'')+headline+' · TabRecorder';
+}
+function ready(){
+ const c=config(),can=capable&&(!c.video||c.types.length>0);
+ $('start').disabled=!!active||!can||!(c.limit>0);$('stop').disabled=!active||!active.started||active.stopping;
+ $('setup').disabled=!!active;
+ $('folder').disabled=!!active||!window.showDirectoryPicker;
+ $('unset').disabled=!!active;
+ return can&&c.limit>0;
+}
+function settings(){
+ if(active)return;
+ $('clock').textContent='00:00:00';
+ $('size').textContent='0.0 MB';
+ $('meterText').textContent='音频电平';
+ const c=config(),can=ready();
+ $('videoOptions').hidden=!c.video;
+ $('destination').textContent=folder?'将写入文件夹「'+folder.name+'」':'停止后手动下载。长视频建议选择专用文件夹。';
+ if(!window.showDirectoryPicker)$('destination').textContent='当前浏览器仅支持停止后手动下载，建议先试录短片。';
+ $('folder').textContent=folder?'更换文件夹':'选择文件夹';
+ $('unset').hidden=!folder;
+ refreshOptions(c);
+ $('format').textContent=[c.video&&c.types.length?c.types[0][0].toUpperCase():'',c.wav?'WAV':''].filter(Boolean).join(' + ');
+ $('previewTitle').textContent=c.video?'共享后在此预览画面':'仅采集音频';
+ $('previewHint').textContent=c.video?'预览静音，成片保留原声。请先放大播放器。':'共享框仍会要求选择标签页。只保存声音，不记录画面。';
+ if(!(c.limit>0))label('err','请检查时长',$('error').textContent);
+ else if(!can)label('err','当前模式不可用',capable?'当前浏览器没有可用的视频编码器，请试试仅 WAV。':'请在支持标签页共享的桌面版 Chrome 中打开本扩展。');
+ else label('idle','准备就绪','请选“Chrome 标签页”，勾选“共享标签页音频”。看到录制计时后再开始播放。');
+}
+class Sink{
+ constructor(session,ext,mime){
+  this.session=session;this.ext=ext;this.wav=ext==='wav';this.mime=mime;this.name=session.name+'.'+ext;
+  this.n=0;this.queue=Promise.resolve();this.parts=[];this.failed='';
+ }
+ async open(){
+  if(!this.session.dir)return;
+  const dir=this.session.dir;
+  this.handle=await dir.getFileHandle(this.name,{create:true});
+  if((await this.handle.getFile()).size)throw Error('文件名已存在，请重新开始。');
+  this.out=await this.handle.createWritable();
+  if(this.wav)await this.out.write(wavHeader(0,this.session.c.fmt));
+ }
+ push(b){
+  if(this.failed||!b.size)return;
+  this.n+=b.size;
+  if(!this.session.dir){this.parts.push(b);return}
+  this.queue=this.queue.then(()=>this.failed?undefined:this.out.write(b)).catch(e=>{
+   this.failed=e.message||'写入失败';end(this.session,'写入中断，请检查文件夹权限和可用空间。');
+  });
+ }
+ async close(){
+  await this.queue;
+  if(this.failed||!this.n){
+   await this.abort();throw Error(this.failed||'没有收到数据');
+  }
+  const fmt=this.session.c.fmt;
+  const pad=this.wav&&this.n%2?new Uint8Array(1):new Uint8Array(0);
+  if(this.out){
+   if(pad.length)await this.out.write(pad.buffer);
+   if(this.wav)await this.out.write({type:'write',position:0,data:wavHeader(this.n,fmt)});
+   await this.out.close();this.out=null;
+   const file=await this.handle.getFile();
+   if(file.size!==this.n+(this.wav?fmt.header+pad.length:0))throw Error('保存的文件长度与录制数据不一致');
+   return file;
+  }
+  const blob=new Blob(this.wav?[wavHeader(this.n,fmt),...this.parts,pad]:this.parts,{type:this.mime});
+  this.parts=[];return blob;
+ }
+ async abort(){
+  if(this.out)await this.out.abort().catch(()=>{});
+ }
+}
+function clearResults(){
+ for(const id of ['review','reviewWav']){
+  const p=$(id);p.pause();p.removeAttribute('src');p.load();p.hidden=true;
+ }
+ for(const u of urls)URL.revokeObjectURL(u);
+ urls=[];unsaved.clear();$('result').hidden=true;$('files').replaceChildren();
+}
+function showFile(s,blob){
+ const url=URL.createObjectURL(blob);urls.push(url);
+ const item=document.createElement('div');item.className='files';
+ const about=document.createElement('div'),name=document.createElement('b'),sub=document.createElement('p');
+ name.textContent=s.name;sub.className='minor';
+ const info=size(blob.size)+(s.wav?'　'+formatText(s.session.c.fmt):'');
+ sub.textContent=info+(s.handle?'　已保存到「'+s.session.dir.name+'」':'　尚未下载');
+ about.append(name,sub);
+ const a=document.createElement('a');a.className='save';a.download=s.name;a.href=url;
+ a.textContent=(s.handle?'另存':'下载')+' '+s.ext.toUpperCase();
+ if(!s.handle)unsaved.add(s.name);
+ a.onclick=()=>{unsaved.delete(s.name);if(!s.handle)sub.textContent=info+'　已请求下载，请确认文件已保存'};
+ item.append(about,a);$('files').append(item);
+ if(s.wav&&s.session.part>1){
+  const player=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=url;about.append(player);
+ }else{const player=$(s.wav?'reviewWav':'review');player.src=url;player.hidden=false}
+}
+function videoRecorder(r){
+ for(const [ext,mimeType] of r.c.types){
+  try{
+   const rec=new MediaRecorder(r.stream,{videoBitsPerSecond:r.c.profile.bits,audioBitsPerSecond:128000,mimeType});
+   const sink=new Sink(r,ext,mimeType);r.sinks.push(sink);r.rec=rec;r.video=sink;
+   r.recDone=new Promise(ok=>{rec.onstop=ok});
+   rec.ondataavailable=e=>{if(e.data?.size)sink.push(e.data)};
+   rec.onerror=e=>{r.failure=e.error?.message||'视频编码出错';end(r,'编码中断，已尝试保存可用片段。')};
+   return;
+  }catch(e){}
+ }
+ throw Error('视频编码器不可用，请从视频格式中选择 WebM 再试。');
+}
+function videoInfo(r){
+ const s=r.screen.getSettings();
+ return r.c.video?[r.video.ext.toUpperCase()+(r.wav?' + WAV':''),s.width&&s.height?s.width+' × '+s.height:'',s.frameRate?Math.round(s.frameRate)+' fps':''].filter(Boolean).join('　'):'WAV　'+formatText(r.c.fmt);
+}
+function update(r,block){
+ if(r!==active||r.done)return;
+ if(block==='end'){r.ack?.();return}
+ if(!r.started)return;
+ const f=r.c.fmt,peak=block.peak;
+ const frames=Math.min(r.c.limit*f.rate-r.frames,block.pcm.length/f.align);
+ if(!(frames>0))return;
+ r.frames+=frames;
+ if(r.wav){
+  r.blocks.push(block.pcm.subarray(0,frames*f.align));
+  if(r.blocks.length>=10)commitBlocks(r);
+ }
+ if(peak>24/32768)r.sound=r.frames;
+ const seconds=r.frames/f.rate;
+ $('clock').textContent=clock(seconds);
+ $('size').textContent=size((r.video?.n||0)+(r.wav?r.frames*f.align:0));
+ const db=20*Math.log10(peak);
+ $('level').style.width=Math.max(0,Math.min(100,(db+60)*100/60))+'%';
+ $('meterText').textContent=peak?db.toFixed(1)+' dBFS':'静音';
+ if(r.stopping)return;
+ timer(r.c.limit,seconds,true);
+ if((r.frames-r.sound)/f.rate>8)$('msg').textContent='已超过 8 秒没有明显声音。若有人正在讲话，请检查回放页的静音和音量设置。';
+ else if(r.c.video&&r.screen.muted)$('msg').textContent='暂时没有画面，请检查共享的标签页是否正常显示。';
+ else if(r.sound)$('msg').textContent='已检测到声音。播放完毕后请停止录制，等候文件保存。';
+ else $('msg').textContent='现在可以播放回放。请检查音量条是否跳动。';
+ if(seconds>=r.c.limit)end(r,'达到时长上限');
+}
+function cleanup(r){
+ clearInterval(r.check);
+ r.stream?.getTracks().forEach(t=>t.stop());r.source?.disconnect();r.node?.disconnect();
+ if(r.context&&r.context.state!=='closed')r.context.close().catch(()=>{});
+
+ $('route').hidden=true;$('monitor').srcObject=null;$('monitor').hidden=true;$('empty').hidden=false;
+}
+async function end(r,reason='录制结束'){
+ if(!r||r!==active||r.stopping||!r.started)return;
+ r.stopping=true;ready();$('extend').hidden=$('untimed').hidden=true;$('remaining').textContent='正在保存';
+ label('busy','正在保存','请保留本页，等待数据全部写入。');
+ if(r.rec&&r.rec.state!=='inactive'){try{r.rec.stop()}catch(e){r.failure=e.message}}
+ const flushed=new Promise(resolve=>{r.ack=resolve;setTimeout(resolve,1800);r.node.port.postMessage('end')});
+ if(r.rec){
+  let timeout;
+  await Promise.race([r.recDone,new Promise(ok=>{timeout=setTimeout(()=>{r.failure='等待视频编码结束超时，视频尾部可能缺失。';ok()},18000)})]);clearTimeout(timeout);
+ }
+ await flushed;r.done=true;
+ cleanup(r);
+ if(r.wav)commitBlocks(r);
+ const final=await Promise.allSettled(r.sinks.map(async s=>{
+  if(!s.result)return s.close();
+  const result=await s.result;if(result.error)throw result.error;return result.file;
+ }));
+ const problems=r.failure?[r.failure]:[];let ok=0;
+ for(let i=0;i<final.length;i++){
+  const s=r.sinks[i],f=final[i];
+  if(f.status==='fulfilled'){showFile(s,f.value);ok++}
+  else{await s.abort();problems.push(s.ext.toUpperCase()+' 未完整保存，'+f.reason.message)}
+ }
+ const summary=problems.length?problems.join('。'):r.dir?'已保存到「'+r.dir.name+'」。建议检查画面、声音和结束位置。':'请分别下载下方文件，确认已保存后再关闭本页。';
+ $('result').hidden=!ok;
+ $('report').textContent=clock(r.frames/r.c.fmt.rate)+'　'+reason+'。'+(r.sound?'':'未检测到明显声音。')+summary;
+ $('remaining').textContent='已录制 '+clock(r.frames/r.c.fmt.rate);
+ $('previewTitle').textContent=ok?'录制已结束':'没有生成可用文件';
+ $('previewHint').textContent=ok?'在本页下方检查录制结果。':'请检查浏览器权限和磁盘空间。';
+ $('meterText').textContent='已停止';$('level').style.width='0%';$('size').textContent=size(r.sinks.reduce((a,s)=>a+s.n,0));
+ label(problems.length?'err':'done',problems.length?'请检查文件':r.dir?'已保存':'录制结束',summary);
+ active=null;ready();
+}
+async function start(){
+ if(active||!ready())return;
+ if(unsaved.size&&!confirm('上一场还有文件没有下载，新录制会替换之前的试听内容。仍要继续吗？'))return;
+ for(const id of ['review','reviewWav'])$(id).pause();
+ const c=config(),date=new Date(),stamp=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,19).replace('T','_').replaceAll(':','');
+ const r=active={c,dir:folder,name:'回放_'+stamp+'_'+crypto.randomUUID().slice(0,6),sinks:[],frames:0,blocks:[],sound:0,part:0};
+ ready();label('busy','选择共享来源','请只选择要录制的标签页，并勾选共享标签页音频。');
+ try{
+  const p=c.profile;
+  r.context=new AudioContext({sampleRate:c.fmt.rate});
+  if(r.context.sampleRate!==c.fmt.rate||!r.context.audioWorklet)throw Error('当前浏览器不能处理所选音频格式。请改用其他采样率。');
+  const resumed=r.context.resume();resumed.catch(()=>{});
+  const v=c.video?{displaySurface:'browser',width:{ideal:p.width,max:p.width},height:{ideal:p.height,max:p.height},frameRate:{ideal:p.fps,max:p.fps}}:{displaySurface:'browser',frameRate:1};
+  let control={};
+  if(window.CaptureController){
+   try{
+    const controller=new CaptureController();
+    controller.setFocusBehavior('no-focus-change');
+    control={controller};
+   }catch(ignore){}
+  }
+  const quiet=$('quiet').checked;
+  if(quiet&&navigator.mediaDevices.getSupportedConstraints?.().suppressLocalAudioPlayback===false)throw Error('浏览器不支持单独关闭回放声音，本次未开始。接受外放时可取消勾选后重试。');
+  r.stream=await navigator.mediaDevices.getDisplayMedia({...control,video:v,audio:{suppressLocalAudioPlayback:quiet,echoCancellation:false,noiseSuppression:false,autoGainControl:false},
+    systemAudio:'exclude',selfBrowserSurface:'exclude',surfaceSwitching:'exclude',monitorTypeSurfaces:'exclude',preferCurrentTab:false});
+  r.screen=r.stream.getVideoTracks()[0];r.audio=r.stream.getAudioTracks()[0];
+  if(r.screen?.getSettings().displaySurface!=='browser')throw Error('请选择“Chrome 标签页”，不接收整个屏幕或窗口。');
+  if(!r.audio)throw Error('没有收到音轨，请重新选择标签页并勾选“共享标签页音频”。');
+  if(quiet&&r.stream.getAudioTracks()[0].getSettings().suppressLocalAudioPlayback!==true){
+    throw Error('浏览器没有确认已关闭本机回放声音，已停止共享。请先暂停回放，若接受外放可取消勾选后重试。');
+  }
+  if(!c.video)r.screen.enabled=false;
+  else{try{r.screen.contentHint='detail'}catch(e){}videoRecorder(r)}
+  if(c.wav)openPart(r);
+  const workletURL=chrome.runtime.getURL('pcm-worklet.js');
+  await Promise.all([resumed,r.context.audioWorklet.addModule(workletURL)]);
+  for(const sink of r.sinks)await sink.open();
+  r.source=r.context.createMediaStreamSource(new MediaStream([r.audio]));
+  r.node=new AudioWorkletNode(r.context,'pcm-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCountMode:'max',processorOptions:c.fmt});
+  r.node.port.onmessage=e=>update(r,e.data);
+  r.node.onprocessorerror=()=>{r.failure='音频处理意外中断';end(r)};
+  for(const t of [r.screen,r.audio]){
+   if(t.readyState!=='live')throw Error('共享已结束，请重新选择标签页。');
+   t.addEventListener('ended',()=>end(r,'已停止共享'),{once:true});
+  }
+  r.source.connect(r.node);r.node.connect(r.context.destination);
+  r.rec?.start(2000);r.started=performance.now()||1;
+  clearResults();
+  if(c.video){
+   const preview=$('monitor');preview.muted=true;preview.srcObject=r.stream;preview.hidden=false;$('empty').hidden=true;
+   preview.play().catch(()=>{});
+  }else{$('previewTitle').textContent='正在采集标签页音频';$('previewHint').textContent='未录制视频画面。请留意音量条。'}
+  $('route').hidden=false;
+  $('route').textContent=quiet?'本机不播放回放声音，所选标签页的原声仍会录入。':'已保留本机回放声音。';
+  $('size').textContent='0.0 MB';$('format').textContent=videoInfo(r);$('clock').textContent='00:00:00';
+  timer(c.limit,0,true);estimate(c);
+  ready();label('rec','正在录制','现在可以播放回放。请检查音量条是否跳动。');
+  r.check=setInterval(()=>{
+   if(r.stopping)return;
+   $('format').textContent=videoInfo(r);
+   if((performance.now()-r.started)/1000>=c.limit+0.5)end(r,'达到时长上限');
+   if(r.context.state!=='running')$('msg').textContent='音频处理暂停，请检查浏览器是否允许音频播放。';
+  },1000);
+ }catch(e){
+  cleanup(r);
+  for(const sink of r.sinks)await sink.abort();
+  active=null;ready();
+  label('err','未开始录制',e.name==='NotAllowedError'?'共享或文件夹访问没有获准，请重新选择。':e.message);
+ }
+}
+$('folder').onclick=async()=>{
+ if(active)return;
+ try{
+  const dir=await window.showDirectoryPicker({mode:'readwrite'});
+  folder=dir;settings();
+ }catch(e){if(e.name!=='AbortError')label('err','无法使用该文件夹','请选择普通文件夹或使用手动下载。')}
+};
+$('unset').onclick=()=>{folder=null;settings()};
+$('setup').onchange=updateSettings;
+$('customTime').oninput=updateSettings;
+$('extend').onclick=()=>changeTimer(true);
+$('untimed').onclick=()=>changeTimer(false);
+$('start').onclick=start;$('stop').onclick=()=>end(active);
+window.addEventListener('beforeunload',e=>{if(active||unsaved.size){e.preventDefault();e.returnValue=''}});
+settings();

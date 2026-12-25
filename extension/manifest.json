@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "TabRecorder · 页录",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "description": "录制你选择并授权的单个标签页，保存有声视频、独立 WAV 或两者。可定时停止、设置音频格式，内容仅在本机处理。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "打开 TabRecorder · 页录",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "launch.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; worker-src 'self'; object-src 'none'; style-src 'self'; img-src 'self'; media-src 'self' blob: mediastream:; connect-src 'none'; base-uri 'none'; form-action 'none';"
+  },
+  "short_name": "TabRecorder",
+  "homepage_url": "https://github.com/jiejiejlj/tabrecorder"
+}
