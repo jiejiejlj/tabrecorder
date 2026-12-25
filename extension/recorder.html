@@ -13,10 +13,9 @@
  <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8.5 12l2.3 2.3 4.8-5"/></svg>本地处理　·　仅限所选标签页　·　不使用麦克风</small>
 </header>
 <div class="layout">
- <section class="panel settings" aria-label="录制设置">
-  <fieldset id="setup">
+ <section class="panel settings" id="setup" aria-label="录制设置">
    <fieldset>
-    <legend>工作模式</legend>
+    <legend>工作模式<button type="button" popovertarget="modeHelp" aria-label="工作模式说明">?</button></legend>
     <div class="modes">
      <label class="choice"><input type="radio" name="mode" value="both" checked>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v5M8 7l5 3-5 3zM13 16v2m3-5v8m3-10v11m3-7v4"/></svg>
@@ -33,37 +32,58 @@
     </div>
    </fieldset>
    <section class="output" aria-live="polite" aria-atomic="true">
-    <div class="flex"><h2>预计输出</h2><div class="minor"><span id="count"></span><b id="estimate"></b></div></div>
+    <div class="flex">
+     <div class="caption"><h2>预计输出</h2><button type="button" popovertarget="outputHelp" aria-label="预计输出说明">?</button></div>
+     <div class="minor"><span id="count"></span><b id="estimate"></b></div>
+    </div>
     <div class="fileRow" id="videoFile"><span class="badge" id="videoFormat"></span>有声视频<span class="mono" id="videoSize"></span></div>
     <div class="fileRow" id="wavFile"><span class="badge">WAV</span><span id="wavLabel">独立音频</span><span class="mono" id="wavSize"></span></div>
    </section>
    <section id="videoOptions">
     <h2>视频参数</h2>
     <div class="pair">
-     <label>画面上限<select id="quality"><option value="1080">1080p · 30 fps</option><option value="slides">1080p · 15 fps</option><option value="720">720p · 24 fps</option></select></label>
-     <label>视频格式<select id="codec"><option value="auto">优先 MP4</option><option value="webm">WebM</option></select></label>
+     <div>
+      <div class="caption"><label for="quality">画面上限</label><button type="button" popovertarget="qualityHelp" aria-label="画面上限说明">?</button></div>
+      <select id="quality"><option value="1080">1080p · 30 fps</option><option value="slides">1080p · 15 fps</option><option value="720">720p · 24 fps</option></select>
+     </div>
+     <div>
+      <div class="caption"><label for="codec">视频格式</label><button type="button" popovertarget="codecHelp" aria-label="视频格式说明">?</button></div>
+      <select id="codec"><option value="auto">优先 MP4</option><option value="webm">WebM</option></select>
+     </div>
     </div>
    </section>
    <section id="audioOptions">
      <div class="flex">
       <h2>WAV 参数</h2>
-      <label class="preset">预设<select id="preset">
-       <option value="speech">语音转写</option><option value="voice">人声细节</option>
-       <option value="stereo">立体声</option><option value="edit">后期编辑</option><option value="custom">自定义</option>
-      </select></label>
+      <div class="preset">
+       <label for="preset">预设</label><button type="button" popovertarget="presetHelp" aria-label="音频预设说明">?</button>
+       <select id="preset">
+        <option value="speech">语音转写</option><option value="voice">人声细节</option>
+        <option value="stereo">立体声</option><option value="edit">后期编辑</option><option value="custom">自定义</option>
+       </select>
+      </div>
      </div>
      <div class="triple">
-      <label>采样率<select id="rate">
-       <option value="8000">8 kHz</option><option value="16000" selected>16 kHz</option><option value="22050">22.05 kHz</option><option value="24000">24 kHz</option><option value="32000">32 kHz</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option>
-      </select></label>
-      <label>声道<select id="channels"><option value="1">单声道</option><option value="2">双声道</option></select></label>
-      <label>位深<select id="bits"><option value="16">16 位</option><option value="24">24 位</option><option value="32">32 位</option></select></label>
+      <div>
+       <div class="caption"><label for="rate">采样率</label><button type="button" popovertarget="rateHelp" aria-label="采样率说明">?</button></div>
+       <select id="rate">
+        <option value="8000">8 kHz</option><option value="16000" selected>16 kHz</option><option value="22050">22.05 kHz</option><option value="24000">24 kHz</option><option value="32000">32 kHz</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option>
+       </select>
+      </div>
+      <div>
+       <div class="caption"><label for="channels">声道</label><button type="button" popovertarget="channelsHelp" aria-label="声道说明">?</button></div>
+       <select id="channels"><option value="1">单声道</option><option value="2">双声道</option></select>
+      </div>
+      <div>
+       <div class="caption"><label for="bits">位深</label><button type="button" popovertarget="bitsHelp" aria-label="位深说明">?</button></div>
+       <select id="bits"><option value="16">16 位</option><option value="24">24 位</option><option value="32">32 位</option></select>
+      </div>
      </div>
      <p class="minor" id="audioTip"></p>
    </section>
    <section class="general">
     <div class="flex">
-     <label for="limit" id="limitLabel">录制时长</label>
+     <div class="caption"><label for="limit" id="limitLabel">录制时长</label><button type="button" popovertarget="limitHelp" aria-label="录制时长说明">?</button></div>
      <select id="limit">
       <option value="manual">手动停止</option><option value="custom">自定义时长</option>
       <option value="30">试录 30 秒</option><option value="120">试录 2 分钟</option>
@@ -76,10 +96,12 @@
       <label>秒<input id="seconds" type="number" step="1" min="0" max="59" required value="0" inputmode="numeric"></label>
      </div>
     <p id="error" role="alert" hidden></p>
-    <label class="quiet flex">录制时关闭本机回放声音<input id="quiet" type="checkbox" role="switch" aria-describedby="quietTip" checked></label>
+    <div class="quiet flex">
+     <div class="caption"><label for="quiet">录制时关闭本机回放声音</label><button type="button" popovertarget="quietHelp" aria-label="本机回放声音说明">?</button></div>
+     <input id="quiet" type="checkbox" role="switch" aria-describedby="quietTip" checked>
+    </div>
     <p class="minor" id="quietTip"></p>
    </section>
-  </fieldset>
  </section>
  <section class="stage" id="stage" data-mode="idle" aria-label="录制监视">
   <div class="panelTitle"><span class="status" id="status">准备就绪</span><span class="minor" id="format"></span></div>
@@ -105,32 +127,87 @@
   <div class="folder">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>
    <div class="destination">
-    <div><b id="destinationLabel">保存方式</b> <span id="destination"></span></div>
+    <div><span class="caption"><b id="destinationLabel">保存方式</b><button type="button" popovertarget="saveHelp" aria-label="保存方式说明">?</button></span> <span id="destination"></span></div>
     <p class="minor" id="saveTip"></p>
    </div>
    <div class="actions" id="folderActions"><button type="button" id="folder">选择文件夹</button><button id="unset" type="button" hidden>改为手动下载</button></div>
   </div>
   <div class="actions">
    <button id="extend" hidden>延长 10 分钟</button><button id="untimed" hidden>取消定时</button>
+   <button type="button" popovertarget="recordHelp" aria-label="共享和录制说明">?</button>
    <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg><span id="startLabel">选择标签页并录制</span></button>
    <button id="stop" hidden disabled>停止录制</button>
   </div>
  </section>
 </div>
 <section class="panel result" id="result" hidden><h2>录制结果</h2><p class="minor" id="report"></p><div id="files"></div><video id="review" controls playsinline hidden></video><audio id="reviewWav" controls hidden></audio></section>
-<details><summary>怎样设置音频和录制时长？</summary>
+<details><summary>第一次录制要注意什么？</summary>
 <ol>
-<li>点击扩展图标可回到已打开的录制台。在同一桌面版 Chrome 中打开回放。只选回放所在的标签页。共享内容包括该页内的聊天、字幕、水印和弹窗，不含其他标签页。请先收起不需要的面板，尽量放大播放器。</li>
-<li>建议先试录 30 秒，查看实际分辨率、图表小字和声音。尺寸取决于共享标签页，低清源无法靠录制提高细节。Chrome 可能根据内容降低帧率。</li>
-<li>看到“正在录制”再以 1 倍速播放。录制时间从建立连接后算起，包含开始前的等待和中间停顿。需要比较识别结果时，请让所有模型使用同一份 WAV。</li>
-<li>默认开启“录制时关闭本机回放声音”。Chrome 支持时，其他程序照常出声。请勿关闭播放器自身的音量。若浏览器没有确认这一设置，录制会停止并提示，避免意外外放。停止共享后当前页面可能重新出声。</li>
-<li>录制时请保留录制台和来源标签页，不要刷新、跳转、静音或让电脑休眠。录画面时建议让播放窗口保持可见，避免网页在后台暂停或减少更新。</li>
-<li>选择文件夹后，数据会逐块写入临时文件，停止时提交成品。请等到显示“已保存”再关闭。手动下载模式会在浏览器中保留数据，长录制可能受内存或磁盘空间限制。</li>
-<li>音频参数仅改变独立 WAV 文件。转写一般选 16 kHz、单声道、16 位。后期处理可按需要选 24 位或 32 位整数 PCM。提高输出参数无法恢复源音频丢失的细节。单声道源选双声道时，两个声道会相同。</li>
-<li>定时从工具开始采集时算起，含播放前的等待和暂停。录制时可以延长 10 分钟或取消定时。回放结束不会自动停止采集，手动模式需点“停止录制”或“停止共享”。单个 WAV 接近 2 GB 时自动续写下一份，保持采样连续。</li>
+<li>点击扩展图标可回到已打开的录制台。在同一浏览器中打开回放，暂停在起点，收起不需要的聊天和通知。建议先试录 30 秒，检查声音和画面细节。</li>
+<li>看到“正在录制”再以 1 倍速播放，确认音量条有变化。保留录制台和来源标签页，尽量让播放器可见，避免刷新、跳转、静音或让电脑休眠。</li>
+<li>先暂停播放器，再停止录制。选择了文件夹时，请等到显示“已保存”。手动下载时，请逐个下载文件，确认保存后再关闭页面。</li>
 </ol></details>
 <footer class="minor">仅录制你有权留存的内容。数据不上传。视频格式由本机浏览器的编码能力决定，独立 WAV 直接取自共享的音轨。</footer>
 </main>
+<div id="modeHelp" popover>
+ <b>要保存哪些内容？</b>
+ <p>需要对照画面校对字幕时，选“视频 + WAV”。只回看选“有声视频”，只转写选“仅 WAV”。</p>
+ <p>三种模式都使用所选标签页的原声，不使用麦克风。</p>
+</div>
+<div id="outputHelp" popover>
+ <b>文件大小怎么算？</b>
+ <p>视频按目标码率估算，实际大小会随画面变化。WAV 大小取决于采样率、声道、位深和录制时长。</p>
+ <p>手动停止时显示每小时的估算值。单个 WAV 接近 2 GB 时会自动分卷，声音连续。</p>
+</div>
+<div id="qualityHelp" popover>
+ <b>画面上限怎么选？</b>
+ <p>1080p 适合看课件小字，720p 更省空间。帧率表示每秒的画面数，动作多选 30 fps，静态幻灯片可选 15 fps。</p>
+ <p>实际清晰度和帧率受来源限制。录制前放大播放器，录制时保持窗口大小稳定。</p>
+</div>
+<div id="codecHelp" popover>
+ <b>MP4 还是 WebM？</b>
+ <p>通常选“优先 MP4”。浏览器无法使用 MP4 编码时会尝试 WebM。若后续工具需要 WebM，可直接选它。</p>
+</div>
+<div id="presetHelp" popover>
+ <b>音频预设会改什么？</b>
+ <p>预设会一起设置采样率、声道和位深，只影响独立 WAV。转写通常选“语音转写”，剪辑可选“后期编辑”。</p>
+ <p>也可以逐项调整。比较不同模型的识别效果时，建议使用同一份 WAV。</p>
+</div>
+<div id="rateHelp" popover>
+ <b>采样率</b>
+ <p>16 kHz 表示每个声道每秒采样 16,000 次。语音转写通常用 16 kHz，具体按模型要求选择。</p>
+ <p>采样率越高，WAV 越大。提高采样率无法恢复原声中缺失的细节。</p>
+</div>
+<div id="channelsHelp" popover>
+ <b>单声道还是双声道？</b>
+ <p>语音转写一般用单声道。要保留左右声道的差异，选双声道，文件大小约为单声道的两倍。</p>
+ <p>如果原声只有一个声道，选双声道会把它复制到左右两边。</p>
+</div>
+<div id="bitsHelp" popover>
+ <b>位深</b>
+ <p>位深决定每次采样用多少位记录声音的强弱。语音转写通常选 16 位。</p>
+ <p>后期编辑可选 24 或 32 位。这里使用整数 PCM，请先确认软件支持。位深越高，文件越大。</p>
+</div>
+<div id="limitHelp" popover>
+ <b>何时开始计时？</b>
+ <p>从开始采集时算起，等待播放和中途暂停都计入时长。定时录制中可以延长 10 分钟或取消定时。</p>
+ <p>回放结束不会自动停止采集。手动模式下，请点“停止录制”或“停止共享”。</p>
+</div>
+<div id="quietHelp" popover>
+ <b>本机静音后还能录到声音吗？</b>
+ <p>可以。开启后，本机不播放共享标签页的声音，原声仍会录入，其他程序照常出声。请保持播放器有声。</p>
+ <p>若浏览器未确认静音，录制会停止。停止共享后，播放器可能恢复外放。</p>
+</div>
+<div id="saveHelp" popover>
+ <b>保存到哪里？</b>
+ <p>短片可在停止后手动下载。浏览器会暂存录制数据，长时间录制可能受内存或磁盘空间限制。</p>
+ <p>长录制建议先选文件夹。录制时会分块写入临时文件，停止后完成保存。开始录制后不能更换文件夹。</p>
+</div>
+<div id="recordHelp" popover>
+ <b>怎样共享标签页？</b>
+ <p>在共享框中选择“Chrome 标签页”，选中回放所在的标签页，勾选“共享标签页音频”。窗口和整个屏幕不支持录制。</p>
+ <p>“仅 WAV”模式也要通过同一个共享框授权，授权后只保存声音。回放结束后，请先暂停播放器再停止录制。</p>
+</div>
 <script src="recorder.js"></script>
 </body>
 </html>

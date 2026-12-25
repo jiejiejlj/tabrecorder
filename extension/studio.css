@@ -32,6 +32,31 @@ button:disabled,select:disabled,input:disabled{cursor:default;opacity:.6}
 .panel,.stage{border-radius:16px;min-width:0}
 .panel{padding:var(--inset) 19px;background:white;border:1px solid var(--line)}
 
+/* 就近查看参数说明，不改变表单布局 */
+.caption{display:inline-flex;align-items:center;vertical-align:middle}
+button[popovertarget]{
+ display:inline-grid;place-items:center;position:relative;vertical-align:middle;flex:none;
+ width:24px;height:24px;padding:0;margin:-3px 0;border:0;border-radius:50%;
+ background:transparent;color:#58736c;font:600 11px/1 Arial,sans-serif
+}
+button[popovertarget]::before{content:'';position:absolute;inset:5px;border:1px solid #8ea99f;border-radius:50%}
+button[popovertarget]:is(:hover,:focus-visible,[aria-expanded=true]){color:var(--green);background:var(--wash)}
+button[popovertarget]:is(:hover,:focus-visible,[aria-expanded=true])::before{border-color:currentColor}
+.preset button[popovertarget]{margin-inline:-6px}
+.actions button[popovertarget]{font-size:13px;width:30px;height:30px}
+.actions button[popovertarget]:has(+#start[hidden]){display:none}
+[popover]{
+ position:fixed;inset:auto;margin:0;width:min(308px,100% - 16px);max-height:calc(100% - 16px);
+ padding:13px 15px;border-radius:12px;border:1px solid var(--edge);box-shadow:0 5px 22px #0d38262b;
+ background:white;color:var(--fg);font-size:13px;line-height:1.65
+}
+[popover] b{font-size:14px;color:var(--green)}
+[popover] p{margin-top:6px}
+@media(pointer:coarse){
+ button[popovertarget]{width:32px;height:32px;margin:-4px 0;font-size:13px}
+ button[popovertarget]::before{inset:7px}
+}
+
 /* 工作模式与预计输出 */
 .settings{align-self:start}
 fieldset,legend{padding:0;border:0;margin:0;min-width:0}
@@ -64,7 +89,8 @@ legend{font-size:17px;font-weight:700;margin-bottom:11px}
 .pair,.triple{margin-top:8px}
 .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .triple{grid-template-columns:1.14fr 1fr .86fr}
-.pair label,.triple label,.preset{min-width:0;color:var(--muted);font-size:12px}
+.pair>div,.triple>div,.triple label{min-width:0}
+.pair label,.triple label,.preset{color:var(--muted);font-size:12px}
 select,input[type=number]{width:100%;display:block;margin-top:4px;height:var(--field);padding:0 7px;color:var(--fg);font-size:13px}
 select:enabled:hover{border-color:var(--green)}
 input[type=number]{font:15px var(--mono)}
@@ -75,7 +101,8 @@ input:invalid{border-color:#bd513e}
 #limit{width:49%}
 .settings p{margin-top:6px;line-height:1.6}
 #error{color:#a33728}
-.quiet{font-weight:600;cursor:pointer;margin-top:var(--section)}
+.quiet{font-weight:600;margin-top:var(--section)}
+.quiet label{cursor:pointer}
 #quiet{appearance:none;display:flex;align-items:center;flex:none;width:36px;height:21px;border:0;border-radius:14px;padding:3px;background:#7d938a}
 #quiet:checked{background:var(--green);justify-content:flex-end}
 #quiet::before{content:'';width:15px;height:15px;border-radius:50%;background:white}
@@ -125,7 +152,7 @@ figure,.audioPanel{
 .folder{min-width:0;flex-wrap:wrap}
 .folder>svg{width:37px;height:37px;padding:8px;background:var(--wash);border-radius:10px;color:var(--green)}
 .destination{min-width:0;overflow-wrap:anywhere}
-#destinationLabel{margin-right:6px}
+#destination{vertical-align:middle}
 #saveTip{margin-top:3px}
 .actions{flex:none;flex-wrap:wrap}
 #unset,#untimed{border-color:transparent;padding-inline:5px}
