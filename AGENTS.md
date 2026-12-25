@@ -13,6 +13,7 @@
 - 编辑 `extension/` 下的原生 JavaScript、HTML 和 CSS。保持扩展可直接加载、单文件版可从本机离线打开。延续已有的中文界面和文档风格。
 - 录制由用户授权启动，仅处理选定标签页。保持本机处理，不引入遥测、远程脚本或额外采集。涉及权限、存储和数据处理时核对 [PRIVACY.md](PRIVACY.md)。
 - 程序版本取自 `extension/manifest.json`。执行 `python tools/build.py` 同步录制台版本、许可证和单文件版。不要手改 `standalone/tabrecorder.html` 或 `extension/LICENSE`。提交同步后的差异，不提交 `dist/` 或录制素材。
+- 按[国际化维护指南](docs/i18n.md)在 `extension/locales/*.json` 同步维护所有语言的界面文案，使用语义键和完整句子。切换语言仅更新文字。不要手改生成的 `extension/locales.generated.js` 或 `extension/_locales/`。改动界面后验证各语言和窄窗口。
 
 ## 验证
 

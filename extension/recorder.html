@@ -3,159 +3,163 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TabRecorder · 页录</title>
+<title data-i18n="app.title"></title>
 <link rel="stylesheet" href="studio.css">
 <link rel="icon" href="icons/icon32.png">
 </head>
 <body>
 <main>
-<header><div class="name"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 12v4m6-11v18m7-21v24m7-19v14m6-10v6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h1>TabRecorder · 页录</h1><span class="version">0.1.0</span></div>
- <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8.5 12l2.3 2.3 4.8-5"/></svg>本机处理　·　仅录制已获许可的内容</small>
+<header><div class="name"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 12v4m6-11v18m7-21v24m7-19v14m6-10v6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h1 data-i18n="app.title"></h1><span class="version">0.1.0</span></div>
+ <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8.5 12l2.3 2.3 4.8-5"/></svg><span data-i18n="app.privacy"></span></small>
+ <label class="language">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+  <select id="language" data-i18n-aria-label="app.language" autocomplete="off"></select>
+ </label>
 </header>
 <div class="layout">
- <section class="panel settings" id="setup" aria-label="录制设置">
+ <section class="panel settings" id="setup" data-i18n-aria-label="app.settings">
    <fieldset>
-    <legend>工作模式<button type="button" popovertarget="modeHelp" aria-label="工作模式说明">?</button></legend>
+    <legend><span data-i18n="mode.title"></span><button type="button" popovertarget="modeHelp" data-i18n-aria-label="help.mode.label">?</button></legend>
     <div class="modes">
      <label class="choice"><input type="radio" name="mode" value="screen" checked>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14.5" height="14" rx="2.5"/><path d="m16.5 10 5.5-3.5v11L16.5 14z"/></svg>
-      录屏
+      <span data-i18n="mode.screen"></span>
      </label>
      <label class="choice"><input type="radio" name="mode" value="audio">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg>
-      录音
+      <span data-i18n="mode.audio"></span>
      </label>
      <label class="choice"><input type="radio" name="mode" value="meeting">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v2"/></svg>
-      会议
+      <span data-i18n="mode.meeting"></span>
      </label>
     </div>
    </fieldset>
    <section id="meetingOptions" hidden>
     <div class="flex">
-     <div class="caption"><label for="mic">同时录入我的麦克风</label><button type="button" popovertarget="micHelp" aria-label="麦克风说明">?</button></div>
+     <div class="caption"><label for="mic" data-i18n="mic.include"></label><button type="button" popovertarget="micHelp" data-i18n-aria-label="help.mic.label">?</button></div>
      <input id="mic" type="checkbox" role="switch" autocomplete="off" aria-describedby="micTip">
     </div>
     <p class="minor" id="micTip"></p>
    </section>
    <section id="outputOptions" class="flex">
-    <div class="caption"><label for="output">保存内容</label><button type="button" popovertarget="filesHelp" aria-label="保存内容说明">?</button></div>
-    <select id="output"><option value="both">有声视频 + WAV</option><option value="video">有声视频</option><option value="wav" hidden>仅 WAV</option></select>
+    <div class="caption"><label for="output" data-i18n="output.title"></label><button type="button" popovertarget="filesHelp" data-i18n-aria-label="help.files.label">?</button></div>
+    <select id="output"><option value="both" data-i18n="output.both"></option><option value="video" data-i18n="output.video"></option><option value="wav" hidden data-i18n="output.wav"></option></select>
    </section>
    <section class="output" aria-live="polite" aria-atomic="true">
     <div class="flex">
-     <div class="caption"><h2>预计输出</h2><button type="button" popovertarget="outputHelp" aria-label="预计输出说明">?</button></div>
+     <div class="caption"><h2 data-i18n="output.estimate"></h2><button type="button" popovertarget="outputHelp" data-i18n-aria-label="help.output.label">?</button></div>
      <div class="minor"><span id="count"></span><b id="estimate"></b></div>
     </div>
-    <div class="fileRow" id="videoFile"><span class="badge" id="videoFormat"></span>有声视频<span class="mono" id="videoSize"></span></div>
-    <div class="fileRow" id="wavFile"><span class="badge">WAV</span><span id="wavLabel">独立音频</span><span class="mono" id="wavSize"></span></div>
+    <div class="fileRow" id="videoFile"><span class="badge" id="videoFormat"></span><span data-i18n="output.video"></span><span class="mono" id="videoSize"></span></div>
+    <div class="fileRow" id="wavFile"><span class="badge">WAV</span><span id="wavLabel"></span><span class="mono" id="wavSize"></span></div>
    </section>
    <section id="videoOptions">
-    <h2>视频参数</h2>
+    <h2 data-i18n="video.settings"></h2>
     <div class="pair">
      <div>
-      <div class="caption"><label for="quality">画面上限</label><button type="button" popovertarget="qualityHelp" aria-label="画面上限说明">?</button></div>
+      <div class="caption"><label for="quality" data-i18n="video.quality"></label><button type="button" popovertarget="qualityHelp" data-i18n-aria-label="help.quality.label">?</button></div>
       <select id="quality"><option value="1080">1080p · 30 fps</option><option value="slides">1080p · 15 fps</option><option value="720">720p · 24 fps</option></select>
      </div>
      <div>
-      <div class="caption"><label for="codec">视频格式</label><button type="button" popovertarget="codecHelp" aria-label="视频格式说明">?</button></div>
-      <select id="codec"><option value="auto">优先 MP4</option><option value="webm">WebM</option></select>
+      <div class="caption"><label for="codec" data-i18n="video.format"></label><button type="button" popovertarget="codecHelp" data-i18n-aria-label="help.codec.label">?</button></div>
+      <select id="codec"><option value="auto" data-i18n="video.preferMp4"></option><option value="webm">WebM</option></select>
      </div>
     </div>
    </section>
    <section id="audioOptions">
      <div class="flex">
-      <h2>WAV 参数</h2>
+      <h2 data-i18n="audio.settings"></h2>
       <div class="preset">
-       <label for="preset">预设</label><button type="button" popovertarget="presetHelp" aria-label="音频预设说明">?</button>
+       <label for="preset" data-i18n="audio.preset"></label><button type="button" popovertarget="presetHelp" data-i18n-aria-label="help.preset.label">?</button>
        <select id="preset">
-        <option value="speech">语音转写</option><option value="voice">人声细节</option>
-        <option value="stereo">立体声</option><option value="edit">后期编辑</option><option value="custom">自定义</option>
+        <option value="speech" data-i18n="preset.speech"></option><option value="voice" data-i18n="preset.voice"></option>
+        <option value="stereo" data-i18n="preset.stereo"></option><option value="edit" data-i18n="preset.edit"></option><option value="custom" data-i18n="preset.custom"></option>
        </select>
       </div>
      </div>
      <div class="triple">
       <div>
-       <div class="caption"><label for="rate">采样率</label><button type="button" popovertarget="rateHelp" aria-label="采样率说明">?</button></div>
+       <div class="caption"><label for="rate" data-i18n="audio.rate"></label><button type="button" popovertarget="rateHelp" data-i18n-aria-label="help.rate.label">?</button></div>
        <select id="rate">
         <option value="8000">8 kHz</option><option value="16000" selected>16 kHz</option><option value="22050">22.05 kHz</option><option value="24000">24 kHz</option><option value="32000">32 kHz</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option>
        </select>
       </div>
       <div>
-       <div class="caption"><label for="channels">声道</label><button type="button" popovertarget="channelsHelp" aria-label="声道说明">?</button></div>
-       <select id="channels"><option value="1">单声道</option><option value="2">双声道</option></select>
+       <div class="caption"><label for="channels" data-i18n="audio.channels"></label><button type="button" popovertarget="channelsHelp" data-i18n-aria-label="help.channels.label">?</button></div>
+       <select id="channels"><option value="1" data-i18n="audio.mono"></option><option value="2" data-i18n="audio.stereo"></option></select>
       </div>
       <div>
-       <div class="caption"><label for="bits">位深</label><button type="button" popovertarget="bitsHelp" aria-label="位深说明">?</button></div>
-       <select id="bits"><option value="16">16 位</option><option value="24">24 位</option><option value="32">32 位</option></select>
+       <div class="caption"><label for="bits" data-i18n="audio.depth"></label><button type="button" popovertarget="bitsHelp" data-i18n-aria-label="help.bits.label">?</button></div>
+       <select id="bits"><option value="16"></option><option value="24"></option><option value="32"></option></select>
       </div>
      </div>
      <p class="minor" id="audioTip"></p>
    </section>
    <section class="general">
     <div class="flex">
-     <div class="caption"><label for="limit" id="limitLabel">录制时长</label><button type="button" popovertarget="limitHelp" aria-label="录制时长说明">?</button></div>
+     <div class="caption"><label for="limit" id="limitLabel"></label><button type="button" popovertarget="limitHelp" data-i18n-aria-label="help.limit.label">?</button></div>
      <select id="limit">
-      <option value="manual">手动停止</option><option value="custom">自定义时长</option>
-      <option value="30">试录 30 秒</option><option value="120">试录 2 分钟</option>
-      <option value="900">15 分钟</option><option value="1800">30 分钟</option><option value="3000">50 分钟</option><option value="3600" selected>1 小时</option><option value="7200">2 小时</option><option value="14400">4 小时</option>
+      <option value="manual" data-i18n="timer.manual"></option><option value="custom" data-i18n="timer.custom"></option>
+      <option value="30" data-i18n="timer.trialShort"></option><option value="120" data-i18n="timer.trialLong"></option>
+      <option value="900"></option><option value="1800"></option><option value="3000"></option><option value="3600" selected></option><option value="7200"></option><option value="14400"></option>
      </select>
     </div>
      <div class="triple" id="customTime" hidden>
-      <label>小时<input id="hours" type="number" step="1" min="0" max="99" required value="0" inputmode="numeric"></label>
-      <label>分钟<input id="minutes" type="number" step="1" min="0" max="59" required value="30" inputmode="numeric"></label>
-      <label>秒<input id="seconds" type="number" step="1" min="0" max="59" required value="0" inputmode="numeric"></label>
+      <label><span data-i18n="timer.hoursLabel"></span><input id="hours" type="number" step="1" min="0" max="99" required value="0" inputmode="numeric"></label>
+      <label><span data-i18n="timer.minutesLabel"></span><input id="minutes" type="number" step="1" min="0" max="59" required value="30" inputmode="numeric"></label>
+      <label><span data-i18n="timer.secondsLabel"></span><input id="seconds" type="number" step="1" min="0" max="59" required value="0" inputmode="numeric"></label>
      </div>
     <p id="error" role="alert" hidden></p>
     <div class="quiet flex" id="quietOption">
-     <div class="caption"><label for="quiet">录制时关闭本机回放声音</label><button type="button" popovertarget="quietHelp" aria-label="本机回放声音说明">?</button></div>
+     <div class="caption"><label for="quiet" data-i18n="audio.quiet"></label><button type="button" popovertarget="quietHelp" data-i18n-aria-label="help.quiet.label">?</button></div>
      <input id="quiet" type="checkbox" role="switch" aria-describedby="quietTip" checked>
     </div>
     <p class="minor" id="quietTip"></p>
    </section>
  </section>
- <section class="stage" id="stage" data-mode="idle" aria-label="录制监视">
-  <div class="panelTitle"><span class="status" id="status">准备就绪</span><span class="minor" id="format"></span></div>
+ <section class="stage" id="stage" data-mode="idle" data-i18n-aria-label="app.monitor">
+  <div class="panelTitle"><span class="status" id="status"></span><span class="minor" id="format"></span></div>
   <figure><video id="monitor" hidden autoplay muted playsinline disablepictureinpicture></video>
    <div class="empty" id="empty"><svg viewBox="0 0 56 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="52" height="38" rx="5"/><path d="M2 11h52m-46-4h.5m4 0h.5"/><path d="m24 19 10 6-10 6z" fill="currentColor"/></svg>
-    <b id="previewTitle">共享后在此预览画面</b><p id="previewHint">先将回放暂停在起点，再选择回放标签页。<br>预览保持静音，不影响视频原声。</p></div>
+    <b id="previewTitle"></b><p id="previewHint"></p></div>
   </figure>
   <div class="audioPanel empty" id="audioPanel" hidden>
    <svg viewBox="0 0 56 42" aria-hidden="true"><path d="M3 18v6m6-13v20m6-24v28m6-19v10m7-23v36m7-27v18m6-23v28m6-20v12m6-9v6"/></svg>
-   <b id="audioTitle">语音转写 · WAV</b>
+   <b id="audioTitle"></b>
    <div class="spec"><span id="sumRate"></span><span id="sumCh"></span><span id="sumBits"></span></div>
    <p id="audioDescription"></p>
   </div>
-  <div class="counter"><div id="clock">00:00:00</div><div class="bars"><div class="flex"><span>−60</span><span id="meterText">音频电平</span><span>0</span></div><div class="bar"><i id="level"></i></div></div></div>
-  <div class="timing flex"><span id="remaining"></span><span class="mono" id="size">0.0 MB</span></div>
-  <div class="flex" id="sources" hidden><span>标签页原声</span><span id="micState" role="status"></span></div>
+  <div class="counter"><div id="clock">00:00:00</div><div class="bars"><div class="flex"><span>−60</span><span id="meterText"></span><span>0</span></div><div class="bar"><i id="level"></i></div></div></div>
+  <div class="timing flex"><span id="remaining"></span><span class="mono" id="size"></span></div>
+  <div class="flex" id="sources" hidden><span data-i18n="audio.tab"></span><span id="micState" role="status"></span></div>
   <div class="notice">
    <div class="message"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.3m0 3.7v4"/></svg><p id="msg" role="status"></p></div>
    <p id="route" hidden></p>
-   <p class="disclosure">共享画面和声音可能含聊天与通知。仅保存 WAV 时不保存画面。录制文件保存在本机，不上传。</p>
+   <p class="disclosure" data-i18n="app.disclosure"></p>
   </div>
  </section>
- <section class="controls panel flex" aria-label="保存与录制控制">
+ <section class="controls panel flex" data-i18n-aria-label="app.controls">
   <div class="folder">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>
    <div class="destination">
-    <div><span class="caption"><b>保存位置</b><button type="button" popovertarget="saveHelp" aria-label="保存位置说明">?</button></span> <span id="destination"></span></div>
+    <div><span class="caption"><b data-i18n="storage.title"></b><button type="button" popovertarget="saveHelp" data-i18n-aria-label="help.save.label">?</button></span> <span id="destination"></span></div>
     <p class="minor" id="saveTip"></p>
    </div>
-   <div class="actions" id="folderActions"><button type="button" id="folder">选择文件夹</button><button id="unset" type="button" hidden>改为手动下载</button></div>
+   <div class="actions" id="folderActions"><button type="button" id="folder"></button><button id="unset" type="button" hidden data-i18n="storage.manual"></button></div>
   </div>
   <div class="actions">
-   <button id="toggleMic" type="button" hidden>暂停录入麦克风</button>
-   <button id="extend" hidden>延长 10 分钟</button><button id="untimed" hidden>取消定时</button>
-   <button type="button" popovertarget="recordHelp" aria-label="共享和录制说明">?</button>
-   <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg><span id="startLabel">选择标签页并录制</span></button>
-   <button id="stop" hidden disabled>停止录制</button>
+   <button id="toggleMic" type="button" hidden></button>
+   <button id="extend" hidden data-i18n="timer.extend"></button><button id="untimed" hidden data-i18n="timer.cancel"></button>
+   <button type="button" popovertarget="recordHelp" data-i18n-aria-label="help.record.label">?</button>
+   <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg><span id="startLabel"></span></button>
+   <button id="stop" hidden disabled></button>
   </div>
  </section>
 </div>
 <section class="panel result" id="result" aria-labelledby="resultsTitle" hidden>
- <div class="flex"><h2 id="resultsTitle">录制结果</h2><span class="minor" id="resultCount" role="status"></span></div>
- <p class="minor">仅保留在本页。刷新或关闭后列表会清空，请先确认下载完成。移除记录不会删除磁盘上的文件。</p>
+ <div class="flex"><h2 id="resultsTitle" data-i18n="results.title"></h2><span class="minor" id="resultCount" role="status"></span></div>
+ <p class="minor" data-i18n="results.notice"></p>
  <div id="recordings"></div>
 </section>
 <template id="recording">
@@ -166,7 +170,7 @@
    <div class="fileList"></div>
    <div class="players"></div>
   </details>
-  <button type="button" class="remove">移除记录</button>
+  <button type="button" class="remove" data-i18n="results.remove"></button>
  </article>
 </template>
 <template id="file">
@@ -175,85 +179,87 @@
   <button type="button" class="save"></button>
  </div>
 </template>
-<details><summary>第一次录制要注意什么？</summary>
+<details><summary data-i18n="help.firstUse.title"></summary>
 <ol>
-<li>点击扩展图标可回到已打开的录制台。在同一浏览器中打开回放，暂停在起点，收起不需要的聊天和通知。建议先试录 30 秒，检查声音和画面细节。</li>
-<li>看到“正在录制”再以 1 倍速播放，确认音量条有变化。保留录制台和来源标签页，尽量让播放器可见，避免刷新、跳转、静音或让电脑休眠。</li>
-<li>先暂停播放器，再停止录制。选择了文件夹时，请等到显示“已保存”。手动下载时，请逐个下载文件，确认保存后再关闭页面。</li>
+<li data-i18n="help.firstUse.extension"></li>
+<li data-i18n="help.firstUse.play"></li>
+<li data-i18n="help.firstUse.stop"></li>
 </ol></details>
-<footer class="minor">仅录制你有权留存的内容。数据不上传。视频格式由本机浏览器的编码能力决定。</footer>
+<footer class="minor" data-i18n="app.footer"></footer>
 </main>
 <div id="modeHelp" popover>
- <b>工作模式怎么选？</b>
- <p>录屏保留画面和声音，可额外保存 WAV。录音只保存标签页声音。</p>
- <p>参加在线会议时选“会议”，本机照常播放会议声音。需要录下自己时可单独开启麦克风。</p>
+ <b data-i18n="help.mode.title"></b>
+ <p data-i18n="help.mode.screen"></p>
+ <p data-i18n="help.mode.meeting"></p>
 </div>
 <div id="micHelp" popover>
- <b>能录到我自己的发言吗？</b>
- <p>会议页通常只播放其他人的声音。需要录下自己时，请开启并授权麦克风。录制台只将声音混入文件，不会播放或发送给参会者。</p>
- <p>会议中静音不会暂停这里的录音。可在底栏暂停录入麦克风，停止录制后会自动关闭。</p>
- <p>录制台会请求浏览器消除回声，仍建议戴耳机，避免麦克风再次录入外放的声音。</p>
+ <b data-i18n="help.mic.title"></b>
+ <p data-i18n="help.mic.permission"></p>
+ <p data-i18n="help.mic.pause"></p>
+ <p data-i18n="help.mic.echo"></p>
 </div>
 <div id="filesHelp" popover>
- <b>要保存哪些文件？</b>
- <p>只想回看选“有声视频”。还需要转写时选“有声视频 + WAV”。会议也可以只保存 WAV。</p>
- <p>开启麦克风后，视频和 WAV 都会包含混合后的声音。</p>
+ <b data-i18n="help.files.title"></b>
+ <p data-i18n="help.files.options"></p>
+ <p data-i18n="help.files.mic"></p>
 </div>
 <div id="outputHelp" popover>
- <b>文件大小怎么算？</b>
- <p>视频按目标码率估算，实际大小会随画面变化。WAV 大小取决于采样率、声道、位深和录制时长。</p>
- <p>手动停止时显示每小时的估算值。单个 WAV 接近 2 GB 时会自动分卷，声音连续。</p>
+ <b data-i18n="help.output.title"></b>
+ <p data-i18n="help.output.size"></p>
+ <p data-i18n="help.output.parts"></p>
 </div>
 <div id="qualityHelp" popover>
- <b>画面上限怎么选？</b>
- <p>1080p 适合看课件小字，720p 更省空间。帧率表示每秒的画面数，动作多选 30 fps，静态幻灯片可选 15 fps。</p>
- <p>实际清晰度和帧率受来源限制。录制前放大播放器，录制时保持窗口大小稳定。</p>
+ <b data-i18n="help.quality.title"></b>
+ <p data-i18n="help.quality.options"></p>
+ <p data-i18n="help.quality.source"></p>
 </div>
 <div id="codecHelp" popover>
- <b>MP4 还是 WebM？</b>
- <p>通常选“优先 MP4”。浏览器无法使用 MP4 编码时会尝试 WebM。若后续工具需要 WebM，可直接选它。</p>
+ <b data-i18n="help.codec.title"></b>
+ <p data-i18n="help.codec.options"></p>
 </div>
 <div id="presetHelp" popover>
- <b>音频预设会改什么？</b>
- <p>预设会一起设置采样率、声道和位深，只影响独立 WAV。转写通常选“语音转写”，剪辑可选“后期编辑”。</p>
- <p>也可以逐项调整。比较不同模型的识别效果时，建议使用同一份 WAV。</p>
+ <b data-i18n="help.preset.title"></b>
+ <p data-i18n="help.preset.settings"></p>
+ <p data-i18n="help.preset.compare"></p>
 </div>
 <div id="rateHelp" popover>
- <b>采样率</b>
- <p>16 kHz 表示每个声道每秒采样 16,000 次。语音转写通常用 16 kHz，具体按模型要求选择。</p>
- <p>采样率越高，WAV 越大。提高采样率无法恢复原声中缺失的细节。</p>
+ <b data-i18n="audio.rate"></b>
+ <p data-i18n="help.rate.speech"></p>
+ <p data-i18n="help.rate.size"></p>
 </div>
 <div id="channelsHelp" popover>
- <b>单声道还是双声道？</b>
- <p>语音转写一般用单声道。要保留左右声道的差异，选双声道，文件大小约为单声道的两倍。</p>
- <p>如果原声只有一个声道，选双声道会把它复制到左右两边。</p>
+ <b data-i18n="help.channels.title"></b>
+ <p data-i18n="help.channels.options"></p>
+ <p data-i18n="help.channels.mono"></p>
 </div>
 <div id="bitsHelp" popover>
- <b>位深</b>
- <p>位深决定每次采样用多少位记录声音的强弱。语音转写通常选 16 位。</p>
- <p>后期编辑可选 24 或 32 位。这里使用整数 PCM，请先确认软件支持。位深越高，文件越大。</p>
+ <b data-i18n="audio.depth"></b>
+ <p data-i18n="help.bits.speech"></p>
+ <p data-i18n="help.bits.edit"></p>
 </div>
 <div id="limitHelp" popover>
- <b>何时开始计时？</b>
- <p>从开始采集时算起，等待播放和中途暂停都计入时长。定时录制中可以延长 10 分钟或取消定时。</p>
- <p>回放结束不会自动停止采集。手动模式下，请点“停止录制”或“停止共享”。</p>
+ <b data-i18n="help.limit.title"></b>
+ <p data-i18n="help.limit.start"></p>
+ <p data-i18n="help.limit.stop"></p>
 </div>
 <div id="quietHelp" popover>
- <b>本机静音后还能录到声音吗？</b>
- <p>可以。开启后，本机不播放共享标签页的声音，原声仍会录入，其他程序照常出声。请保持播放器有声。</p>
- <p>若浏览器未确认静音，录制会停止。停止共享后，播放器可能恢复外放。</p>
+ <b data-i18n="help.quiet.title"></b>
+ <p data-i18n="help.quiet.effect"></p>
+ <p data-i18n="help.quiet.stop"></p>
 </div>
 <div id="saveHelp" popover>
- <b>保存到哪里？</b>
- <p>默认在停止后逐个点击下载，位置由 Chrome 决定，通常是系统的“下载”文件夹。若开启了下载前询问，按浏览器提示选择位置。</p>
- <p>本页可暂存多次录制，刷新或关闭后清空。录制台无法确认浏览器下载是否完成，请在 Chrome 中检查。</p>
- <p>长录制建议先选文件夹，录制时分块写入，停止后完成保存，无需再下载。开始后不能更换文件夹。</p>
+ <b data-i18n="help.save.title"></b>
+ <p data-i18n="help.save.download"></p>
+ <p data-i18n="help.save.results"></p>
+ <p data-i18n="help.save.folder"></p>
 </div>
 <div id="recordHelp" popover>
- <b>怎样共享标签页？</b>
- <p>在共享框中选择“Chrome 标签页”，选中来源标签页，勾选“共享标签页音频”。窗口和整个屏幕不支持录制。</p>
- <p>只保存声音也需要共享标签页。会议模式下若开启了麦克风，还需要麦克风授权。</p>
+ <b data-i18n="help.record.title"></b>
+ <p data-i18n="help.record.tab"></p>
+ <p data-i18n="help.record.mic"></p>
 </div>
+<script src="locales.generated.js"></script>
+<script src="i18n.js"></script>
 <script src="recorder.js"></script>
 </body>
 </html>

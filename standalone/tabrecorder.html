@@ -27,7 +27,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TabRecorder · 页录</title>
+<title data-i18n="app.title"></title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; media-src blob: mediastream:; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
 *{box-sizing:border-box}
@@ -49,8 +49,11 @@ header,header small,.name,.flex,.fileRow,.status,.panelTitle,.counter,.message,.
 }
 header,.flex,.panelTitle,.files{justify-content:space-between}
 header{border-bottom:1px solid var(--edge);padding-bottom:12px;flex-wrap:wrap}
-header small{gap:6px}
+header small{gap:6px;margin-inline-start:auto}
 header small svg{width:15px}
+.language{position:relative;display:flex;align-items:center;flex:none;margin-inline-start:6px}
+.language svg{position:absolute;inset-inline-start:10px;width:16px;color:var(--green);pointer-events:none}
+.language select{width:auto;max-width:160px;height:32px;padding-inline:31px 6px;margin:0;color:var(--green);font-weight:600}
 .name svg{width:29px;height:27px;color:var(--green);stroke-width:3}
 .version{font:12px var(--mono);color:var(--green);background:#d8eee4;padding:3px 7px;border-radius:5px}
 [hidden]{display:none!important}
@@ -116,7 +119,7 @@ legend{font-size:17px;font-weight:700;margin-bottom:11px}
 #estimate{font-size:14px;color:var(--green)}
 #count::after{content:' · '}
 .fileRow{font-size:13px;margin-top:8px}
-.fileRow .mono{margin-left:auto;color:var(--muted)}
+.fileRow .mono{margin-inline-start:auto;color:var(--muted);white-space:nowrap}
 .badge{width:46px;text-align:center;font:bold 12px/22px var(--mono);border-radius:5px;background:#d8eee4;color:var(--green)}
 #wavFile .badge{background:#e6eaf9;color:#485d97}
 
@@ -131,9 +134,10 @@ select,input[type=number]{width:100%;display:block;margin-top:4px;height:var(--f
 select:enabled:hover{border-color:var(--green)}
 input[type=number]{font:15px var(--mono)}
 input:invalid{border-color:#bd513e}
-.preset{display:flex;align-items:center;gap:6px}
+.preset{display:flex;align-items:center;gap:6px;max-width:100%}
+#audioOptions>.flex,.timing{flex-wrap:wrap;row-gap:4px}
 .preset select,#limit,#output{margin:0;height:min(var(--field),34px)}
-#output{width:58%}
+#output{width:max(58%,15em)}
 .preset select{width:auto;height:min(var(--field),31px)}
 #limit{width:49%}
 .settings p{margin-top:6px;line-height:1.6}
@@ -193,7 +197,7 @@ figure,.audioPanel{
 .destination{min-width:0;overflow-wrap:anywhere}
 #destination{vertical-align:middle}
 #saveTip{margin-top:3px}
-.actions{flex:none;flex-wrap:wrap}
+.actions{flex:none;flex-wrap:wrap;max-width:100%}
 .controls>.actions{max-width:100%;justify-content:flex-end}
 #toggleMic{border-color:var(--green)}
 #unset,#untimed{border-color:transparent;padding-inline:5px}
@@ -251,8 +255,8 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
  .controls{padding-block:9px}
 }
 @media(max-width:900px){
- .controls:has(#toggleMic:not([hidden])){flex-wrap:wrap}
- .controls:has(#toggleMic:not([hidden]))>.actions{margin-left:auto}
+ .controls{flex-wrap:wrap}
+ .controls>.actions{margin-inline-start:auto}
  main{padding-inline:12px}
  .layout{column-gap:12px}
  .panel,.stage{padding-inline:14px}
@@ -267,15 +271,17 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
  .actions{gap:6px}
  #start,#stop{min-width:150px;padding-inline:12px;font-size:14px}
 }
+@media(max-width:760px){
+ header small{display:none}
+}
 @media(max-width:671px){
  main{max-width:536px;padding-top:10px}
  header{border:0;padding-bottom:0}
- header small{display:none}
  .layout{grid-template-columns:1fr;gap:12px;margin-top:12px}
  .stage{gap:12px;padding:14px}
  .controls{flex-direction:column;align-items:stretch;padding:12px}
  .folder{justify-content:space-between;gap:6px}
- .controls>.actions{justify-content:flex-end}
+ .controls>.actions{justify-content:flex-end;margin-inline-start:0}
  #start,#stop{flex:1;min-width:100px}
  .spec span{padding-inline:7px}
  .sessionName{display:inline-block}
@@ -287,6 +293,13 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
  main{padding-inline:6px}
  .panel,.stage{padding-inline:11px}
  .version{display:none}
+ header,.name{gap:5px}
+ h1{font-size:16px}
+ .language{margin-inline-start:auto}
+ .language select{max-width:120px}
+ .choice{padding-inline:2px}
+ #output{width:65%}
+ .recording summary{padding-right:78px}
  .pair{grid-template-columns:1.15fr .85fr;gap:6px}
  select{font-size:12px;padding-inline:2px}
  .triple{gap:4px}
@@ -304,153 +317,157 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
 </head>
 <body>
 <main>
-<header><div class="name"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 12v4m6-11v18m7-21v24m7-19v14m6-10v6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h1>TabRecorder · 页录</h1><span class="version">0.1.0</span></div>
- <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8.5 12l2.3 2.3 4.8-5"/></svg>本机处理　·　仅录制已获许可的内容</small>
+<header><div class="name"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 12v4m6-11v18m7-21v24m7-19v14m6-10v6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h1 data-i18n="app.title"></h1><span class="version">0.1.0</span></div>
+ <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8.5 12l2.3 2.3 4.8-5"/></svg><span data-i18n="app.privacy"></span></small>
+ <label class="language">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+  <select id="language" data-i18n-aria-label="app.language" autocomplete="off"></select>
+ </label>
 </header>
 <div class="layout">
- <section class="panel settings" id="setup" aria-label="录制设置">
+ <section class="panel settings" id="setup" data-i18n-aria-label="app.settings">
    <fieldset>
-    <legend>工作模式<button type="button" popovertarget="modeHelp" aria-label="工作模式说明">?</button></legend>
+    <legend><span data-i18n="mode.title"></span><button type="button" popovertarget="modeHelp" data-i18n-aria-label="help.mode.label">?</button></legend>
     <div class="modes">
      <label class="choice"><input type="radio" name="mode" value="screen" checked>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14.5" height="14" rx="2.5"/><path d="m16.5 10 5.5-3.5v11L16.5 14z"/></svg>
-      录屏
+      <span data-i18n="mode.screen"></span>
      </label>
      <label class="choice"><input type="radio" name="mode" value="audio">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg>
-      录音
+      <span data-i18n="mode.audio"></span>
      </label>
      <label class="choice"><input type="radio" name="mode" value="meeting">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v2"/></svg>
-      会议
+      <span data-i18n="mode.meeting"></span>
      </label>
     </div>
    </fieldset>
    <section id="meetingOptions" hidden>
     <div class="flex">
-     <div class="caption"><label for="mic">同时录入我的麦克风</label><button type="button" popovertarget="micHelp" aria-label="麦克风说明">?</button></div>
+     <div class="caption"><label for="mic" data-i18n="mic.include"></label><button type="button" popovertarget="micHelp" data-i18n-aria-label="help.mic.label">?</button></div>
      <input id="mic" type="checkbox" role="switch" autocomplete="off" aria-describedby="micTip">
     </div>
     <p class="minor" id="micTip"></p>
    </section>
    <section id="outputOptions" class="flex">
-    <div class="caption"><label for="output">保存内容</label><button type="button" popovertarget="filesHelp" aria-label="保存内容说明">?</button></div>
-    <select id="output"><option value="both">有声视频 + WAV</option><option value="video">有声视频</option><option value="wav" hidden>仅 WAV</option></select>
+    <div class="caption"><label for="output" data-i18n="output.title"></label><button type="button" popovertarget="filesHelp" data-i18n-aria-label="help.files.label">?</button></div>
+    <select id="output"><option value="both" data-i18n="output.both"></option><option value="video" data-i18n="output.video"></option><option value="wav" hidden data-i18n="output.wav"></option></select>
    </section>
    <section class="output" aria-live="polite" aria-atomic="true">
     <div class="flex">
-     <div class="caption"><h2>预计输出</h2><button type="button" popovertarget="outputHelp" aria-label="预计输出说明">?</button></div>
+     <div class="caption"><h2 data-i18n="output.estimate"></h2><button type="button" popovertarget="outputHelp" data-i18n-aria-label="help.output.label">?</button></div>
      <div class="minor"><span id="count"></span><b id="estimate"></b></div>
     </div>
-    <div class="fileRow" id="videoFile"><span class="badge" id="videoFormat"></span>有声视频<span class="mono" id="videoSize"></span></div>
-    <div class="fileRow" id="wavFile"><span class="badge">WAV</span><span id="wavLabel">独立音频</span><span class="mono" id="wavSize"></span></div>
+    <div class="fileRow" id="videoFile"><span class="badge" id="videoFormat"></span><span data-i18n="output.video"></span><span class="mono" id="videoSize"></span></div>
+    <div class="fileRow" id="wavFile"><span class="badge">WAV</span><span id="wavLabel"></span><span class="mono" id="wavSize"></span></div>
    </section>
    <section id="videoOptions">
-    <h2>视频参数</h2>
+    <h2 data-i18n="video.settings"></h2>
     <div class="pair">
      <div>
-      <div class="caption"><label for="quality">画面上限</label><button type="button" popovertarget="qualityHelp" aria-label="画面上限说明">?</button></div>
+      <div class="caption"><label for="quality" data-i18n="video.quality"></label><button type="button" popovertarget="qualityHelp" data-i18n-aria-label="help.quality.label">?</button></div>
       <select id="quality"><option value="1080">1080p · 30 fps</option><option value="slides">1080p · 15 fps</option><option value="720">720p · 24 fps</option></select>
      </div>
      <div>
-      <div class="caption"><label for="codec">视频格式</label><button type="button" popovertarget="codecHelp" aria-label="视频格式说明">?</button></div>
-      <select id="codec"><option value="auto">优先 MP4</option><option value="webm">WebM</option></select>
+      <div class="caption"><label for="codec" data-i18n="video.format"></label><button type="button" popovertarget="codecHelp" data-i18n-aria-label="help.codec.label">?</button></div>
+      <select id="codec"><option value="auto" data-i18n="video.preferMp4"></option><option value="webm">WebM</option></select>
      </div>
     </div>
    </section>
    <section id="audioOptions">
      <div class="flex">
-      <h2>WAV 参数</h2>
+      <h2 data-i18n="audio.settings"></h2>
       <div class="preset">
-       <label for="preset">预设</label><button type="button" popovertarget="presetHelp" aria-label="音频预设说明">?</button>
+       <label for="preset" data-i18n="audio.preset"></label><button type="button" popovertarget="presetHelp" data-i18n-aria-label="help.preset.label">?</button>
        <select id="preset">
-        <option value="speech">语音转写</option><option value="voice">人声细节</option>
-        <option value="stereo">立体声</option><option value="edit">后期编辑</option><option value="custom">自定义</option>
+        <option value="speech" data-i18n="preset.speech"></option><option value="voice" data-i18n="preset.voice"></option>
+        <option value="stereo" data-i18n="preset.stereo"></option><option value="edit" data-i18n="preset.edit"></option><option value="custom" data-i18n="preset.custom"></option>
        </select>
       </div>
      </div>
      <div class="triple">
       <div>
-       <div class="caption"><label for="rate">采样率</label><button type="button" popovertarget="rateHelp" aria-label="采样率说明">?</button></div>
+       <div class="caption"><label for="rate" data-i18n="audio.rate"></label><button type="button" popovertarget="rateHelp" data-i18n-aria-label="help.rate.label">?</button></div>
        <select id="rate">
         <option value="8000">8 kHz</option><option value="16000" selected>16 kHz</option><option value="22050">22.05 kHz</option><option value="24000">24 kHz</option><option value="32000">32 kHz</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option>
        </select>
       </div>
       <div>
-       <div class="caption"><label for="channels">声道</label><button type="button" popovertarget="channelsHelp" aria-label="声道说明">?</button></div>
-       <select id="channels"><option value="1">单声道</option><option value="2">双声道</option></select>
+       <div class="caption"><label for="channels" data-i18n="audio.channels"></label><button type="button" popovertarget="channelsHelp" data-i18n-aria-label="help.channels.label">?</button></div>
+       <select id="channels"><option value="1" data-i18n="audio.mono"></option><option value="2" data-i18n="audio.stereo"></option></select>
       </div>
       <div>
-       <div class="caption"><label for="bits">位深</label><button type="button" popovertarget="bitsHelp" aria-label="位深说明">?</button></div>
-       <select id="bits"><option value="16">16 位</option><option value="24">24 位</option><option value="32">32 位</option></select>
+       <div class="caption"><label for="bits" data-i18n="audio.depth"></label><button type="button" popovertarget="bitsHelp" data-i18n-aria-label="help.bits.label">?</button></div>
+       <select id="bits"><option value="16"></option><option value="24"></option><option value="32"></option></select>
       </div>
      </div>
      <p class="minor" id="audioTip"></p>
    </section>
    <section class="general">
     <div class="flex">
-     <div class="caption"><label for="limit" id="limitLabel">录制时长</label><button type="button" popovertarget="limitHelp" aria-label="录制时长说明">?</button></div>
+     <div class="caption"><label for="limit" id="limitLabel"></label><button type="button" popovertarget="limitHelp" data-i18n-aria-label="help.limit.label">?</button></div>
      <select id="limit">
-      <option value="manual">手动停止</option><option value="custom">自定义时长</option>
-      <option value="30">试录 30 秒</option><option value="120">试录 2 分钟</option>
-      <option value="900">15 分钟</option><option value="1800">30 分钟</option><option value="3000">50 分钟</option><option value="3600" selected>1 小时</option><option value="7200">2 小时</option><option value="14400">4 小时</option>
+      <option value="manual" data-i18n="timer.manual"></option><option value="custom" data-i18n="timer.custom"></option>
+      <option value="30" data-i18n="timer.trialShort"></option><option value="120" data-i18n="timer.trialLong"></option>
+      <option value="900"></option><option value="1800"></option><option value="3000"></option><option value="3600" selected></option><option value="7200"></option><option value="14400"></option>
      </select>
     </div>
      <div class="triple" id="customTime" hidden>
-      <label>小时<input id="hours" type="number" step="1" min="0" max="99" required value="0" inputmode="numeric"></label>
-      <label>分钟<input id="minutes" type="number" step="1" min="0" max="59" required value="30" inputmode="numeric"></label>
-      <label>秒<input id="seconds" type="number" step="1" min="0" max="59" required value="0" inputmode="numeric"></label>
+      <label><span data-i18n="timer.hoursLabel"></span><input id="hours" type="number" step="1" min="0" max="99" required value="0" inputmode="numeric"></label>
+      <label><span data-i18n="timer.minutesLabel"></span><input id="minutes" type="number" step="1" min="0" max="59" required value="30" inputmode="numeric"></label>
+      <label><span data-i18n="timer.secondsLabel"></span><input id="seconds" type="number" step="1" min="0" max="59" required value="0" inputmode="numeric"></label>
      </div>
     <p id="error" role="alert" hidden></p>
     <div class="quiet flex" id="quietOption">
-     <div class="caption"><label for="quiet">录制时关闭本机回放声音</label><button type="button" popovertarget="quietHelp" aria-label="本机回放声音说明">?</button></div>
+     <div class="caption"><label for="quiet" data-i18n="audio.quiet"></label><button type="button" popovertarget="quietHelp" data-i18n-aria-label="help.quiet.label">?</button></div>
      <input id="quiet" type="checkbox" role="switch" aria-describedby="quietTip" checked>
     </div>
     <p class="minor" id="quietTip"></p>
    </section>
  </section>
- <section class="stage" id="stage" data-mode="idle" aria-label="录制监视">
-  <div class="panelTitle"><span class="status" id="status">准备就绪</span><span class="minor" id="format"></span></div>
+ <section class="stage" id="stage" data-mode="idle" data-i18n-aria-label="app.monitor">
+  <div class="panelTitle"><span class="status" id="status"></span><span class="minor" id="format"></span></div>
   <figure><video id="monitor" hidden autoplay muted playsinline disablepictureinpicture></video>
    <div class="empty" id="empty"><svg viewBox="0 0 56 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="52" height="38" rx="5"/><path d="M2 11h52m-46-4h.5m4 0h.5"/><path d="m24 19 10 6-10 6z" fill="currentColor"/></svg>
-    <b id="previewTitle">共享后在此预览画面</b><p id="previewHint">先将回放暂停在起点，再选择回放标签页。<br>预览保持静音，不影响视频原声。</p></div>
+    <b id="previewTitle"></b><p id="previewHint"></p></div>
   </figure>
   <div class="audioPanel empty" id="audioPanel" hidden>
    <svg viewBox="0 0 56 42" aria-hidden="true"><path d="M3 18v6m6-13v20m6-24v28m6-19v10m7-23v36m7-27v18m6-23v28m6-20v12m6-9v6"/></svg>
-   <b id="audioTitle">语音转写 · WAV</b>
+   <b id="audioTitle"></b>
    <div class="spec"><span id="sumRate"></span><span id="sumCh"></span><span id="sumBits"></span></div>
    <p id="audioDescription"></p>
   </div>
-  <div class="counter"><div id="clock">00:00:00</div><div class="bars"><div class="flex"><span>−60</span><span id="meterText">音频电平</span><span>0</span></div><div class="bar"><i id="level"></i></div></div></div>
-  <div class="timing flex"><span id="remaining"></span><span class="mono" id="size">0.0 MB</span></div>
-  <div class="flex" id="sources" hidden><span>标签页原声</span><span id="micState" role="status"></span></div>
+  <div class="counter"><div id="clock">00:00:00</div><div class="bars"><div class="flex"><span>−60</span><span id="meterText"></span><span>0</span></div><div class="bar"><i id="level"></i></div></div></div>
+  <div class="timing flex"><span id="remaining"></span><span class="mono" id="size"></span></div>
+  <div class="flex" id="sources" hidden><span data-i18n="audio.tab"></span><span id="micState" role="status"></span></div>
   <div class="notice">
    <div class="message"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.3m0 3.7v4"/></svg><p id="msg" role="status"></p></div>
    <p id="route" hidden></p>
-   <p class="disclosure">共享画面和声音可能含聊天与通知。仅保存 WAV 时不保存画面。录制文件保存在本机，不上传。</p>
+   <p class="disclosure" data-i18n="app.disclosure"></p>
   </div>
  </section>
- <section class="controls panel flex" aria-label="保存与录制控制">
+ <section class="controls panel flex" data-i18n-aria-label="app.controls">
   <div class="folder">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>
    <div class="destination">
-    <div><span class="caption"><b>保存位置</b><button type="button" popovertarget="saveHelp" aria-label="保存位置说明">?</button></span> <span id="destination"></span></div>
+    <div><span class="caption"><b data-i18n="storage.title"></b><button type="button" popovertarget="saveHelp" data-i18n-aria-label="help.save.label">?</button></span> <span id="destination"></span></div>
     <p class="minor" id="saveTip"></p>
    </div>
-   <div class="actions" id="folderActions"><button type="button" id="folder">选择文件夹</button><button id="unset" type="button" hidden>改为手动下载</button></div>
+   <div class="actions" id="folderActions"><button type="button" id="folder"></button><button id="unset" type="button" hidden data-i18n="storage.manual"></button></div>
   </div>
   <div class="actions">
-   <button id="toggleMic" type="button" hidden>暂停录入麦克风</button>
-   <button id="extend" hidden>延长 10 分钟</button><button id="untimed" hidden>取消定时</button>
-   <button type="button" popovertarget="recordHelp" aria-label="共享和录制说明">?</button>
-   <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg><span id="startLabel">选择标签页并录制</span></button>
-   <button id="stop" hidden disabled>停止录制</button>
+   <button id="toggleMic" type="button" hidden></button>
+   <button id="extend" hidden data-i18n="timer.extend"></button><button id="untimed" hidden data-i18n="timer.cancel"></button>
+   <button type="button" popovertarget="recordHelp" data-i18n-aria-label="help.record.label">?</button>
+   <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg><span id="startLabel"></span></button>
+   <button id="stop" hidden disabled></button>
   </div>
  </section>
 </div>
 <section class="panel result" id="result" aria-labelledby="resultsTitle" hidden>
- <div class="flex"><h2 id="resultsTitle">录制结果</h2><span class="minor" id="resultCount" role="status"></span></div>
- <p class="minor">仅保留在本页。刷新或关闭后列表会清空，请先确认下载完成。移除记录不会删除磁盘上的文件。</p>
+ <div class="flex"><h2 id="resultsTitle" data-i18n="results.title"></h2><span class="minor" id="resultCount" role="status"></span></div>
+ <p class="minor" data-i18n="results.notice"></p>
  <div id="recordings"></div>
 </section>
 <template id="recording">
@@ -461,7 +478,7 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
    <div class="fileList"></div>
    <div class="players"></div>
   </details>
-  <button type="button" class="remove">移除记录</button>
+  <button type="button" class="remove" data-i18n="results.remove"></button>
  </article>
 </template>
 <template id="file">
@@ -470,88 +487,794 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
   <button type="button" class="save"></button>
  </div>
 </template>
-<details><summary>第一次录制要注意什么？</summary>
+<details><summary data-i18n="help.firstUse.title"></summary>
 <ol>
-<li>请用桌面版 Chrome 打开本文件。在同一浏览器中打开回放，暂停在起点，收起不需要的聊天和通知。建议先试录 30 秒，检查声音和画面细节。</li>
-<li>看到“正在录制”再以 1 倍速播放，确认音量条有变化。保留录制台和来源标签页，尽量让播放器可见，避免刷新、跳转、静音或让电脑休眠。</li>
-<li>先暂停播放器，再停止录制。选择了文件夹时，请等到显示“已保存”。手动下载时，请逐个下载文件，确认保存后再关闭页面。</li>
+<li data-i18n="help.firstUse.standalone"></li>
+<li data-i18n="help.firstUse.play"></li>
+<li data-i18n="help.firstUse.stop"></li>
 </ol></details>
-<footer class="minor">仅录制你有权留存的内容。数据不上传。视频格式由本机浏览器的编码能力决定。</footer>
+<footer class="minor" data-i18n="app.footer"></footer>
 </main>
 <div id="modeHelp" popover>
- <b>工作模式怎么选？</b>
- <p>录屏保留画面和声音，可额外保存 WAV。录音只保存标签页声音。</p>
- <p>参加在线会议时选“会议”，本机照常播放会议声音。需要录下自己时可单独开启麦克风。</p>
+ <b data-i18n="help.mode.title"></b>
+ <p data-i18n="help.mode.screen"></p>
+ <p data-i18n="help.mode.meeting"></p>
 </div>
 <div id="micHelp" popover>
- <b>能录到我自己的发言吗？</b>
- <p>会议页通常只播放其他人的声音。需要录下自己时，请开启并授权麦克风。录制台只将声音混入文件，不会播放或发送给参会者。</p>
- <p>会议中静音不会暂停这里的录音。可在底栏暂停录入麦克风，停止录制后会自动关闭。</p>
- <p>录制台会请求浏览器消除回声，仍建议戴耳机，避免麦克风再次录入外放的声音。</p>
+ <b data-i18n="help.mic.title"></b>
+ <p data-i18n="help.mic.permission"></p>
+ <p data-i18n="help.mic.pause"></p>
+ <p data-i18n="help.mic.echo"></p>
 </div>
 <div id="filesHelp" popover>
- <b>要保存哪些文件？</b>
- <p>只想回看选“有声视频”。还需要转写时选“有声视频 + WAV”。会议也可以只保存 WAV。</p>
- <p>开启麦克风后，视频和 WAV 都会包含混合后的声音。</p>
+ <b data-i18n="help.files.title"></b>
+ <p data-i18n="help.files.options"></p>
+ <p data-i18n="help.files.mic"></p>
 </div>
 <div id="outputHelp" popover>
- <b>文件大小怎么算？</b>
- <p>视频按目标码率估算，实际大小会随画面变化。WAV 大小取决于采样率、声道、位深和录制时长。</p>
- <p>手动停止时显示每小时的估算值。单个 WAV 接近 2 GB 时会自动分卷，声音连续。</p>
+ <b data-i18n="help.output.title"></b>
+ <p data-i18n="help.output.size"></p>
+ <p data-i18n="help.output.parts"></p>
 </div>
 <div id="qualityHelp" popover>
- <b>画面上限怎么选？</b>
- <p>1080p 适合看课件小字，720p 更省空间。帧率表示每秒的画面数，动作多选 30 fps，静态幻灯片可选 15 fps。</p>
- <p>实际清晰度和帧率受来源限制。录制前放大播放器，录制时保持窗口大小稳定。</p>
+ <b data-i18n="help.quality.title"></b>
+ <p data-i18n="help.quality.options"></p>
+ <p data-i18n="help.quality.source"></p>
 </div>
 <div id="codecHelp" popover>
- <b>MP4 还是 WebM？</b>
- <p>通常选“优先 MP4”。浏览器无法使用 MP4 编码时会尝试 WebM。若后续工具需要 WebM，可直接选它。</p>
+ <b data-i18n="help.codec.title"></b>
+ <p data-i18n="help.codec.options"></p>
 </div>
 <div id="presetHelp" popover>
- <b>音频预设会改什么？</b>
- <p>预设会一起设置采样率、声道和位深，只影响独立 WAV。转写通常选“语音转写”，剪辑可选“后期编辑”。</p>
- <p>也可以逐项调整。比较不同模型的识别效果时，建议使用同一份 WAV。</p>
+ <b data-i18n="help.preset.title"></b>
+ <p data-i18n="help.preset.settings"></p>
+ <p data-i18n="help.preset.compare"></p>
 </div>
 <div id="rateHelp" popover>
- <b>采样率</b>
- <p>16 kHz 表示每个声道每秒采样 16,000 次。语音转写通常用 16 kHz，具体按模型要求选择。</p>
- <p>采样率越高，WAV 越大。提高采样率无法恢复原声中缺失的细节。</p>
+ <b data-i18n="audio.rate"></b>
+ <p data-i18n="help.rate.speech"></p>
+ <p data-i18n="help.rate.size"></p>
 </div>
 <div id="channelsHelp" popover>
- <b>单声道还是双声道？</b>
- <p>语音转写一般用单声道。要保留左右声道的差异，选双声道，文件大小约为单声道的两倍。</p>
- <p>如果原声只有一个声道，选双声道会把它复制到左右两边。</p>
+ <b data-i18n="help.channels.title"></b>
+ <p data-i18n="help.channels.options"></p>
+ <p data-i18n="help.channels.mono"></p>
 </div>
 <div id="bitsHelp" popover>
- <b>位深</b>
- <p>位深决定每次采样用多少位记录声音的强弱。语音转写通常选 16 位。</p>
- <p>后期编辑可选 24 或 32 位。这里使用整数 PCM，请先确认软件支持。位深越高，文件越大。</p>
+ <b data-i18n="audio.depth"></b>
+ <p data-i18n="help.bits.speech"></p>
+ <p data-i18n="help.bits.edit"></p>
 </div>
 <div id="limitHelp" popover>
- <b>何时开始计时？</b>
- <p>从开始采集时算起，等待播放和中途暂停都计入时长。定时录制中可以延长 10 分钟或取消定时。</p>
- <p>回放结束不会自动停止采集。手动模式下，请点“停止录制”或“停止共享”。</p>
+ <b data-i18n="help.limit.title"></b>
+ <p data-i18n="help.limit.start"></p>
+ <p data-i18n="help.limit.stop"></p>
 </div>
 <div id="quietHelp" popover>
- <b>本机静音后还能录到声音吗？</b>
- <p>可以。开启后，本机不播放共享标签页的声音，原声仍会录入，其他程序照常出声。请保持播放器有声。</p>
- <p>若浏览器未确认静音，录制会停止。停止共享后，播放器可能恢复外放。</p>
+ <b data-i18n="help.quiet.title"></b>
+ <p data-i18n="help.quiet.effect"></p>
+ <p data-i18n="help.quiet.stop"></p>
 </div>
 <div id="saveHelp" popover>
- <b>保存到哪里？</b>
- <p>默认在停止后逐个点击下载，位置由 Chrome 决定，通常是系统的“下载”文件夹。若开启了下载前询问，按浏览器提示选择位置。</p>
- <p>本页可暂存多次录制，刷新或关闭后清空。录制台无法确认浏览器下载是否完成，请在 Chrome 中检查。</p>
- <p>长录制建议先选文件夹，录制时分块写入，停止后完成保存，无需再下载。开始后不能更换文件夹。</p>
+ <b data-i18n="help.save.title"></b>
+ <p data-i18n="help.save.download"></p>
+ <p data-i18n="help.save.results"></p>
+ <p data-i18n="help.save.folder"></p>
 </div>
 <div id="recordHelp" popover>
- <b>怎样共享标签页？</b>
- <p>在共享框中选择“Chrome 标签页”，选中来源标签页，勾选“共享标签页音频”。窗口和整个屏幕不支持录制。</p>
- <p>只保存声音也需要共享标签页。会议模式下若开启了麦克风，还需要麦克风授权。</p>
+ <b data-i18n="help.record.title"></b>
+ <p data-i18n="help.record.tab"></p>
+ <p data-i18n="help.record.mic"></p>
 </div>
 <script>
+// Generated by tools/build.py from locales/*.json
+const localePacks = [
+  {
+    "meta": {
+      "locale": "zh-CN",
+      "name": "简体中文",
+      "aliases": [
+        "zh",
+        "zh-Hans"
+      ],
+      "direction": "ltr"
+    },
+    "messages": {
+      "action.again": "再次录制",
+      "action.connecting": "正在连接…",
+      "action.saving": "正在保存…",
+      "action.shareMic": "共享并授权麦克风",
+      "action.start": "选择标签页并录制",
+      "action.stop": "停止录制",
+      "app.controls": "保存与录制控制",
+      "app.description": "录制你选择并授权的单个标签页，保存有声视频、独立 WAV 或两者。会议模式可单独授权录入麦克风，内容仅在本机处理。",
+      "app.disclosure": "共享画面和声音可能含聊天与通知。仅保存 WAV 时不保存画面。录制文件保存在本机，不上传。",
+      "app.footer": "仅录制你有权留存的内容。数据不上传。视频格式由本机浏览器的编码能力决定。",
+      "app.language": "语言",
+      "app.monitor": "录制监视",
+      "app.open": "打开 TabRecorder · 页录",
+      "app.privacy": "本机处理　·　仅录制已获许可的内容",
+      "app.settings": "录制设置",
+      "app.title": "TabRecorder · 页录",
+      "audio.audible": "已保留本机回放声音。",
+      "audio.bitTip": "请确认模型支持 {bits} 位整数 PCM。",
+      "audio.bits": "{bits} 位",
+      "audio.channels": "声道",
+      "audio.depth": "位深",
+      "audio.format": "{rate} kHz · {bits} 位 PCM · {channels}",
+      "audio.level": "音频电平",
+      "audio.mixSize": "保存标签页与麦克风的混音，每分钟约 {size}。",
+      "audio.mono": "单声道",
+      "audio.muted": "本机不播放回放声音，所选标签页的原声仍会录入。",
+      "audio.mutedTip": "播放器请保持有声。停止共享前先暂停回放，以免外放。",
+      "audio.only": "仅保存声音，不保存画面。请留意音量条。",
+      "audio.playbackTip": "本机将播放所选标签页的声音。",
+      "audio.preset": "预设",
+      "audio.quiet": "录制时关闭本机回放声音",
+      "audio.rate": "采样率",
+      "audio.sampleTip": "转写请按模型要求选择采样率。",
+      "audio.settings": "WAV 参数",
+      "audio.silent": "静音",
+      "audio.stereo": "双声道",
+      "audio.stereoTip": "单声道音源会复制到左右声道。",
+      "audio.tab": "标签页原声",
+      "audio.tabSize": "只保存所选标签页的声音，每分钟约 {size}。",
+      "audio.wavOnly": "仅影响独立 WAV。{tip}",
+      "confirm.copy": "「{name}」已保存到所选文件夹。仍要再下载一份吗？",
+      "confirm.remove": "请确认文件已保存。移除本次录制的预览和下载入口吗？已保存的文件不受影响。",
+      "confirm.removePending": "还有文件未下载，移除后将无法找回。移除本次录制的预览和下载入口吗？已保存的文件不受影响。",
+      "confirm.repeat": "「{name}」已发起过下载，请先检查浏览器的下载记录。仍要再下载一份吗？",
+      "error.audioFormat": "当前浏览器不能处理所选音频格式。请改用其他采样率。",
+      "error.browser": "请在支持标签页共享的桌面版 Chrome 中打开录制台。",
+      "error.checkDuration": "请检查时长",
+      "error.checkFiles": "请检查文件",
+      "error.chooseFolder": "请选择普通文件夹或使用手动下载。",
+      "error.duration": "时长至少 1 秒。小时填 0–99，分、秒填 0–59 的整数。",
+      "error.empty": "没有收到数据。",
+      "error.encoder": "视频编码出错。",
+      "error.exists": "文件名已存在，请重新开始。",
+      "error.folder": "无法使用该文件夹",
+      "error.incomplete": "{format} 未完整保存，{detail}",
+      "error.micDisconnected": "麦克风已断开，请检查设备。",
+      "error.micPermission": "无法使用麦克风。请检查授权和设备，或关闭“同时录入我的麦克风”后再试。",
+      "error.muteUnconfirmed": "浏览器没有确认已关闭本机回放声音，已停止共享。请先暂停回放，若接受外放可取消勾选后重试。",
+      "error.muteUnsupported": "浏览器不支持单独关闭回放声音，本次未开始。接受外放时可取消勾选后重试。",
+      "error.nextFile": "无法打开下一份文件。",
+      "error.noAudio": "没有收到音轨，请重新选择标签页并勾选“共享标签页音频”。",
+      "error.noEncoder": "当前浏览器没有可用的视频编码器，请试试仅 WAV。",
+      "error.noMic": "没有可用的麦克风音轨，请检查设备。",
+      "error.permission": "共享或文件夹访问没有获准，请重新选择。",
+      "error.processor": "音频处理意外中断。",
+      "error.shareAgain": "共享已结束，请重新选择标签页。",
+      "error.sharingEnded": "共享已结束，未开始录制。",
+      "error.size": "保存的文件长度与录制数据不一致。",
+      "error.start": "未开始录制",
+      "error.tab": "请选择“Chrome 标签页”，不接收整个屏幕或窗口。",
+      "error.timeout": "等待视频编码结束超时，视频尾部可能缺失。",
+      "error.unavailable": "当前模式不可用",
+      "error.unknown": "无法开始录制，请检查浏览器权限、设备和保存位置后再试。",
+      "error.wavSize": "WAV 数据长度超出范围。",
+      "error.webm": "视频编码器不可用，请从视频格式中选择 WebM 再试。",
+      "error.write": "写入失败，请检查文件夹权限和可用空间。",
+      "help.bits.edit": "后期编辑可选 24 或 32 位。这里使用整数 PCM，请先确认软件支持。位深越高，文件越大。",
+      "help.bits.label": "位深说明",
+      "help.bits.speech": "位深决定每次采样用多少位记录声音的强弱。语音转写通常选 16 位。",
+      "help.channels.label": "声道说明",
+      "help.channels.mono": "如果原声只有一个声道，选双声道会把它复制到左右两边。",
+      "help.channels.options": "语音转写一般用单声道。要保留左右声道的差异，选双声道，文件大小约为单声道的两倍。",
+      "help.channels.title": "单声道还是双声道？",
+      "help.codec.label": "视频格式说明",
+      "help.codec.options": "通常选“优先 MP4”。浏览器无法使用 MP4 编码时会尝试 WebM。若后续工具需要 WebM，可直接选它。",
+      "help.codec.title": "MP4 还是 WebM？",
+      "help.files.label": "保存内容说明",
+      "help.files.mic": "开启麦克风后，视频和 WAV 都会包含混合后的声音。",
+      "help.files.options": "只想回看选“有声视频”。还需要转写时选“有声视频 + WAV”。会议也可以只保存 WAV。",
+      "help.files.title": "要保存哪些文件？",
+      "help.firstUse.extension": "点击扩展图标可回到已打开的录制台。在同一浏览器中打开回放，暂停在起点，收起不需要的聊天和通知。建议先试录 30 秒，检查声音和画面细节。",
+      "help.firstUse.play": "看到“正在录制”再以 1 倍速播放，确认音量条有变化。保留录制台和来源标签页，尽量让播放器可见，避免刷新、跳转、静音或让电脑休眠。",
+      "help.firstUse.standalone": "请用桌面版 Chrome 打开本文件。在同一浏览器中打开回放，暂停在起点，收起不需要的聊天和通知。建议先试录 30 秒，检查声音和画面细节。",
+      "help.firstUse.stop": "先暂停播放器，再停止录制。选择了文件夹时，请等到显示“已保存”。手动下载时，请逐个下载文件，确认保存后再关闭页面。",
+      "help.firstUse.title": "第一次录制要注意什么？",
+      "help.limit.label": "录制时长说明",
+      "help.limit.start": "从开始采集时算起，等待播放和中途暂停都计入时长。定时录制中可以延长 10 分钟或取消定时。",
+      "help.limit.stop": "回放结束不会自动停止采集。手动模式下，请点“停止录制”或“停止共享”。",
+      "help.limit.title": "何时开始计时？",
+      "help.mic.echo": "录制台会请求浏览器消除回声，仍建议戴耳机，避免麦克风再次录入外放的声音。",
+      "help.mic.label": "麦克风说明",
+      "help.mic.pause": "会议中静音不会暂停这里的录音。可在底栏暂停录入麦克风，停止录制后会自动关闭。",
+      "help.mic.permission": "会议页通常只播放其他人的声音。需要录下自己时，请开启并授权麦克风。录制台只将声音混入文件，不会播放或发送给参会者。",
+      "help.mic.title": "能录到我自己的发言吗？",
+      "help.mode.label": "工作模式说明",
+      "help.mode.meeting": "参加在线会议时选“会议”，本机照常播放会议声音。需要录下自己时可单独开启麦克风。",
+      "help.mode.screen": "录屏保留画面和声音，可额外保存 WAV。录音只保存标签页声音。",
+      "help.mode.title": "工作模式怎么选？",
+      "help.output.label": "预计输出说明",
+      "help.output.parts": "手动停止时显示每小时的估算值。单个 WAV 接近 2 GB 时会自动分卷，声音连续。",
+      "help.output.size": "视频按目标码率估算，实际大小会随画面变化。WAV 大小取决于采样率、声道、位深和录制时长。",
+      "help.output.title": "文件大小怎么算？",
+      "help.preset.compare": "也可以逐项调整。比较不同模型的识别效果时，建议使用同一份 WAV。",
+      "help.preset.label": "音频预设说明",
+      "help.preset.settings": "预设会一起设置采样率、声道和位深，只影响独立 WAV。转写通常选“语音转写”，剪辑可选“后期编辑”。",
+      "help.preset.title": "音频预设会改什么？",
+      "help.quality.label": "画面上限说明",
+      "help.quality.options": "1080p 适合看课件小字，720p 更省空间。帧率表示每秒的画面数，动作多选 30 fps，静态幻灯片可选 15 fps。",
+      "help.quality.source": "实际清晰度和帧率受来源限制。录制前放大播放器，录制时保持窗口大小稳定。",
+      "help.quality.title": "画面上限怎么选？",
+      "help.quiet.effect": "可以。开启后，本机不播放共享标签页的声音，原声仍会录入，其他程序照常出声。请保持播放器有声。",
+      "help.quiet.label": "本机回放声音说明",
+      "help.quiet.stop": "若浏览器未确认静音，录制会停止。停止共享后，播放器可能恢复外放。",
+      "help.quiet.title": "本机静音后还能录到声音吗？",
+      "help.rate.label": "采样率说明",
+      "help.rate.size": "采样率越高，WAV 越大。提高采样率无法恢复原声中缺失的细节。",
+      "help.rate.speech": "16 kHz 表示每个声道每秒采样 16,000 次。语音转写通常用 16 kHz，具体按模型要求选择。",
+      "help.record.label": "共享和录制说明",
+      "help.record.mic": "只保存声音也需要共享标签页。会议模式下若开启了麦克风，还需要麦克风授权。",
+      "help.record.tab": "在共享框中选择“Chrome 标签页”，选中来源标签页，勾选“共享标签页音频”。窗口和整个屏幕不支持录制。",
+      "help.record.title": "怎样共享标签页？",
+      "help.save.download": "默认在停止后逐个点击下载，位置由 Chrome 决定，通常是系统的“下载”文件夹。若开启了下载前询问，按浏览器提示选择位置。",
+      "help.save.folder": "长录制建议先选文件夹，录制时分块写入，停止后完成保存，无需再下载。开始后不能更换文件夹。",
+      "help.save.label": "保存位置说明",
+      "help.save.results": "本页可暂存多次录制，刷新或关闭后清空。录制台无法确认浏览器下载是否完成，请在 Chrome 中检查。",
+      "help.save.title": "保存到哪里？",
+      "mic.disabledTip": "要录下自己请开启。若会议页已播放你的声音，请保持关闭。",
+      "mic.enabledTip": "会议中静音后，这里仍会录入你的声音。建议戴耳机，减少回声。",
+      "mic.include": "同时录入我的麦克风",
+      "mic.independent": "录制台麦克风独立工作，在会议中静音不会暂停这里的录音。",
+      "mic.live": "＋ 本地麦克风 · 正在录入",
+      "mic.muted": "麦克风暂时无输入",
+      "mic.off": "麦克风关闭",
+      "mic.pause": "暂停录入麦克风",
+      "mic.paused": "麦克风已暂停",
+      "mic.pending": "本地麦克风 · 待授权",
+      "mic.permission": "请允许录制台使用麦克风。会议中的静音不会暂停这里的录音。",
+      "mic.request": "等待麦克风授权",
+      "mic.resume": "恢复录入麦克风",
+      "mic.tabOnly": "仅录入会议页声音，你的发言可能不会录入。",
+      "mode.audio": "录音",
+      "mode.meeting": "会议",
+      "mode.screen": "录屏",
+      "mode.title": "工作模式",
+      "output.audio": "独立音频",
+      "output.both": "有声视频 + WAV",
+      "output.estimate": "预计输出",
+      "output.files": {
+        "other": "{count} 个文件"
+      },
+      "output.formats": {
+        "other": "{count} 种格式"
+      },
+      "output.hourly": "每小时约 {size}",
+      "output.parts": {
+        "other": "独立音频（分 {count} 份）"
+      },
+      "output.title": "保存内容",
+      "output.total": "约 {size}",
+      "output.unavailable": "不可用",
+      "output.unknown": "时长待定",
+      "output.video": "有声视频",
+      "output.wav": "仅 WAV",
+      "preset.custom": "自定义",
+      "preset.edit": "后期编辑",
+      "preset.speech": "语音转写",
+      "preset.stereo": "立体声",
+      "preset.voice": "人声细节",
+      "preview.audioDone": "录制已结束。请在本页下方检查录制结果。",
+      "preview.audioFailed": "没有生成可用文件。请检查浏览器权限和磁盘空间。",
+      "preview.check": "请检查浏览器权限和磁盘空间。",
+      "preview.ended": "录制已结束",
+      "preview.failed": "没有生成可用文件",
+      "preview.meeting": "共享后在此预览会议画面",
+      "preview.meetingHint": "会议声音照常播放，预览保持静音。",
+      "preview.results": "在本页下方检查录制结果。",
+      "preview.screen": "共享后在此预览画面",
+      "preview.screenHint": "预览保持静音，成片保留原声。",
+      "reason.encoder": "编码中断，已尝试保存可用片段。",
+      "reason.finished": "录制结束。",
+      "reason.limit": "达到时长上限。",
+      "reason.mic": "麦克风已断开，录制提前结束。",
+      "reason.part": "分段写入失败。",
+      "reason.silent": "未检测到明显声音。",
+      "reason.stopped": "已停止共享。",
+      "reason.write": "写入中断，请检查文件夹权限和可用空间。",
+      "results.copy": "下载副本 {format}",
+      "results.count": {
+        "other": "本页 {count} 次录制"
+      },
+      "results.download": "下载 {format}",
+      "results.mic": "含麦克风",
+      "results.notice": "仅保留在本页。刷新或关闭后列表会清空，请先确认下载完成。移除记录不会删除磁盘上的文件。",
+      "results.pending": {
+        "other": "{count} 个文件待下载"
+      },
+      "results.preview": "预览 {name}",
+      "results.remove": "移除记录",
+      "results.removeLabel": "移除记录 {title}",
+      "results.requested": "已发起下载",
+      "results.retry": "再次下载 {format}",
+      "results.saved": "已存入文件夹",
+      "results.savedTo": "已保存到「{folder}」",
+      "results.title": "录制结果",
+      "results.verify": "已发起下载，请在浏览器中确认",
+      "results.waiting": "待下载",
+      "status.done": "录制结束",
+      "status.download": "请在下方逐个下载文件，确认保存后再关闭本页。",
+      "status.meeting": "请选择会议标签页并勾选“共享标签页音频”。本机将保留会议声音。",
+      "status.meetingMic": "请选择会议标签页并共享音频，再单独授权麦克风。",
+      "status.noVideo": "暂时没有画面，请检查共享的标签页是否正常显示。",
+      "status.paused": "音频处理暂停，请检查浏览器是否允许音频播放。",
+      "status.play": "现在可以播放回放。请检查音量条是否跳动。",
+      "status.ready": "准备就绪",
+      "status.recording": "正在录制",
+      "status.saved": "已保存",
+      "status.savedHint": "已保存到「{folder}」。建议检查画面、声音和结束位置。",
+      "status.saving": "正在保存",
+      "status.screen": "请选“Chrome 标签页”，勾选“共享标签页音频”。看到录制计时后再开始播放。",
+      "status.select": "选择共享来源",
+      "status.selectHint": "请只选择要录制的标签页，并勾选共享标签页音频。",
+      "status.silent": "已超过 8 秒没有明显声音。若有人正在讲话，请检查回放页的静音和音量设置。",
+      "status.sound": "已检测到声音。播放完毕后请停止录制，等候文件保存。",
+      "status.stopped": "已停止",
+      "status.wait": "请保留本页，等待数据全部写入。",
+      "storage.activeTip": "录制结束后请逐个点击下载。",
+      "storage.change": "更换文件夹",
+      "storage.choose": "选择文件夹",
+      "storage.default": "浏览器默认下载位置",
+      "storage.folder": "「{folder}」",
+      "storage.folderTip": "分块写入文件夹，完成保存后再关闭。",
+      "storage.manual": "改为手动下载",
+      "storage.manualTip": "停止后手动下载，通常保存在系统的“下载”文件夹。",
+      "storage.title": "保存位置",
+      "timer.cancel": "取消定时",
+      "timer.custom": "自定义时长",
+      "timer.duration": "录制时长",
+      "timer.extend": "延长 10 分钟",
+      "timer.hoursLabel": "小时",
+      "timer.hours": {
+        "other": "{count} 小时"
+      },
+      "timer.initial": "初始时长",
+      "timer.invalid": "请填写有效时长",
+      "timer.limit": "定时 {time}",
+      "timer.minutesLabel": "分钟",
+      "timer.manual": "手动停止",
+      "timer.minutes": {
+        "other": "{count} 分钟"
+      },
+      "timer.noLimit": "手动停止 · 未设置定时",
+      "timer.recorded": "已录制 {time}",
+      "timer.remaining": "剩余 {time}",
+      "timer.secondsLabel": "秒",
+      "timer.trialLong": "试录 2 分钟",
+      "timer.trialShort": "试录 30 秒",
+      "video.format": "视频格式",
+      "video.preferMp4": "优先 MP4",
+      "video.quality": "画面上限",
+      "video.settings": "视频参数"
+    }
+  },
+  {
+    "meta": {
+      "locale": "en",
+      "name": "English",
+      "aliases": [],
+      "direction": "ltr"
+    },
+    "messages": {
+      "action.again": "Record again",
+      "action.connecting": "Connecting…",
+      "action.saving": "Saving…",
+      "action.shareMic": "Share and allow mic",
+      "action.start": "Select tab and record",
+      "action.stop": "Stop recording",
+      "app.controls": "Save and record controls",
+      "app.description": "Record one tab as video with sound, WAV or both. Add your microphone in Meeting mode. Everything stays on your device.",
+      "app.disclosure": "Shared video and audio may include chats and notifications. WAV-only recordings contain no video. Files stay on this device and are never uploaded.",
+      "app.footer": "Only record content you have permission to keep. Nothing is uploaded. Available video formats depend on your browser’s encoders.",
+      "app.language": "Language",
+      "app.monitor": "Recording monitor",
+      "app.open": "Open TabRecorder",
+      "app.privacy": "Processed locally · Record only with permission",
+      "app.settings": "Recording settings",
+      "app.title": "TabRecorder",
+      "audio.audible": "Local playback is on.",
+      "audio.bitTip": "Check that your model supports {bits}-bit integer PCM.",
+      "audio.bits": "{bits}-bit",
+      "audio.channels": "Channels",
+      "audio.depth": "Bit depth",
+      "audio.format": "{rate} kHz · {bits}-bit PCM · {channels}",
+      "audio.level": "Audio level",
+      "audio.mixSize": "Tab and microphone audio mixed together. About {size} per minute.",
+      "audio.mono": "Mono",
+      "audio.muted": "Playback is muted here. Tab audio is still being recorded.",
+      "audio.mutedTip": "Leave the player’s sound on. Pause playback before you stop sharing to avoid playing sound over the speakers.",
+      "audio.only": "Recording audio only. Watch the audio meter.",
+      "audio.playbackTip": "You’ll hear the selected tab on this device.",
+      "audio.preset": "Preset",
+      "audio.quiet": "Mute tab playback while recording",
+      "audio.rate": "Sample rate",
+      "audio.sampleTip": "Choose the sample rate your transcription model requires.",
+      "audio.settings": "WAV settings",
+      "audio.silent": "Silent",
+      "audio.stereo": "Stereo",
+      "audio.stereoTip": "Mono audio is copied to both channels.",
+      "audio.tab": "Tab audio",
+      "audio.tabSize": "Audio from the selected tab only. About {size} per minute.",
+      "audio.wavOnly": "Only affects the separate WAV file. {tip}",
+      "confirm.copy": "“{name}” is already in the selected folder. Download another copy?",
+      "confirm.remove": "Check that your files are saved. Remove this recording’s previews and download links? Saved files won’t be affected.",
+      "confirm.removePending": "Files you haven’t downloaded will be lost. Remove this recording’s previews and download links? Saved files won’t be affected.",
+      "confirm.repeat": "A download for “{name}” was already requested. Check your browser’s downloads first. Download another copy?",
+      "error.audioFormat": "Your browser cannot process the selected audio format. Try another sample rate.",
+      "error.browser": "Open the recorder in desktop Chrome with tab sharing support.",
+      "error.checkDuration": "Check the duration",
+      "error.checkFiles": "Check the files",
+      "error.chooseFolder": "Choose a regular folder or use manual downloads.",
+      "error.duration": "Enter at least 1 second. Use whole numbers from 0 to 99 for hours and 0 to 59 for minutes and seconds.",
+      "error.empty": "No data received.",
+      "error.encoder": "Video encoding failed.",
+      "error.exists": "A file with this name already exists. Start again.",
+      "error.folder": "Folder unavailable",
+      "error.incomplete": "{format} was not saved completely. {detail}",
+      "error.micDisconnected": "Microphone disconnected. Check the device.",
+      "error.micPermission": "Cannot use the microphone. Check permissions and the device, or turn off “Include my microphone” and try again.",
+      "error.muteUnconfirmed": "Sharing stopped because the browser could not confirm that playback was muted. Pause playback first. If you’re comfortable hearing the audio, uncheck that option and try again.",
+      "error.muteUnsupported": "Recording did not start because this browser cannot mute local playback. If you’re comfortable hearing the audio, uncheck that option and try again.",
+      "error.nextFile": "Could not open the next file.",
+      "error.noAudio": "No audio track detected. Select the tab again and enable “Share tab audio”.",
+      "error.noEncoder": "No video encoder is available. Try WAV only.",
+      "error.noMic": "No microphone audio track is available. Check the device.",
+      "error.permission": "Sharing or folder access was denied. Select the tab or folder again.",
+      "error.processor": "Audio processing stopped unexpectedly.",
+      "error.shareAgain": "Sharing ended. Select the tab again.",
+      "error.sharingEnded": "Sharing ended before recording started.",
+      "error.size": "The saved file size does not match the recorded data.",
+      "error.start": "Recording did not start",
+      "error.tab": "Choose “Chrome Tab”. Windows and entire screens aren’t supported.",
+      "error.timeout": "Encoding timed out. The end of the video may be missing.",
+      "error.unavailable": "Mode unavailable",
+      "error.unknown": "Could not start recording. Check browser permissions, devices and the save location, then try again.",
+      "error.wavSize": "WAV data size is out of range.",
+      "error.webm": "Video encoder unavailable. Select WebM as the video format and try again.",
+      "error.write": "Could not write the file. Check folder permissions and free space.",
+      "help.bits.edit": "For editing, try 24 or 32 bits. Check that your software supports integer PCM. Higher bit depths produce larger files.",
+      "help.bits.label": "About bit depth",
+      "help.bits.speech": "Bit depth sets the number of bits used to record each sample’s amplitude. For transcription, 16 bits is usually enough.",
+      "help.channels.label": "About audio channels",
+      "help.channels.mono": "With a mono source, stereo copies the sound to both channels.",
+      "help.channels.options": "Mono usually works well for transcription. Stereo keeps the left and right channels distinct and takes about twice as much space.",
+      "help.channels.title": "Mono or stereo?",
+      "help.codec.label": "About video formats",
+      "help.codec.options": "“Prefer MP4” tries WebM if the browser cannot encode MP4. Choose WebM directly if your other tools require it.",
+      "help.codec.title": "MP4 or WebM?",
+      "help.files.label": "About recording formats",
+      "help.files.mic": "When the microphone is on, both video and WAV files include the mixed audio.",
+      "help.files.options": "Choose “Video with audio” for playback or “Video with audio + WAV” to export audio for transcription too. Meeting mode can also save just a WAV file.",
+      "help.files.title": "Which files should I save?",
+      "help.firstUse.extension": "Click the extension icon to return to this recorder. In the same browser, pause the source at the start and hide chats and notifications. Make a 30-second test recording to check the sound and picture.",
+      "help.firstUse.play": "When you see “Recording”, start playback at normal speed and check the audio meter. Keep both tabs open and the player visible if possible. Avoid reloading, navigating away, muting the player or letting your computer sleep.",
+      "help.firstUse.standalone": "Open this file in desktop Chrome. In the same browser, pause the source at the start and hide chats and notifications. Make a 30-second test recording to check the sound and picture.",
+      "help.firstUse.stop": "Pause the player before stopping the recording. If you chose a folder, wait for “Saved”. For manual downloads, download each file and check that it was saved before closing this page.",
+      "help.firstUse.title": "First time recording?",
+      "help.limit.label": "About recording time",
+      "help.limit.start": "Timing starts when capture begins and includes pauses and time spent waiting for playback. You can add 10 minutes or cancel the timer while recording.",
+      "help.limit.stop": "Recording continues when playback ends. In manual mode, click “Stop recording” or “Stop sharing”.",
+      "help.limit.title": "When does the timer start?",
+      "help.mic.echo": "TabRecorder requests echo cancellation. Wear headphones to keep your microphone from picking up the speakers.",
+      "help.mic.label": "About microphone recording",
+      "help.mic.pause": "Muting yourself in the meeting does not mute this recording. Pause the mic in the bottom bar. It turns off when recording stops.",
+      "help.mic.permission": "Meeting tabs usually play only the other participants’ voices. Enable the microphone and grant access to include yours. TabRecorder mixes it into the files without playing it back or sending it to participants.",
+      "help.mic.title": "Will it record my voice?",
+      "help.mode.label": "About recording modes",
+      "help.mode.meeting": "Choose Meeting for online calls. You’ll still hear the meeting. Turn on the microphone separately to include your voice.",
+      "help.mode.screen": "Screen captures video with sound and can also save a WAV file. Audio saves only the sound from the selected tab.",
+      "help.mode.title": "Which mode should I use?",
+      "help.output.label": "About file size estimates",
+      "help.output.parts": "Manual mode shows an hourly estimate. WAV files split automatically near 2 GB with no gaps in the audio.",
+      "help.output.size": "Video estimates use the target bit rate. Actual size varies with the picture. WAV size depends on sample rate, channels, bit depth and duration.",
+      "help.output.title": "How is file size estimated?",
+      "help.preset.compare": "You can also adjust each setting. Use the same WAV file when comparing transcription models.",
+      "help.preset.label": "About audio presets",
+      "help.preset.settings": "Presets set the sample rate, channels and bit depth for the separate WAV file only. Choose “Transcription” for speech recognition or “Editing” for post-production.",
+      "help.preset.title": "What does a preset change?",
+      "help.quality.label": "About video quality",
+      "help.quality.options": "Use 1080p for small text or 720p to save space. Frame rate measures frames per second. Try 30 fps for motion or 15 fps for static slides.",
+      "help.quality.source": "The source limits resolution and frame rate. Enlarge the player before recording and keep the window size stable.",
+      "help.quality.title": "Which quality limit should I choose?",
+      "help.quiet.effect": "The shared tab is muted on this device, but its audio is still recorded. Other apps play normally. Leave the player’s sound on.",
+      "help.quiet.label": "About muting local playback",
+      "help.quiet.stop": "Recording stops if the browser cannot confirm the tab is muted. Playback may become audible again when sharing stops.",
+      "help.quiet.title": "Will muting playback affect the recording?",
+      "help.rate.label": "About sample rates",
+      "help.rate.size": "Higher sample rates make larger WAV files. They cannot restore details missing from the source.",
+      "help.rate.speech": "At 16 kHz, each channel is sampled 16,000 times per second. Many transcription models use 16 kHz. Check your model’s requirements.",
+      "help.record.label": "About sharing and recording",
+      "help.record.mic": "Audio-only recordings also require sharing a tab. In Meeting mode, allow microphone access if you turned it on.",
+      "help.record.tab": "Choose “Chrome Tab”, select the source tab and turn on “Share tab audio”. Windows and entire screens aren’t supported.",
+      "help.record.title": "How do I share a tab?",
+      "help.save.download": "By default, download each file after recording. Chrome usually saves files to Downloads. If Chrome asks where to save a file, choose a location.",
+      "help.save.folder": "For long recordings, choose a folder first. Files are written in chunks and finalized when you stop. No extra download is needed. You cannot switch folders during recording.",
+      "help.save.label": "About saving recordings",
+      "help.save.results": "This page can hold several recordings until you reload or close it. Check download completion in Chrome. TabRecorder cannot verify it.",
+      "help.save.title": "Where are files saved?",
+      "mic.disabledTip": "Turn this on to include your voice unless the meeting tab already plays it.",
+      "mic.enabledTip": "Muting yourself in the meeting won’t mute this recording. Wear headphones to reduce echo.",
+      "mic.include": "Include my microphone",
+      "mic.independent": "The recorder controls the mic independently. Muting yourself in the meeting won’t mute this recording.",
+      "mic.live": "+ Mic · Recording",
+      "mic.muted": "No mic input",
+      "mic.off": "Mic off",
+      "mic.pause": "Pause mic",
+      "mic.paused": "Mic paused",
+      "mic.pending": "Mic · Awaiting permission",
+      "mic.permission": "Allow microphone access. Muting yourself in the meeting won’t mute this recording.",
+      "mic.request": "Waiting for mic access",
+      "mic.resume": "Resume mic",
+      "mic.tabOnly": "Recording meeting tab audio only. Your voice may be missing.",
+      "mode.audio": "Audio",
+      "mode.meeting": "Meeting",
+      "mode.screen": "Screen",
+      "mode.title": "Recording mode",
+      "output.audio": "Separate audio",
+      "output.both": "Video with audio + WAV",
+      "output.estimate": "Estimated output",
+      "output.files": {
+        "one": "{count} file",
+        "other": "{count} files"
+      },
+      "output.formats": {
+        "one": "{count} format",
+        "other": "{count} formats"
+      },
+      "output.hourly": "~{size}/hour",
+      "output.parts": {
+        "one": "Audio ({count} part)",
+        "other": "Audio ({count} parts)"
+      },
+      "output.title": "Save as",
+      "output.total": "About {size}",
+      "output.unavailable": "Unavailable",
+      "output.unknown": "Duration not set",
+      "output.video": "Video with audio",
+      "output.wav": "WAV only",
+      "preset.custom": "Custom",
+      "preset.edit": "Editing",
+      "preset.speech": "Transcription",
+      "preset.stereo": "Stereo",
+      "preset.voice": "Clear voice",
+      "preview.audioDone": "Recording finished. Check your recordings below.",
+      "preview.audioFailed": "No usable files were created. Check browser permissions and free disk space.",
+      "preview.check": "Check browser permissions and free disk space.",
+      "preview.ended": "Recording finished",
+      "preview.failed": "No usable files created",
+      "preview.meeting": "Your meeting will appear here",
+      "preview.meetingHint": "You’ll still hear the meeting. The preview is muted.",
+      "preview.results": "Check your recordings below.",
+      "preview.screen": "Your tab will appear here",
+      "preview.screenHint": "The preview is muted. The recording includes sound.",
+      "reason.encoder": "Encoding stopped. TabRecorder tried to save the usable portion.",
+      "reason.finished": "Recording finished.",
+      "reason.limit": "Time limit reached.",
+      "reason.mic": "The microphone disconnected. Recording ended early.",
+      "reason.part": "Could not write a WAV segment.",
+      "reason.silent": "No sound detected.",
+      "reason.stopped": "Sharing stopped.",
+      "reason.write": "Writing stopped. Check folder permissions and free space.",
+      "results.copy": "Download {format} copy",
+      "results.count": {
+        "one": "{count} recording on this page",
+        "other": "{count} recordings on this page"
+      },
+      "results.download": "Download {format}",
+      "results.mic": "Includes mic",
+      "results.notice": "Reloading or closing this page clears the list. Check that your downloads have finished first. Removing a recording here leaves saved files on disk.",
+      "results.pending": {
+        "one": "{count} file pending",
+        "other": "{count} files pending"
+      },
+      "results.preview": "Preview {name}",
+      "results.remove": "Remove",
+      "results.removeLabel": "Remove recording {title}",
+      "results.requested": "Download requested",
+      "results.retry": "Download {format} again",
+      "results.saved": "Saved to folder",
+      "results.savedTo": "Saved to “{folder}”",
+      "results.title": "Recordings",
+      "results.verify": "Download requested. Check your browser.",
+      "results.waiting": "Pending",
+      "status.done": "Recording finished",
+      "status.download": "Download each file below. Check that all files are saved before closing this page.",
+      "status.meeting": "Select the meeting tab and enable “Share tab audio”. You’ll still hear the meeting.",
+      "status.meetingMic": "Share the meeting tab with audio, then allow microphone access.",
+      "status.noVideo": "No video right now. Check that the shared tab is displaying correctly.",
+      "status.paused": "Audio processing paused. Check that your browser allows audio playback.",
+      "status.play": "Start playback now and check that the audio meter moves.",
+      "status.ready": "Ready",
+      "status.recording": "Recording",
+      "status.saved": "Saved",
+      "status.savedHint": "Saved to “{folder}”. Check the video, audio and end of the recording.",
+      "status.saving": "Saving",
+      "status.screen": "Choose “Chrome Tab” and enable “Share tab audio”. Start playback when the timer starts.",
+      "status.select": "Choose a tab",
+      "status.selectHint": "Select only the tab you want to record and enable tab audio sharing.",
+      "status.silent": "No sound detected for over 8 seconds. If someone is speaking, check the player’s mute and volume settings.",
+      "status.sound": "Audio detected. When playback ends, stop recording and wait for the files to save.",
+      "status.stopped": "Stopped",
+      "status.wait": "Keep this page open until all data has been written.",
+      "storage.activeTip": "Download each file after recording.",
+      "storage.change": "Change folder",
+      "storage.choose": "Choose folder",
+      "storage.default": "Browser downloads",
+      "storage.folder": "“{folder}”",
+      "storage.folderTip": "Writing in chunks. Wait for saving to finish before closing.",
+      "storage.manual": "Switch to manual downloads",
+      "storage.manualTip": "Download after recording, usually to your Downloads folder.",
+      "storage.title": "Save to",
+      "timer.cancel": "Cancel timer",
+      "timer.custom": "Custom duration",
+      "timer.duration": "Duration",
+      "timer.extend": "Add 10 minutes",
+      "timer.hoursLabel": "Hours",
+      "timer.hours": {
+        "one": "{count} hour",
+        "other": "{count} hours"
+      },
+      "timer.initial": "Initial duration",
+      "timer.invalid": "Enter a valid duration",
+      "timer.limit": "Time limit {time}",
+      "timer.minutesLabel": "Minutes",
+      "timer.manual": "Stop manually",
+      "timer.minutes": {
+        "one": "{count} minute",
+        "other": "{count} minutes"
+      },
+      "timer.noLimit": "Manual stop · No timer",
+      "timer.recorded": "Recorded {time}",
+      "timer.remaining": "{time} remaining",
+      "timer.secondsLabel": "Seconds",
+      "timer.trialLong": "2-minute test",
+      "timer.trialShort": "30-second test",
+      "video.format": "Video format",
+      "video.preferMp4": "Prefer MP4",
+      "video.quality": "Quality limit",
+      "video.settings": "Video settings"
+    }
+  }
+];
+'use strict';
+
+// 所有语言都随程序提供。单文件版和扩展版共用这套选择和格式化规则。
+const i18n = (() => {
+ const storageKey = 'tabrecorder.locale';
+ const packs = new Map(localePacks.map(pack => [pack.meta.locale, pack]));
+ const aliases = new Map();
+ for (const {meta} of localePacks) {
+  for (const alias of meta.aliases) aliases.set(alias, meta.locale);
+ }
+ const listeners = new Set();
+ const numbers = new Map();
+ let current, plurals, dates;
+
+ function preferredLocale() {
+  try {
+   const saved = localStorage.getItem(storageKey);
+   if (packs.has(saved)) return saved;
+  } catch {} // 本地文件或浏览器策略可能禁用存储。
+  for (const preference of navigator.languages) {
+   let tag;
+   try { tag = new Intl.Locale(preference).baseName; } catch { continue; }
+   while (tag) {
+    if (packs.has(tag)) return tag;
+    if (aliases.has(tag)) return aliases.get(tag);
+    const index = tag.lastIndexOf('-');
+    if (index < 0) break;
+    tag = tag.slice(0, index);
+   }
+  }
+  return 'en';
+ }
+
+ function formatNumber(number, digits) {
+  if (!numbers.has(digits)) {
+   const options = digits === undefined ? {} : {minimumFractionDigits:digits, maximumFractionDigits:digits};
+   numbers.set(digits, new Intl.NumberFormat(current.meta.locale, options));
+  }
+  return numbers.get(digits).format(number);
+ }
+
+ function t(key, params = {}) {
+  let message = current.messages[key] ?? packs.get('zh-CN').messages[key];
+  if (message === undefined) {
+   console.warn('Missing translation', key);
+   return key;
+  }
+  if (typeof message !== 'string') message = message[plurals.select(params.count)] ?? message.other;
+  return message.replace(/\{(\w+)\}/g, (token, name) => {
+   const value = params[name];
+   return typeof value === 'number' ? formatNumber(value) : value ?? token;
+  });
+ }
+
+ function translate(root = document) {
+  for (const node of root.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+  for (const node of root.querySelectorAll('[data-i18n-aria-label]')) {
+   node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
+  }
+ }
+
+ function setLocale(locale, remember = true) {
+  if (!packs.has(locale)) return;
+  if (remember) {
+   try { localStorage.setItem(storageKey, locale); } catch {}
+  }
+  if (current?.meta.locale === locale) return;
+  current = packs.get(locale);
+  plurals = new Intl.PluralRules(locale);
+  dates = new Intl.DateTimeFormat(locale, {dateStyle:'medium', timeStyle:'medium', hour12:false});
+  numbers.clear();
+  document.documentElement.lang = locale;
+  document.documentElement.dir = current.meta.direction;
+  translate();
+  for (const listener of listeners) listener(locale);
+ }
+
+ return {
+  init: () => setLocale(preferredLocale(), false),
+  getLocale: () => current.meta.locale,
+  getLocales: () => localePacks.map(pack => pack.meta),
+  onChange: listener => listeners.add(listener),
+  setLocale, t, translate, formatNumber,
+  formatDate: date => dates.format(date)
+ };
+})();
 'use strict';
 const $=id=>document.getElementById(id);
+const {t,formatNumber}=i18n;
+
+// 只更新已经显示的文字。保留当前状态、媒体节点和下载地址，移除记录后绑定随节点释放。
+const bindings=new WeakMap();
+function render(message){
+ return typeof message==='function'?message():t(message);
+}
+function renderBound(node){
+ const {message,aria}=bindings.get(node);
+ const value=render(message);
+ if(aria)node.setAttribute('aria-label',value);
+ else if(node.textContent!==value)node.textContent=value;
+}
+function show(target,message,aria=false){
+ const node=typeof target==='string'?$(target):target;
+ if(!bindings.has(node))node.dataset.localized='';
+ bindings.set(node,{message,aria});
+ renderBound(node);
+}
+function message(key,params){
+ return ()=>t(key,params);
+}
+function updateTitle(){
+ document.title=($('stage').dataset.mode==='rec'?'● ':'')+$('status').textContent+' · TabRecorder';
+}
+i18n.init();
+for(const {locale,name} of i18n.getLocales()){
+ const option=new Option(name,locale);
+ option.lang=locale;
+ $('language').add(option);
+}
+$('language').value=i18n.getLocale();
+$('language').onchange=()=>i18n.setLocale($('language').value);
+i18n.onChange(locale=>{
+ $('language').value=locale;
+ document.querySelectorAll('[data-localized]').forEach(renderBound);
+ updateTitle();
+ requestAnimationFrame(positionHelp);
+});
+for(const option of $('bits').options)show(option,message('audio.bits',{bits:Number(option.value)}));
+for(const option of $('rate').options)show(option,()=>formatNumber(option.value/1000)+' kHz');
+for(const option of $('limit').options){
+ if(option.hasAttribute('data-i18n'))continue;
+ const seconds=Number(option.value);
+ const hours=seconds%3600===0;
+ show(option,message(hours?'timer.hours':'timer.minutes',{count:seconds/(hours?3600:60)}));
+}
 
 // 由浏览器处理点击、键盘和点按外部关闭。鼠标悬停只临时预览。
 function positionHelp(){
@@ -618,7 +1341,7 @@ function audioFormat(wav){
  return formatOf(...(wav?names.map(id=>Number($(id).value)):presets.speech));
 }
 function formatText(fmt){
- return (fmt.rate/1000)+' kHz · '+fmt.bits+' 位 PCM · '+(fmt.channels===1?'单声道':'双声道');
+ return t('audio.format',{rate:fmt.rate/1000,bits:fmt.bits,channels:t(fmt.channels===1?'audio.mono':'audio.stereo')});
 }
 function readDuration(){
  const x=$('limit').value;
@@ -642,7 +1365,8 @@ function updateSettings(e){
 }
 function timer(limit,seconds,running){
  const timed=Number.isFinite(limit)&&limit>0;
- $('remaining').textContent=timed?(running?'剩余 ':'定时 ')+clock(Math.ceil(Math.max(0,limit-seconds))):limit===Infinity?'手动停止 · 未设置定时':'请填写有效时长';
+ show('remaining',timed?message(running?'timer.remaining':'timer.limit',{time:clock(Math.ceil(Math.max(0,limit-seconds)))}):
+  limit===Infinity?'timer.noLimit':'timer.invalid');
  $('extend').hidden=$('untimed').hidden=!(running&&timed);
 }
 function changeTimer(extend){
@@ -658,11 +1382,11 @@ function estimate(c){
  const wav=c.wav?seconds*c.fmt.bps:0;
  const parts=c.wav&&timed?Math.ceil(wav/c.fmt.partBytes):Number(c.wav);
  const count=Number(c.video)+parts;
- $('count').textContent=count+(timed?' 个文件':' 种格式');
- $('estimate').textContent=seconds>0?(timed?'约 ':'每小时约 ')+size(video+wav):'时长待定';
- $('videoSize').textContent=seconds>0?size(video):'—';
- $('wavSize').textContent=seconds>0?size(wav):'—';
- $('wavLabel').textContent=parts>1?'独立音频（分 '+parts+' 份）':'独立音频';
+ show('count',message(timed?'output.files':'output.formats',{count}));
+ show('estimate',seconds>0?()=>t(timed?'output.total':'output.hourly',{size:size(video+wav)}):'output.unknown');
+ show('videoSize',()=>seconds>0?size(video):'—');
+ show('wavSize',()=>seconds>0?size(wav):'—');
+ show('wavLabel',parts>1?message('output.parts',{count:parts}):'output.audio');
 }
 function refreshOptions(c){
  const fmt=c.fmt;
@@ -673,32 +1397,37 @@ function refreshOptions(c){
  wavOnly.disabled=wavOnly.hidden=!c.meeting;
  if(!c.meeting)$('mic').checked=false;
  if(c.mode==='screen'&&$('output').value==='wav')$('output').value='both';
- $('micTip').textContent=c.mic?'会议中静音后，这里仍会录入你的声音。建议戴耳机，减少回声。':'要录下自己请开启。若会议页已播放你的声音，请保持关闭。';
+ show('micTip',c.mic?'mic.enabledTip':'mic.disabledTip');
  micStatus(c.mic);
  $('videoOptions').hidden=$('videoFile').hidden=!c.video;
  $('audioOptions').hidden=$('wavFile').hidden=!c.wav;
- $('videoFormat').textContent=c.types.length?videoFormat(c.types[0][0]):'不可用';
+ show('videoFormat',c.types.length?()=>formatName(c.types[0][0]):'output.unavailable');
  $('customTime').hidden=$('limit').value!=='custom';
  $('error').hidden=c.limit>0;
- $('error').textContent=c.limit>0?'':'时长至少 1 秒。小时填 0–99，分、秒填 0–59 的整数。';
- $('quietTip').textContent=$('quiet').checked?'播放器请保持有声。停止共享前先暂停回放，以免外放。':'本机将播放所选标签页的声音。';
- $('audioTitle').textContent=$('preset').selectedOptions[0].textContent+' · WAV';
- $('sumRate').textContent=fmt.rate/1000+' kHz';
- $('sumCh').textContent=fmt.channels===1?'单声道':'双声道';
- $('sumBits').textContent=fmt.bits+' 位';
- $('audioTip').textContent=(c.video?'仅影响独立 WAV。':'')+
-  (fmt.bits!==16?'请确认模型支持 '+fmt.bits+' 位整数 PCM。':fmt.channels===2?'单声道音源会复制到左右声道。':'转写请按模型要求选择采样率。');
+ show('error','error.duration');
+ show('quietTip',$('quiet').checked?'audio.mutedTip':'audio.playbackTip');
+ show('audioTitle',()=>$('preset').selectedOptions[0].textContent+' · WAV');
+ show('sumRate',()=>formatNumber(fmt.rate/1000)+' kHz');
+ show('sumCh',fmt.channels===1?'audio.mono':'audio.stereo');
+ show('sumBits',message('audio.bits',{bits:fmt.bits}));
+ const tip=fmt.bits!==16?message('audio.bitTip',{bits:fmt.bits}):fmt.channels===2?'audio.stereoTip':'audio.sampleTip';
+ show('audioTip',c.video?()=>t('audio.wavOnly',{tip:render(tip)}):tip);
  $('audioPanel').hidden=c.video;
  document.querySelector('figure').hidden=!c.video;
- $('audioDescription').textContent=(c.mic?'保存标签页与麦克风的混音':'只保存所选标签页的声音')+'，每分钟约 '+size(fmt.bps*60)+'。';
+ show('audioDescription',()=>t(c.mic?'audio.mixSize':'audio.tabSize',{size:size(fmt.bps*60)}));
  timer(c.limit,0,false);estimate(c);
+}
+// 异步错误保留翻译键，保存完成后仍能随界面切换语言。
+class RecorderError extends Error {}
+function errorKey(error,fallback){
+ return error instanceof RecorderError?error.message:fallback;
 }
 function wavHeader(n,f){
  const b=new ArrayBuffer(f.header),d=new DataView(b);
  function tag(i,s){for(const c of s)d.setUint8(i++,c.charCodeAt(0))}
  function u16(i,v){d.setUint16(i,v,true)}
  function u32(i,v){d.setUint32(i,v,true)}
- if(!Number.isSafeInteger(n)||n<0||n%f.align||n+f.header+(n%2)-8>0xffffffff)throw Error('WAV 数据长度超出范围。');
+ if(!Number.isSafeInteger(n)||n<0||n%f.align||n+f.header+(n%2)-8>0xffffffff)throw new RecorderError('error.wavSize');
  const ext=f.bits>16;
  tag(0,'RIFF');u32(4,n+f.header+(n%2)-8);tag(8,'WAVE');tag(12,'fmt ');u32(16,ext?40:16);
  u16(20,ext?65534:1);u16(22,f.channels);u32(24,f.rate);u32(28,f.bps);u16(32,f.align);u16(34,f.bits);
@@ -722,9 +1451,9 @@ function commitBlocks(r){
  while(b.size){
   if(r.wav.n===f.partBytes){
    const prev=r.wav;
-   prev.result=prev.close().then(file=>({file}),error=>{r.failure=error.message;end(r,'分段写入失败');return {error}});
+   prev.result=prev.close().then(file=>({file}),error=>{end(r,'reason.part');return {error}});
    const next=openPart(r);
-   if(r.dir)next.queue=next.open().catch(e=>{next.failed=e.message||'无法打开下一份文件';end(r,'分段写入失败')});
+   if(r.dir)next.queue=next.open().catch(e=>{next.failed=errorKey(e,'error.nextFile');end(r,'reason.part')});
   }
   const n=Math.min(b.size,f.partBytes-r.wav.n);
   r.wav.push(b.slice(0,n));b=b.slice(n);
@@ -743,7 +1472,7 @@ const formats=[
  ['webm','video/webm;codecs=vp9,opus'],['webm','video/webm;codecs=vp8,opus'],
  ['webm','video/webm']
 ];
-const modeNames={screen:'录屏',audio:'录音',meeting:'会议'};
+const modeNames={screen:'mode.screen',audio:'mode.audio',meeting:'mode.meeting'};
 let folder=null,active=null;
 function config(){
  const mode=document.querySelector('input[name=mode]:checked').value;
@@ -754,45 +1483,47 @@ function config(){
   types:formats.filter(([ext,mime])=>($('codec').value==='auto'||ext==='webm')&&window.MediaRecorder?.isTypeSupported(mime))};
 }
 function clock(s){return [Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(x=>String(x).padStart(2,'0')).join(':')}
-function size(n){return n>=1e9?(n/1e9).toFixed(2)+' GB':(n/1e6).toFixed(1)+' MB'}
-function videoFormat(ext){return ext==='webm'?'WebM':'MP4'}
+function size(n){return n>=1e9?formatNumber(n/1e9,2)+' GB':formatNumber(n/1e6,1)+' MB'}
+function showSize(bytes){show('size',()=>size(bytes))}
+function formatName(ext){return ext==='webm'?'WebM':ext.toUpperCase()}
 function label(mode,headline,body){
- $('stage').dataset.mode=mode;$('status').textContent=headline;$('msg').textContent=body;
- document.title=(mode==='rec'?'● ':'')+headline+' · TabRecorder';
+ $('stage').dataset.mode=mode;
+ show('status',headline);
+ show('msg',body);
+ updateTitle();
 }
 function ready(c=config()){
  const can=capable&&(!c.video||c.types.length>0);
  const running=!!active?.started;
  $('start').disabled=!!active||!can||!(c.limit>0);
  $('start').hidden=running;
- $('startLabel').textContent=active?'正在连接…':c.mic?'共享并授权麦克风':$('result').hidden?'选择标签页并录制':'再次录制';
+ show('startLabel',active?'action.connecting':c.mic?'action.shareMic':$('result').hidden?'action.start':'action.again');
  $('stop').hidden=!running;
  $('stop').disabled=!running||active.stopping;
- $('stop').textContent=active?.stopping?'正在保存…':'停止录制';
+ show('stop',active?.stopping?'action.saving':'action.stop');
  for(const field of $('setup').querySelectorAll('input,select'))field.disabled=!!active;
- $('limitLabel').textContent=running?'初始时长':'录制时长';
+ show('limitLabel',running?'timer.initial':'timer.duration');
  $('folderActions').hidden=!!active||!window.showDirectoryPicker;
- $('saveTip').textContent=folder?'分块写入文件夹，完成保存后再关闭。':
-  active?'录制结束后请逐个点击下载。':'停止后手动下载，通常保存在系统的“下载”文件夹。';
+ show('saveTip',folder?'storage.folderTip':active?'storage.activeTip':'storage.manualTip');
  return can&&c.limit>0;
 }
 function settings(){
  if(active)return;
  $('clock').textContent='00:00:00';
- $('size').textContent='0.0 MB';
- $('meterText').textContent='音频电平';
+ showSize(0);
+ show('meterText','audio.level');
  const c=config(),can=ready(c);
- $('destination').textContent=folder?'「'+folder.name+'」':'浏览器默认下载位置';
- $('folder').textContent=folder?'更换文件夹':'选择文件夹';
+ show('destination',folder?message('storage.folder',{folder:folder.name}):'storage.default');
+ show('folder',folder?'storage.change':'storage.choose');
  $('unset').hidden=!folder;
  refreshOptions(c);
- $('format').textContent=[c.video&&c.types.length?videoFormat(c.types[0][0]):'',c.wav?'WAV':''].filter(Boolean).join(' + ');
- $('previewTitle').textContent=c.meeting?'共享后在此预览会议画面':'共享后在此预览画面';
- $('previewHint').textContent=c.meeting?'会议声音照常播放，预览保持静音。':'预览保持静音，成片保留原声。';
- if(!(c.limit>0))label('err','请检查时长',$('error').textContent);
- else if(!can)label('err','当前模式不可用',capable?'当前浏览器没有可用的视频编码器，请试试仅 WAV。':'请在支持标签页共享的桌面版 Chrome 中打开本扩展。');
- else if(c.meeting)label('idle','准备就绪',c.mic?'请选择会议标签页并共享音频，再单独授权麦克风。':'请选择会议标签页并勾选“共享标签页音频”。本机将保留会议声音。');
- else label('idle','准备就绪','请选“Chrome 标签页”，勾选“共享标签页音频”。看到录制计时后再开始播放。');
+ show('format',()=>[c.video&&c.types.length?formatName(c.types[0][0]):'',c.wav?'WAV':''].filter(Boolean).join(' + '));
+ show('previewTitle',c.meeting?'preview.meeting':'preview.screen');
+ show('previewHint',c.meeting?'preview.meetingHint':'preview.screenHint');
+ if(!(c.limit>0))label('err','error.checkDuration','error.duration');
+ else if(!can)label('err','error.unavailable',capable?'error.noEncoder':'error.browser');
+ else if(c.meeting)label('idle','status.ready',c.mic?'status.meetingMic':'status.meeting');
+ else label('idle','status.ready','status.screen');
 }
 class Sink{
  constructor(session,ext,mime){
@@ -803,7 +1534,7 @@ class Sink{
   if(!this.session.dir)return;
   const dir=this.session.dir;
   this.handle=await dir.getFileHandle(this.name,{create:true});
-  if((await this.handle.getFile()).size)throw Error('文件名已存在，请重新开始。');
+  if((await this.handle.getFile()).size)throw new RecorderError('error.exists');
   this.out=await this.handle.createWritable();
   if(this.wav)await this.out.write(wavHeader(0,this.session.c.fmt));
  }
@@ -812,13 +1543,13 @@ class Sink{
   this.n+=b.size;
   if(!this.session.dir){this.parts.push(b);return}
   this.queue=this.queue.then(()=>this.failed?undefined:this.out.write(b)).catch(e=>{
-   this.failed=e.message||'写入失败';end(this.session,'写入中断，请检查文件夹权限和可用空间。');
+   this.failed=errorKey(e,'error.write');end(this.session,'reason.write');
   });
  }
  async close(){
   await this.queue;
   if(this.failed||!this.n){
-   await this.abort();throw Error(this.failed||'没有收到数据');
+   await this.abort();throw new RecorderError(this.failed||'error.empty');
   }
   const fmt=this.session.c.fmt;
   const pad=this.wav&&this.n%2?new Uint8Array(1):new Uint8Array(0);
@@ -827,7 +1558,7 @@ class Sink{
    if(this.wav)await this.out.write({type:'write',position:0,data:wavHeader(this.n,fmt)});
    await this.out.close();this.out=null;
    const file=await this.handle.getFile();
-   if(file.size!==this.n+(this.wav?fmt.header+pad.length:0))throw Error('保存的文件长度与录制数据不一致');
+   if(file.size!==this.n+(this.wav?fmt.header+pad.length:0))throw new RecorderError('error.size');
    return file;
   }
   const blob=new Blob(this.wav?[wavHeader(this.n,fmt),...this.parts,pad]:this.parts,{type:this.mime});
@@ -843,39 +1574,42 @@ function updateResults(entry){
  if(entry){
   const pending=entry.querySelectorAll('.pending').length;
   const progress=entry.querySelector('.progress');
-  progress.textContent=pending?pending+' 个待下载':entry.querySelector('.saved')?'已存入文件夹':'已发起下载';
+  show(progress,pending?message('results.pending',{count:pending}):entry.querySelector('.saved')?'results.saved':'results.requested');
   progress.classList.toggle('waiting',pending>0);
  }
  const count=list.childElementCount,pending=list.querySelectorAll('.pending').length;
- $('resultCount').textContent='本页 '+count+' 次录制'+(pending?' · '+pending+' 个文件待下载':'');
+ show('resultCount',()=>[t('results.count',{count}),pending?t('results.pending',{count:pending}):''].filter(Boolean).join(' · '));
  $('result').hidden=!count;
 }
 function addFile(entry,s,blob){
  const row=$('file').content.firstElementChild.cloneNode(true);
  const button=row.querySelector('.save');
- const ext=s.ext.toUpperCase();
+ const ext=formatName(s.ext);
  row.querySelector('b').textContent=s.name;
- row.querySelector('.info').textContent=size(blob.size)+(s.wav?'　'+formatText(s.session.c.fmt):'');
- row.querySelector('.fileState').textContent=s.handle?'已保存到「'+s.session.dir.name+'」':'待下载';
+ const bytes=blob.size,fmt=s.wav?s.session.c.fmt:null;
+ show(row.querySelector('.info'),()=>[size(bytes),fmt?formatText(fmt):''].filter(Boolean).join('　'));
+ show(row.querySelector('.fileState'),s.handle?message('results.savedTo',{folder:s.session.dir.name}):'results.waiting');
  row.classList.add(s.handle?'saved':'pending');
- button.textContent=(s.handle?'下载副本':'下载')+' '+ext;
+ show(button,message(s.handle?'results.copy':'results.download',{format:ext}));
  button.dataset.url=URL.createObjectURL(blob);
  entry.querySelector('.fileList').append(row);
  const player=document.createElement(s.wav?'audio':'video');
  player.controls=true;player.preload='none';player.playsInline=true;
  player.setAttribute('controlslist','nodownload');
- player.setAttribute('aria-label','预览 '+s.name);
+ show(player,message('results.preview',{name:s.name}),true);
  player.src=button.dataset.url;
  if(s.wav&&s.session.part>1)row.firstElementChild.append(player);
  else entry.querySelector('.players').append(player);
 }
 function addRecording(r,files,report){
  const entry=$('recording').content.firstElementChild.cloneNode(true);
- const title=modeNames[r.c.mode]+'　'+r.date.toLocaleString('zh-CN',{hour12:false});
- entry.querySelector('.sessionName').textContent=title;
- entry.querySelector('.sessionInfo').textContent=clock(r.frames/r.c.fmt.rate)+' · '+files.length+' 个文件'+(r.c.mic?' · 含麦克风':'');
- entry.querySelector('.report').textContent=report;
- entry.querySelector('.remove').setAttribute('aria-label','移除记录 '+title);
+ i18n.translate(entry);
+ const {mode,mic,fmt}=r.c,date=r.date,count=files.length,duration=clock(r.frames/fmt.rate);
+ const title=()=>t(modeNames[mode])+'　'+i18n.formatDate(date);
+ show(entry.querySelector('.sessionName'),title);
+ show(entry.querySelector('.sessionInfo'),()=>[duration,t('output.files',{count}),mic?t('results.mic'):''].filter(Boolean).join(' · '));
+ show(entry.querySelector('.report'),report);
+ show(entry.querySelector('.remove'),()=>t('results.removeLabel',{title:title()}),true);
  for(const {sink,blob} of files)addFile(entry,sink,blob);
  for(const group of $('recordings').querySelectorAll('details[open]'))group.open=false;
  $('recordings').prepend(entry);
@@ -885,19 +1619,17 @@ function downloadFile(button){
  const row=button.closest('.files');
  const name=row.querySelector('b').textContent;
  const saved=row.classList.contains('saved');
- const warning=row.classList.contains('requested')?'已发起过下载，请先检查浏览器的下载记录。':
-  saved?'已保存到所选文件夹。':'';
- if(warning&&!confirm('「'+name+'」'+warning+'仍要再下载一份吗？'))return;
+ const warning=row.classList.contains('requested')?'confirm.repeat':saved?'confirm.copy':'';
+ if(warning&&!confirm(t(warning,{name})))return;
  const link=document.createElement('a');
  link.href=button.dataset.url;link.download=name;link.click();
  row.classList.remove('pending');row.classList.add('requested');
- if(!saved)row.querySelector('.fileState').textContent='已发起下载，请在浏览器中确认';
- button.textContent='再次下载 '+name.split('.').pop().toUpperCase();
+ if(!saved)show(row.querySelector('.fileState'),'results.verify');
+ show(button,message('results.retry',{format:formatName(name.split('.').pop())}));
  updateResults(row.closest('.recording'));
 }
 function removeRecording(entry){
- const warning=entry.querySelector('.pending')?'还有文件未下载，移除后将无法找回。':'请确认文件已保存。';
- if(!confirm(warning+'移除本次录制的预览和下载入口吗？已保存的文件不受影响。'))return;
+ if(!confirm(t(entry.querySelector('.pending')?'confirm.removePending':'confirm.remove')))return;
  for(const player of entry.querySelectorAll('video,audio')){
   player.pause();player.removeAttribute('src');player.load();
  }
@@ -915,10 +1647,9 @@ $('recordings').addEventListener('toggle',e=>{
 function micStatus(selected,track){
  const live=track?.readyState==='live';
  $('toggleMic').hidden=!live;
- $('toggleMic').textContent=track?.enabled?'暂停录入麦克风':'恢复录入麦克风';
+ show('toggleMic',track?.enabled?'mic.pause':'mic.resume');
  $('micState').classList.toggle('enabled',selected);
- $('micState').textContent=!selected?'麦克风关闭':!live?'本地麦克风 · 待授权':
-  !track.enabled?'麦克风已暂停':track.muted?'麦克风暂时无输入':'＋ 本地麦克风 · 正在录入';
+ show('micState',!selected?'mic.off':!live?'mic.pending':!track.enabled?'mic.paused':track.muted?'mic.muted':'mic.live');
 }
 function releaseMic(r){
  r.mic?.stop();
@@ -926,12 +1657,12 @@ function releaseMic(r){
  micStatus(false);
 }
 async function requestMic(r){
- label('busy','等待麦克风授权','请允许录制台使用麦克风。会议中的静音不会暂停这里的录音。');
+ label('busy','mic.request','mic.permission');
  // 共享可能在麦克风授权框尚未关闭时结束。迟到的授权也必须立即释放。
  const controller=new AbortController();
  const cancelled=new Promise((_,reject)=>{
   for(const track of [r.screen,r.audio]){
-   track.addEventListener('ended',()=>reject(Error('共享已结束，未开始录制。')),{signal:controller.signal});
+   track.addEventListener('ended',()=>reject(new RecorderError('error.sharingEnded')),{signal:controller.signal});
   }
  });
  try{
@@ -940,12 +1671,12 @@ async function requestMic(r){
   }).then(stream=>{
    if(controller.signal.aborted){stream.getTracks().forEach(t=>t.stop());return}
    return stream.getAudioTracks()[0];
-  },()=>{throw Error('无法使用麦克风。请检查授权和设备，或关闭“同时录入我的麦克风”后再试。')});
+  },()=>{throw new RecorderError('error.micPermission')});
   r.mic=await Promise.race([request,cancelled]);
  }finally{controller.abort()}
- if(r.mic?.readyState!=='live')throw Error('没有可用的麦克风音轨，请检查设备。');
+ if(r.mic?.readyState!=='live')throw new RecorderError('error.noMic');
  r.mic.onmute=r.mic.onunmute=()=>{if(r===active&&r.started&&!r.stopping)micStatus(true,r.mic)};
- r.mic.onended=()=>end(r,'麦克风已断开，录制提前结束');
+ r.mic.onended=()=>end(r,'reason.mic');
 }
 function audioInput(r){
  const ctx=r.mixer||r.context;
@@ -971,15 +1702,17 @@ function videoRecorder(r){
    const sink=new Sink(r,ext,mimeType);r.sinks.push(sink);r.rec=rec;r.video=sink;
    r.recDone=new Promise(ok=>{rec.onstop=ok});
    rec.ondataavailable=e=>{if(e.data?.size)sink.push(e.data)};
-   rec.onerror=e=>{r.failure=e.error?.message||'视频编码出错';end(r,'编码中断，已尝试保存可用片段。')};
+   rec.onerror=()=>{r.failure='error.encoder';end(r,'reason.encoder')};
    return;
   }catch(e){}
  }
- throw Error('视频编码器不可用，请从视频格式中选择 WebM 再试。');
+ throw new RecorderError('error.webm');
 }
-function videoInfo(r){
- const s=r.screen.getSettings();
- return r.c.video?[videoFormat(r.video.ext)+(r.wav?' + WAV':''),s.width&&s.height?s.width+' × '+s.height:'',s.frameRate?Math.round(s.frameRate)+' fps':''].filter(Boolean).join('　'):'WAV　'+formatText(r.c.fmt);
+function showVideoInfo(r){
+ const s=r.screen.getSettings(),fmt=r.c.fmt;
+ const video=r.c.video?[formatName(r.video.ext)+(r.wav?' + WAV':''),s.width&&s.height?s.width+' × '+s.height:'',
+  s.frameRate?Math.round(s.frameRate)+' fps':''].filter(Boolean).join('　'):'';
+ show('format',()=>video||'WAV　'+formatText(fmt));
 }
 function update(r,block){
  if(r!==active||r.done)return;
@@ -996,21 +1729,20 @@ function update(r,block){
  if(peak>24/32768)r.sound=r.frames;
  const seconds=r.frames/f.rate;
  $('clock').textContent=clock(seconds);
- $('size').textContent=size((r.video?.n||0)+(r.wav?r.frames*f.align:0));
+ showSize((r.video?.n||0)+(r.wav?r.frames*f.align:0));
  const db=20*Math.log10(peak);
  $('level').style.width=Math.max(0,Math.min(100,(db+60)*100/60))+'%';
- $('meterText').textContent=peak?db.toFixed(1)+' dBFS':'静音';
+ show('meterText',peak?()=>formatNumber(db,1)+' dBFS':'audio.silent');
  if(r.stopping)return;
  timer(r.c.limit,seconds,true);
- if((r.frames-r.sound)/f.rate>8)$('msg').textContent='已超过 8 秒没有明显声音。若有人正在讲话，请检查回放页的静音和音量设置。';
- else if(r.c.video&&r.screen.muted)$('msg').textContent='暂时没有画面，请检查共享的标签页是否正常显示。';
- else if(r.c.meeting)$('msg').textContent=meetingMessage(r);
- else if(r.sound)$('msg').textContent='已检测到声音。播放完毕后请停止录制，等候文件保存。';
- else $('msg').textContent='现在可以播放回放。请检查音量条是否跳动。';
- if(seconds>=r.c.limit)end(r,'达到时长上限');
+ if((r.frames-r.sound)/f.rate>8)show('msg','status.silent');
+ else if(r.c.video&&r.screen.muted)show('msg','status.noVideo');
+ else if(r.c.meeting)show('msg',meetingMessage(r));
+ else show('msg',r.sound?'status.sound':'status.play');
+ if(seconds>=r.c.limit)end(r,'reason.limit');
 }
 function meetingMessage(r){
- return r.mic?.enabled?'录制台麦克风独立工作，在会议中静音不会暂停这里的录音。':'仅录入会议页声音，你的发言可能不会录入。';
+ return r.mic?.enabled?'mic.independent':'mic.tabOnly';
 }
 function cleanup(r){
  clearInterval(r.check);
@@ -1021,16 +1753,19 @@ function cleanup(r){
 
  $('route').hidden=true;$('monitor').srcObject=null;$('monitor').hidden=true;$('empty').hidden=false;
 }
-async function end(r,reason='录制结束'){
+function reportText(messages){
+ return ()=>messages.map(render).join(' ');
+}
+async function end(r,reason='reason.finished'){
  if(!r||r!==active||r.stopping||!r.started)return;
- r.stopping=true;ready();$('extend').hidden=$('untimed').hidden=true;$('remaining').textContent='正在保存';
- label('busy','正在保存','请保留本页，等待数据全部写入。');
- if(r.rec&&r.rec.state!=='inactive'){try{r.rec.stop()}catch(e){r.failure=e.message}}
+ r.stopping=true;ready();$('extend').hidden=$('untimed').hidden=true;show('remaining','status.saving');
+ label('busy','status.saving','status.wait');
+ if(r.rec&&r.rec.state!=='inactive'){try{r.rec.stop()}catch{r.failure='error.encoder'}}
  releaseMic(r);
  const flushed=new Promise(resolve=>{r.ack=resolve;setTimeout(resolve,1800);r.node.port.postMessage('end')});
  if(r.rec){
   let timeout;
-  await Promise.race([r.recDone,new Promise(ok=>{timeout=setTimeout(()=>{r.failure='等待视频编码结束超时，视频尾部可能缺失。';ok()},18000)})]);clearTimeout(timeout);
+  await Promise.race([r.recDone,new Promise(ok=>{timeout=setTimeout(()=>{r.failure='error.timeout';ok()},18000)})]);clearTimeout(timeout);
  }
  await flushed;r.done=true;
  cleanup(r);
@@ -1043,31 +1778,35 @@ async function end(r,reason='录制结束'){
  for(let i=0;i<final.length;i++){
   const s=r.sinks[i],f=final[i];
   if(f.status==='fulfilled')files.push({sink:s,blob:f.value});
-  else{await s.abort();problems.push(s.ext.toUpperCase()+' 未完整保存，'+f.reason.message)}
+  else{
+   await s.abort();
+   const format=formatName(s.ext),key=errorKey(f.reason,'error.write');
+   problems.push(()=>t('error.incomplete',{format,detail:t(key)}));
+  }
  }
  const ok=files.length>0;
- const summary=problems.length?problems.join('。'):r.dir?'已保存到「'+r.dir.name+'」。建议检查画面、声音和结束位置。':'请在下方逐个下载文件，确认保存后再关闭本页。';
- if(ok)addRecording(r,files,reason+'。'+(r.sound?'':'未检测到明显声音。')+problems.join('。'));
- $('previewTitle').textContent=ok?'录制已结束':'没有生成可用文件';
- $('previewHint').textContent=ok?'在本页下方检查录制结果。':'请检查浏览器权限和磁盘空间。';
- $('meterText').textContent='已停止';$('level').style.width='0%';$('size').textContent=size(r.sinks.reduce((a,s)=>a+s.n,0));
- label(problems.length?'err':'done',problems.length?'请检查文件':r.dir?'已保存':'录制结束',summary);
+ const summary=problems.length?reportText(problems):r.dir?message('status.savedHint',{folder:r.dir.name}):'status.download';
+ if(ok)addRecording(r,files,reportText([reason,...(r.sound?[]:['reason.silent']),...problems]));
+ show('previewTitle',ok?'preview.ended':'preview.failed');
+ show('previewHint',ok?'preview.results':'preview.check');
+ show('meterText','status.stopped');$('level').style.width='0%';showSize(r.sinks.reduce((a,s)=>a+s.n,0));
+ label(problems.length?'err':'done',problems.length?'error.checkFiles':r.dir?'status.saved':'status.done',summary);
  active=null;
  const next=config();
  ready(next);refreshOptions(next);
- $('remaining').textContent='已录制 '+clock(r.frames/r.c.fmt.rate);
- if(!r.c.video)$('audioDescription').textContent=$('previewTitle').textContent+'。'+$('previewHint').textContent;
+ show('remaining',message('timer.recorded',{time:clock(r.frames/r.c.fmt.rate)}));
+ if(!r.c.video)show('audioDescription',ok?'preview.audioDone':'preview.audioFailed');
 }
 async function start(){
  if(active||!ready())return;
  for(const player of $('recordings').querySelectorAll('audio,video'))player.pause();
  const c=config(),date=new Date(),stamp=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,19).replace('T','_').replaceAll(':','');
- const r=active={c,date,dir:folder,name:modeNames[c.mode]+'_'+stamp+'_'+crypto.randomUUID().slice(0,6),sinks:[],frames:0,blocks:[],sound:0,part:0};
- ready();label('busy','选择共享来源','请只选择要录制的标签页，并勾选共享标签页音频。');
+ const r=active={c,date,dir:folder,name:t(modeNames[c.mode]).replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')+'_'+stamp+'_'+crypto.randomUUID().slice(0,6),sinks:[],frames:0,blocks:[],sound:0,part:0};
+ ready();label('busy','status.select','status.selectHint');
  try{
   const p=c.profile;
   r.context=new AudioContext({sampleRate:c.fmt.rate});
-  if(r.context.sampleRate!==c.fmt.rate||!r.context.audioWorklet)throw Error('当前浏览器不能处理所选音频格式。请改用其他采样率。');
+  if(r.context.sampleRate!==c.fmt.rate||!r.context.audioWorklet)throw new RecorderError('error.audioFormat');
   // 视频混音保持 48 kHz，独立 WAV 使用所选采样率。
   if(c.mic&&c.video&&c.fmt.rate!==48000)r.mixer=new AudioContext({sampleRate:48000});
   const resumed=Promise.all([r.context.resume(),r.mixer?.resume()]);resumed.catch(()=>{});
@@ -1081,22 +1820,22 @@ async function start(){
    }catch(ignore){}
   }
   const quiet=!c.meeting&&$('quiet').checked;
-  if(quiet&&navigator.mediaDevices.getSupportedConstraints?.().suppressLocalAudioPlayback===false)throw Error('浏览器不支持单独关闭回放声音，本次未开始。接受外放时可取消勾选后重试。');
+  if(quiet&&navigator.mediaDevices.getSupportedConstraints?.().suppressLocalAudioPlayback===false)throw new RecorderError('error.muteUnsupported');
   r.stream=await navigator.mediaDevices.getDisplayMedia({...control,video:v,audio:{suppressLocalAudioPlayback:quiet,echoCancellation:false,noiseSuppression:false,autoGainControl:false},
     systemAudio:'exclude',selfBrowserSurface:'exclude',surfaceSwitching:'exclude',monitorTypeSurfaces:'exclude',preferCurrentTab:false});
   r.screen=r.stream.getVideoTracks()[0];r.audio=r.stream.getAudioTracks()[0];
-  if(r.screen?.getSettings().displaySurface!=='browser')throw Error('请选择“Chrome 标签页”，不接收整个屏幕或窗口。');
-  if(!r.audio)throw Error('没有收到音轨，请重新选择标签页并勾选“共享标签页音频”。');
+  if(r.screen?.getSettings().displaySurface!=='browser')throw new RecorderError('error.tab');
+  if(!r.audio)throw new RecorderError('error.noAudio');
   if(quiet&&r.stream.getAudioTracks()[0].getSettings().suppressLocalAudioPlayback!==true){
-    throw Error('浏览器没有确认已关闭本机回放声音，已停止共享。请先暂停回放，若接受外放可取消勾选后重试。');
+    throw new RecorderError('error.muteUnconfirmed');
   }
   if(!c.video)r.screen.enabled=false;
   else{try{r.screen.contentHint='detail'}catch(e){}}
   const tracks=[r.screen,r.audio];
   for(const t of tracks){
-   if(t.readyState!=='live')throw Error('共享已结束，请重新选择标签页。');
+   if(t.readyState!=='live')throw new RecorderError('error.shareAgain');
    t.addEventListener('ended',()=>{
-    if(r.started)end(r,'已停止共享');
+    if(r.started)end(r,'reason.stopped');
     else r.mic?.stop(); // 准备编码器或等待文件夹写入时也立即释放麦克风。
    },{once:true});
   }
@@ -1109,33 +1848,34 @@ async function start(){
   for(const sink of r.sinks)await sink.open();
   r.node=new AudioWorkletNode(r.context,'pcm-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCountMode:'max',processorOptions:c.fmt});
   r.node.port.onmessage=e=>update(r,e.data);
-  r.node.onprocessorerror=()=>{r.failure='音频处理意外中断';end(r)};
-  if(tracks.some(t=>t.readyState!=='live'))throw Error('共享已结束，请重新选择标签页。');
-  if(r.mic&&r.mic.readyState!=='live')throw Error('麦克风已断开，请检查设备。');
+  r.node.onprocessorerror=()=>{r.failure='error.processor';end(r)};
+  if(tracks.some(t=>t.readyState!=='live'))throw new RecorderError('error.shareAgain');
+  if(r.mic&&r.mic.readyState!=='live')throw new RecorderError('error.micDisconnected');
   r.source.connect(r.node);r.node.connect(r.context.destination);
   r.rec?.start(2000);r.started=performance.now()||1;
   if(c.video){
    const preview=$('monitor');preview.muted=true;preview.srcObject=r.stream;preview.hidden=false;$('empty').hidden=true;
    preview.play().catch(()=>{});
-   $('videoFormat').textContent=videoFormat(r.video.ext);
-  }else{$('audioDescription').textContent='仅保存声音，不保存画面。请留意音量条。'}
+   const format=formatName(r.video.ext);
+   show('videoFormat',()=>format);
+  }else{show('audioDescription','audio.only')}
   micStatus(c.mic,r.mic);
   $('route').hidden=false;
-  $('route').textContent=quiet?'本机不播放回放声音，所选标签页的原声仍会录入。':'已保留本机回放声音。';
-  $('size').textContent='0.0 MB';$('format').textContent=videoInfo(r);$('clock').textContent='00:00:00';
+  show('route',quiet?'audio.muted':'audio.audible');
+  showSize(0);showVideoInfo(r);$('clock').textContent='00:00:00';
   timer(c.limit,0,true);estimate(c);
-  ready();label('rec','正在录制',c.meeting?meetingMessage(r):'现在可以播放回放。请检查音量条是否跳动。');
+  ready();label('rec','status.recording',c.meeting?meetingMessage(r):'status.play');
   r.check=setInterval(()=>{
    if(r.stopping)return;
-   $('format').textContent=videoInfo(r);
-   if((performance.now()-r.started)/1000>=c.limit+0.5)end(r,'达到时长上限');
-   if(r.context.state!=='running')$('msg').textContent='音频处理暂停，请检查浏览器是否允许音频播放。';
+   showVideoInfo(r);
+   if((performance.now()-r.started)/1000>=c.limit+0.5)end(r,'reason.limit');
+   if(r.context.state!=='running')show('msg','status.paused');
   },1000);
  }catch(e){
   cleanup(r);
   for(const sink of r.sinks)await sink.abort();
   active=null;settings();
-  label('err','未开始录制',e.name==='NotAllowedError'?'共享或文件夹访问没有获准，请重新选择。':e.message);
+  label('err','error.start',e.name==='NotAllowedError'?'error.permission':errorKey(e,'error.unknown'));
  }
 }
 $('folder').onclick=async()=>{
@@ -1143,7 +1883,7 @@ $('folder').onclick=async()=>{
  try{
   const dir=await window.showDirectoryPicker({mode:'readwrite'});
   folder=dir;settings();
- }catch(e){if(e.name!=='AbortError')label('err','无法使用该文件夹','请选择普通文件夹或使用手动下载。')}
+ }catch(e){if(e.name!=='AbortError')label('err','error.folder','error.chooseFolder')}
 };
 $('unset').onclick=()=>{folder=null;settings()};
 $('setup').onchange=updateSettings;
@@ -1156,7 +1896,7 @@ $('toggleMic').onclick=()=>{
  r.mic.enabled=!r.mic.enabled;
  r.micGain.gain.value=r.mic.enabled?1:0;
  micStatus(true,r.mic);
- $('msg').textContent=meetingMessage(r);
+ show('msg',meetingMessage(r));
 };
 $('start').onclick=start;$('stop').onclick=()=>end(active);
 window.addEventListener('beforeunload',e=>{if(active||$('recordings').querySelector('.pending')){e.preventDefault();e.returnValue=''}});

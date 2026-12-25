@@ -1,5 +1,52 @@
 'use strict';
 const $=id=>document.getElementById(id);
+const {t,formatNumber}=i18n;
+
+// 只更新已经显示的文字。保留当前状态、媒体节点和下载地址，移除记录后绑定随节点释放。
+const bindings=new WeakMap();
+function render(message){
+ return typeof message==='function'?message():t(message);
+}
+function renderBound(node){
+ const {message,aria}=bindings.get(node);
+ const value=render(message);
+ if(aria)node.setAttribute('aria-label',value);
+ else if(node.textContent!==value)node.textContent=value;
+}
+function show(target,message,aria=false){
+ const node=typeof target==='string'?$(target):target;
+ if(!bindings.has(node))node.dataset.localized='';
+ bindings.set(node,{message,aria});
+ renderBound(node);
+}
+function message(key,params){
+ return ()=>t(key,params);
+}
+function updateTitle(){
+ document.title=($('stage').dataset.mode==='rec'?'● ':'')+$('status').textContent+' · TabRecorder';
+}
+i18n.init();
+for(const {locale,name} of i18n.getLocales()){
+ const option=new Option(name,locale);
+ option.lang=locale;
+ $('language').add(option);
+}
+$('language').value=i18n.getLocale();
+$('language').onchange=()=>i18n.setLocale($('language').value);
+i18n.onChange(locale=>{
+ $('language').value=locale;
+ document.querySelectorAll('[data-localized]').forEach(renderBound);
+ updateTitle();
+ requestAnimationFrame(positionHelp);
+});
+for(const option of $('bits').options)show(option,message('audio.bits',{bits:Number(option.value)}));
+for(const option of $('rate').options)show(option,()=>formatNumber(option.value/1000)+' kHz');
+for(const option of $('limit').options){
+ if(option.hasAttribute('data-i18n'))continue;
+ const seconds=Number(option.value);
+ const hours=seconds%3600===0;
+ show(option,message(hours?'timer.hours':'timer.minutes',{count:seconds/(hours?3600:60)}));
+}
 
 // 由浏览器处理点击、键盘和点按外部关闭。鼠标悬停只临时预览。
 function positionHelp(){
@@ -66,7 +113,7 @@ function audioFormat(wav){
  return formatOf(...(wav?names.map(id=>Number($(id).value)):presets.speech));
 }
 function formatText(fmt){
- return (fmt.rate/1000)+' kHz · '+fmt.bits+' 位 PCM · '+(fmt.channels===1?'单声道':'双声道');
+ return t('audio.format',{rate:fmt.rate/1000,bits:fmt.bits,channels:t(fmt.channels===1?'audio.mono':'audio.stereo')});
 }
 function readDuration(){
  const x=$('limit').value;
@@ -90,7 +137,8 @@ function updateSettings(e){
 }
 function timer(limit,seconds,running){
  const timed=Number.isFinite(limit)&&limit>0;
- $('remaining').textContent=timed?(running?'剩余 ':'定时 ')+clock(Math.ceil(Math.max(0,limit-seconds))):limit===Infinity?'手动停止 · 未设置定时':'请填写有效时长';
+ show('remaining',timed?message(running?'timer.remaining':'timer.limit',{time:clock(Math.ceil(Math.max(0,limit-seconds)))}):
+  limit===Infinity?'timer.noLimit':'timer.invalid');
  $('extend').hidden=$('untimed').hidden=!(running&&timed);
 }
 function changeTimer(extend){
@@ -106,11 +154,11 @@ function estimate(c){
  const wav=c.wav?seconds*c.fmt.bps:0;
  const parts=c.wav&&timed?Math.ceil(wav/c.fmt.partBytes):Number(c.wav);
  const count=Number(c.video)+parts;
- $('count').textContent=count+(timed?' 个文件':' 种格式');
- $('estimate').textContent=seconds>0?(timed?'约 ':'每小时约 ')+size(video+wav):'时长待定';
- $('videoSize').textContent=seconds>0?size(video):'—';
- $('wavSize').textContent=seconds>0?size(wav):'—';
- $('wavLabel').textContent=parts>1?'独立音频（分 '+parts+' 份）':'独立音频';
+ show('count',message(timed?'output.files':'output.formats',{count}));
+ show('estimate',seconds>0?()=>t(timed?'output.total':'output.hourly',{size:size(video+wav)}):'output.unknown');
+ show('videoSize',()=>seconds>0?size(video):'—');
+ show('wavSize',()=>seconds>0?size(wav):'—');
+ show('wavLabel',parts>1?message('output.parts',{count:parts}):'output.audio');
 }
 function refreshOptions(c){
  const fmt=c.fmt;
@@ -121,32 +169,37 @@ function refreshOptions(c){
  wavOnly.disabled=wavOnly.hidden=!c.meeting;
  if(!c.meeting)$('mic').checked=false;
  if(c.mode==='screen'&&$('output').value==='wav')$('output').value='both';
- $('micTip').textContent=c.mic?'会议中静音后，这里仍会录入你的声音。建议戴耳机，减少回声。':'要录下自己请开启。若会议页已播放你的声音，请保持关闭。';
+ show('micTip',c.mic?'mic.enabledTip':'mic.disabledTip');
  micStatus(c.mic);
  $('videoOptions').hidden=$('videoFile').hidden=!c.video;
  $('audioOptions').hidden=$('wavFile').hidden=!c.wav;
- $('videoFormat').textContent=c.types.length?videoFormat(c.types[0][0]):'不可用';
+ show('videoFormat',c.types.length?()=>formatName(c.types[0][0]):'output.unavailable');
  $('customTime').hidden=$('limit').value!=='custom';
  $('error').hidden=c.limit>0;
- $('error').textContent=c.limit>0?'':'时长至少 1 秒。小时填 0–99，分、秒填 0–59 的整数。';
- $('quietTip').textContent=$('quiet').checked?'播放器请保持有声。停止共享前先暂停回放，以免外放。':'本机将播放所选标签页的声音。';
- $('audioTitle').textContent=$('preset').selectedOptions[0].textContent+' · WAV';
- $('sumRate').textContent=fmt.rate/1000+' kHz';
- $('sumCh').textContent=fmt.channels===1?'单声道':'双声道';
- $('sumBits').textContent=fmt.bits+' 位';
- $('audioTip').textContent=(c.video?'仅影响独立 WAV。':'')+
-  (fmt.bits!==16?'请确认模型支持 '+fmt.bits+' 位整数 PCM。':fmt.channels===2?'单声道音源会复制到左右声道。':'转写请按模型要求选择采样率。');
+ show('error','error.duration');
+ show('quietTip',$('quiet').checked?'audio.mutedTip':'audio.playbackTip');
+ show('audioTitle',()=>$('preset').selectedOptions[0].textContent+' · WAV');
+ show('sumRate',()=>formatNumber(fmt.rate/1000)+' kHz');
+ show('sumCh',fmt.channels===1?'audio.mono':'audio.stereo');
+ show('sumBits',message('audio.bits',{bits:fmt.bits}));
+ const tip=fmt.bits!==16?message('audio.bitTip',{bits:fmt.bits}):fmt.channels===2?'audio.stereoTip':'audio.sampleTip';
+ show('audioTip',c.video?()=>t('audio.wavOnly',{tip:render(tip)}):tip);
  $('audioPanel').hidden=c.video;
  document.querySelector('figure').hidden=!c.video;
- $('audioDescription').textContent=(c.mic?'保存标签页与麦克风的混音':'只保存所选标签页的声音')+'，每分钟约 '+size(fmt.bps*60)+'。';
+ show('audioDescription',()=>t(c.mic?'audio.mixSize':'audio.tabSize',{size:size(fmt.bps*60)}));
  timer(c.limit,0,false);estimate(c);
+}
+// 异步错误保留翻译键，保存完成后仍能随界面切换语言。
+class RecorderError extends Error {}
+function errorKey(error,fallback){
+ return error instanceof RecorderError?error.message:fallback;
 }
 function wavHeader(n,f){
  const b=new ArrayBuffer(f.header),d=new DataView(b);
  function tag(i,s){for(const c of s)d.setUint8(i++,c.charCodeAt(0))}
  function u16(i,v){d.setUint16(i,v,true)}
  function u32(i,v){d.setUint32(i,v,true)}
- if(!Number.isSafeInteger(n)||n<0||n%f.align||n+f.header+(n%2)-8>0xffffffff)throw Error('WAV 数据长度超出范围。');
+ if(!Number.isSafeInteger(n)||n<0||n%f.align||n+f.header+(n%2)-8>0xffffffff)throw new RecorderError('error.wavSize');
  const ext=f.bits>16;
  tag(0,'RIFF');u32(4,n+f.header+(n%2)-8);tag(8,'WAVE');tag(12,'fmt ');u32(16,ext?40:16);
  u16(20,ext?65534:1);u16(22,f.channels);u32(24,f.rate);u32(28,f.bps);u16(32,f.align);u16(34,f.bits);
@@ -170,9 +223,9 @@ function commitBlocks(r){
  while(b.size){
   if(r.wav.n===f.partBytes){
    const prev=r.wav;
-   prev.result=prev.close().then(file=>({file}),error=>{r.failure=error.message;end(r,'分段写入失败');return {error}});
+   prev.result=prev.close().then(file=>({file}),error=>{end(r,'reason.part');return {error}});
    const next=openPart(r);
-   if(r.dir)next.queue=next.open().catch(e=>{next.failed=e.message||'无法打开下一份文件';end(r,'分段写入失败')});
+   if(r.dir)next.queue=next.open().catch(e=>{next.failed=errorKey(e,'error.nextFile');end(r,'reason.part')});
   }
   const n=Math.min(b.size,f.partBytes-r.wav.n);
   r.wav.push(b.slice(0,n));b=b.slice(n);
@@ -191,7 +244,7 @@ const formats=[
  ['webm','video/webm;codecs=vp9,opus'],['webm','video/webm;codecs=vp8,opus'],
  ['webm','video/webm']
 ];
-const modeNames={screen:'录屏',audio:'录音',meeting:'会议'};
+const modeNames={screen:'mode.screen',audio:'mode.audio',meeting:'mode.meeting'};
 let folder=null,active=null;
 function config(){
  const mode=document.querySelector('input[name=mode]:checked').value;
@@ -202,45 +255,47 @@ function config(){
   types:formats.filter(([ext,mime])=>($('codec').value==='auto'||ext==='webm')&&window.MediaRecorder?.isTypeSupported(mime))};
 }
 function clock(s){return [Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(x=>String(x).padStart(2,'0')).join(':')}
-function size(n){return n>=1e9?(n/1e9).toFixed(2)+' GB':(n/1e6).toFixed(1)+' MB'}
-function videoFormat(ext){return ext==='webm'?'WebM':'MP4'}
+function size(n){return n>=1e9?formatNumber(n/1e9,2)+' GB':formatNumber(n/1e6,1)+' MB'}
+function showSize(bytes){show('size',()=>size(bytes))}
+function formatName(ext){return ext==='webm'?'WebM':ext.toUpperCase()}
 function label(mode,headline,body){
- $('stage').dataset.mode=mode;$('status').textContent=headline;$('msg').textContent=body;
- document.title=(mode==='rec'?'● ':'')+headline+' · TabRecorder';
+ $('stage').dataset.mode=mode;
+ show('status',headline);
+ show('msg',body);
+ updateTitle();
 }
 function ready(c=config()){
  const can=capable&&(!c.video||c.types.length>0);
  const running=!!active?.started;
  $('start').disabled=!!active||!can||!(c.limit>0);
  $('start').hidden=running;
- $('startLabel').textContent=active?'正在连接…':c.mic?'共享并授权麦克风':$('result').hidden?'选择标签页并录制':'再次录制';
+ show('startLabel',active?'action.connecting':c.mic?'action.shareMic':$('result').hidden?'action.start':'action.again');
  $('stop').hidden=!running;
  $('stop').disabled=!running||active.stopping;
- $('stop').textContent=active?.stopping?'正在保存…':'停止录制';
+ show('stop',active?.stopping?'action.saving':'action.stop');
  for(const field of $('setup').querySelectorAll('input,select'))field.disabled=!!active;
- $('limitLabel').textContent=running?'初始时长':'录制时长';
+ show('limitLabel',running?'timer.initial':'timer.duration');
  $('folderActions').hidden=!!active||!window.showDirectoryPicker;
- $('saveTip').textContent=folder?'分块写入文件夹，完成保存后再关闭。':
-  active?'录制结束后请逐个点击下载。':'停止后手动下载，通常保存在系统的“下载”文件夹。';
+ show('saveTip',folder?'storage.folderTip':active?'storage.activeTip':'storage.manualTip');
  return can&&c.limit>0;
 }
 function settings(){
  if(active)return;
  $('clock').textContent='00:00:00';
- $('size').textContent='0.0 MB';
- $('meterText').textContent='音频电平';
+ showSize(0);
+ show('meterText','audio.level');
  const c=config(),can=ready(c);
- $('destination').textContent=folder?'「'+folder.name+'」':'浏览器默认下载位置';
- $('folder').textContent=folder?'更换文件夹':'选择文件夹';
+ show('destination',folder?message('storage.folder',{folder:folder.name}):'storage.default');
+ show('folder',folder?'storage.change':'storage.choose');
  $('unset').hidden=!folder;
  refreshOptions(c);
- $('format').textContent=[c.video&&c.types.length?videoFormat(c.types[0][0]):'',c.wav?'WAV':''].filter(Boolean).join(' + ');
- $('previewTitle').textContent=c.meeting?'共享后在此预览会议画面':'共享后在此预览画面';
- $('previewHint').textContent=c.meeting?'会议声音照常播放，预览保持静音。':'预览保持静音，成片保留原声。';
- if(!(c.limit>0))label('err','请检查时长',$('error').textContent);
- else if(!can)label('err','当前模式不可用',capable?'当前浏览器没有可用的视频编码器，请试试仅 WAV。':'请在支持标签页共享的桌面版 Chrome 中打开本扩展。');
- else if(c.meeting)label('idle','准备就绪',c.mic?'请选择会议标签页并共享音频，再单独授权麦克风。':'请选择会议标签页并勾选“共享标签页音频”。本机将保留会议声音。');
- else label('idle','准备就绪','请选“Chrome 标签页”，勾选“共享标签页音频”。看到录制计时后再开始播放。');
+ show('format',()=>[c.video&&c.types.length?formatName(c.types[0][0]):'',c.wav?'WAV':''].filter(Boolean).join(' + '));
+ show('previewTitle',c.meeting?'preview.meeting':'preview.screen');
+ show('previewHint',c.meeting?'preview.meetingHint':'preview.screenHint');
+ if(!(c.limit>0))label('err','error.checkDuration','error.duration');
+ else if(!can)label('err','error.unavailable',capable?'error.noEncoder':'error.browser');
+ else if(c.meeting)label('idle','status.ready',c.mic?'status.meetingMic':'status.meeting');
+ else label('idle','status.ready','status.screen');
 }
 class Sink{
  constructor(session,ext,mime){
@@ -251,7 +306,7 @@ class Sink{
   if(!this.session.dir)return;
   const dir=this.session.dir;
   this.handle=await dir.getFileHandle(this.name,{create:true});
-  if((await this.handle.getFile()).size)throw Error('文件名已存在，请重新开始。');
+  if((await this.handle.getFile()).size)throw new RecorderError('error.exists');
   this.out=await this.handle.createWritable();
   if(this.wav)await this.out.write(wavHeader(0,this.session.c.fmt));
  }
@@ -260,13 +315,13 @@ class Sink{
   this.n+=b.size;
   if(!this.session.dir){this.parts.push(b);return}
   this.queue=this.queue.then(()=>this.failed?undefined:this.out.write(b)).catch(e=>{
-   this.failed=e.message||'写入失败';end(this.session,'写入中断，请检查文件夹权限和可用空间。');
+   this.failed=errorKey(e,'error.write');end(this.session,'reason.write');
   });
  }
  async close(){
   await this.queue;
   if(this.failed||!this.n){
-   await this.abort();throw Error(this.failed||'没有收到数据');
+   await this.abort();throw new RecorderError(this.failed||'error.empty');
   }
   const fmt=this.session.c.fmt;
   const pad=this.wav&&this.n%2?new Uint8Array(1):new Uint8Array(0);
@@ -275,7 +330,7 @@ class Sink{
    if(this.wav)await this.out.write({type:'write',position:0,data:wavHeader(this.n,fmt)});
    await this.out.close();this.out=null;
    const file=await this.handle.getFile();
-   if(file.size!==this.n+(this.wav?fmt.header+pad.length:0))throw Error('保存的文件长度与录制数据不一致');
+   if(file.size!==this.n+(this.wav?fmt.header+pad.length:0))throw new RecorderError('error.size');
    return file;
   }
   const blob=new Blob(this.wav?[wavHeader(this.n,fmt),...this.parts,pad]:this.parts,{type:this.mime});
@@ -291,39 +346,42 @@ function updateResults(entry){
  if(entry){
   const pending=entry.querySelectorAll('.pending').length;
   const progress=entry.querySelector('.progress');
-  progress.textContent=pending?pending+' 个待下载':entry.querySelector('.saved')?'已存入文件夹':'已发起下载';
+  show(progress,pending?message('results.pending',{count:pending}):entry.querySelector('.saved')?'results.saved':'results.requested');
   progress.classList.toggle('waiting',pending>0);
  }
  const count=list.childElementCount,pending=list.querySelectorAll('.pending').length;
- $('resultCount').textContent='本页 '+count+' 次录制'+(pending?' · '+pending+' 个文件待下载':'');
+ show('resultCount',()=>[t('results.count',{count}),pending?t('results.pending',{count:pending}):''].filter(Boolean).join(' · '));
  $('result').hidden=!count;
 }
 function addFile(entry,s,blob){
  const row=$('file').content.firstElementChild.cloneNode(true);
  const button=row.querySelector('.save');
- const ext=s.ext.toUpperCase();
+ const ext=formatName(s.ext);
  row.querySelector('b').textContent=s.name;
- row.querySelector('.info').textContent=size(blob.size)+(s.wav?'　'+formatText(s.session.c.fmt):'');
- row.querySelector('.fileState').textContent=s.handle?'已保存到「'+s.session.dir.name+'」':'待下载';
+ const bytes=blob.size,fmt=s.wav?s.session.c.fmt:null;
+ show(row.querySelector('.info'),()=>[size(bytes),fmt?formatText(fmt):''].filter(Boolean).join('　'));
+ show(row.querySelector('.fileState'),s.handle?message('results.savedTo',{folder:s.session.dir.name}):'results.waiting');
  row.classList.add(s.handle?'saved':'pending');
- button.textContent=(s.handle?'下载副本':'下载')+' '+ext;
+ show(button,message(s.handle?'results.copy':'results.download',{format:ext}));
  button.dataset.url=URL.createObjectURL(blob);
  entry.querySelector('.fileList').append(row);
  const player=document.createElement(s.wav?'audio':'video');
  player.controls=true;player.preload='none';player.playsInline=true;
  player.setAttribute('controlslist','nodownload');
- player.setAttribute('aria-label','预览 '+s.name);
+ show(player,message('results.preview',{name:s.name}),true);
  player.src=button.dataset.url;
  if(s.wav&&s.session.part>1)row.firstElementChild.append(player);
  else entry.querySelector('.players').append(player);
 }
 function addRecording(r,files,report){
  const entry=$('recording').content.firstElementChild.cloneNode(true);
- const title=modeNames[r.c.mode]+'　'+r.date.toLocaleString('zh-CN',{hour12:false});
- entry.querySelector('.sessionName').textContent=title;
- entry.querySelector('.sessionInfo').textContent=clock(r.frames/r.c.fmt.rate)+' · '+files.length+' 个文件'+(r.c.mic?' · 含麦克风':'');
- entry.querySelector('.report').textContent=report;
- entry.querySelector('.remove').setAttribute('aria-label','移除记录 '+title);
+ i18n.translate(entry);
+ const {mode,mic,fmt}=r.c,date=r.date,count=files.length,duration=clock(r.frames/fmt.rate);
+ const title=()=>t(modeNames[mode])+'　'+i18n.formatDate(date);
+ show(entry.querySelector('.sessionName'),title);
+ show(entry.querySelector('.sessionInfo'),()=>[duration,t('output.files',{count}),mic?t('results.mic'):''].filter(Boolean).join(' · '));
+ show(entry.querySelector('.report'),report);
+ show(entry.querySelector('.remove'),()=>t('results.removeLabel',{title:title()}),true);
  for(const {sink,blob} of files)addFile(entry,sink,blob);
  for(const group of $('recordings').querySelectorAll('details[open]'))group.open=false;
  $('recordings').prepend(entry);
@@ -333,19 +391,17 @@ function downloadFile(button){
  const row=button.closest('.files');
  const name=row.querySelector('b').textContent;
  const saved=row.classList.contains('saved');
- const warning=row.classList.contains('requested')?'已发起过下载，请先检查浏览器的下载记录。':
-  saved?'已保存到所选文件夹。':'';
- if(warning&&!confirm('「'+name+'」'+warning+'仍要再下载一份吗？'))return;
+ const warning=row.classList.contains('requested')?'confirm.repeat':saved?'confirm.copy':'';
+ if(warning&&!confirm(t(warning,{name})))return;
  const link=document.createElement('a');
  link.href=button.dataset.url;link.download=name;link.click();
  row.classList.remove('pending');row.classList.add('requested');
- if(!saved)row.querySelector('.fileState').textContent='已发起下载，请在浏览器中确认';
- button.textContent='再次下载 '+name.split('.').pop().toUpperCase();
+ if(!saved)show(row.querySelector('.fileState'),'results.verify');
+ show(button,message('results.retry',{format:formatName(name.split('.').pop())}));
  updateResults(row.closest('.recording'));
 }
 function removeRecording(entry){
- const warning=entry.querySelector('.pending')?'还有文件未下载，移除后将无法找回。':'请确认文件已保存。';
- if(!confirm(warning+'移除本次录制的预览和下载入口吗？已保存的文件不受影响。'))return;
+ if(!confirm(t(entry.querySelector('.pending')?'confirm.removePending':'confirm.remove')))return;
  for(const player of entry.querySelectorAll('video,audio')){
   player.pause();player.removeAttribute('src');player.load();
  }
@@ -363,10 +419,9 @@ $('recordings').addEventListener('toggle',e=>{
 function micStatus(selected,track){
  const live=track?.readyState==='live';
  $('toggleMic').hidden=!live;
- $('toggleMic').textContent=track?.enabled?'暂停录入麦克风':'恢复录入麦克风';
+ show('toggleMic',track?.enabled?'mic.pause':'mic.resume');
  $('micState').classList.toggle('enabled',selected);
- $('micState').textContent=!selected?'麦克风关闭':!live?'本地麦克风 · 待授权':
-  !track.enabled?'麦克风已暂停':track.muted?'麦克风暂时无输入':'＋ 本地麦克风 · 正在录入';
+ show('micState',!selected?'mic.off':!live?'mic.pending':!track.enabled?'mic.paused':track.muted?'mic.muted':'mic.live');
 }
 function releaseMic(r){
  r.mic?.stop();
@@ -374,12 +429,12 @@ function releaseMic(r){
  micStatus(false);
 }
 async function requestMic(r){
- label('busy','等待麦克风授权','请允许录制台使用麦克风。会议中的静音不会暂停这里的录音。');
+ label('busy','mic.request','mic.permission');
  // 共享可能在麦克风授权框尚未关闭时结束。迟到的授权也必须立即释放。
  const controller=new AbortController();
  const cancelled=new Promise((_,reject)=>{
   for(const track of [r.screen,r.audio]){
-   track.addEventListener('ended',()=>reject(Error('共享已结束，未开始录制。')),{signal:controller.signal});
+   track.addEventListener('ended',()=>reject(new RecorderError('error.sharingEnded')),{signal:controller.signal});
   }
  });
  try{
@@ -388,12 +443,12 @@ async function requestMic(r){
   }).then(stream=>{
    if(controller.signal.aborted){stream.getTracks().forEach(t=>t.stop());return}
    return stream.getAudioTracks()[0];
-  },()=>{throw Error('无法使用麦克风。请检查授权和设备，或关闭“同时录入我的麦克风”后再试。')});
+  },()=>{throw new RecorderError('error.micPermission')});
   r.mic=await Promise.race([request,cancelled]);
  }finally{controller.abort()}
- if(r.mic?.readyState!=='live')throw Error('没有可用的麦克风音轨，请检查设备。');
+ if(r.mic?.readyState!=='live')throw new RecorderError('error.noMic');
  r.mic.onmute=r.mic.onunmute=()=>{if(r===active&&r.started&&!r.stopping)micStatus(true,r.mic)};
- r.mic.onended=()=>end(r,'麦克风已断开，录制提前结束');
+ r.mic.onended=()=>end(r,'reason.mic');
 }
 function audioInput(r){
  const ctx=r.mixer||r.context;
@@ -419,15 +474,17 @@ function videoRecorder(r){
    const sink=new Sink(r,ext,mimeType);r.sinks.push(sink);r.rec=rec;r.video=sink;
    r.recDone=new Promise(ok=>{rec.onstop=ok});
    rec.ondataavailable=e=>{if(e.data?.size)sink.push(e.data)};
-   rec.onerror=e=>{r.failure=e.error?.message||'视频编码出错';end(r,'编码中断，已尝试保存可用片段。')};
+   rec.onerror=()=>{r.failure='error.encoder';end(r,'reason.encoder')};
    return;
   }catch(e){}
  }
- throw Error('视频编码器不可用，请从视频格式中选择 WebM 再试。');
+ throw new RecorderError('error.webm');
 }
-function videoInfo(r){
- const s=r.screen.getSettings();
- return r.c.video?[videoFormat(r.video.ext)+(r.wav?' + WAV':''),s.width&&s.height?s.width+' × '+s.height:'',s.frameRate?Math.round(s.frameRate)+' fps':''].filter(Boolean).join('　'):'WAV　'+formatText(r.c.fmt);
+function showVideoInfo(r){
+ const s=r.screen.getSettings(),fmt=r.c.fmt;
+ const video=r.c.video?[formatName(r.video.ext)+(r.wav?' + WAV':''),s.width&&s.height?s.width+' × '+s.height:'',
+  s.frameRate?Math.round(s.frameRate)+' fps':''].filter(Boolean).join('　'):'';
+ show('format',()=>video||'WAV　'+formatText(fmt));
 }
 function update(r,block){
  if(r!==active||r.done)return;
@@ -444,21 +501,20 @@ function update(r,block){
  if(peak>24/32768)r.sound=r.frames;
  const seconds=r.frames/f.rate;
  $('clock').textContent=clock(seconds);
- $('size').textContent=size((r.video?.n||0)+(r.wav?r.frames*f.align:0));
+ showSize((r.video?.n||0)+(r.wav?r.frames*f.align:0));
  const db=20*Math.log10(peak);
  $('level').style.width=Math.max(0,Math.min(100,(db+60)*100/60))+'%';
- $('meterText').textContent=peak?db.toFixed(1)+' dBFS':'静音';
+ show('meterText',peak?()=>formatNumber(db,1)+' dBFS':'audio.silent');
  if(r.stopping)return;
  timer(r.c.limit,seconds,true);
- if((r.frames-r.sound)/f.rate>8)$('msg').textContent='已超过 8 秒没有明显声音。若有人正在讲话，请检查回放页的静音和音量设置。';
- else if(r.c.video&&r.screen.muted)$('msg').textContent='暂时没有画面，请检查共享的标签页是否正常显示。';
- else if(r.c.meeting)$('msg').textContent=meetingMessage(r);
- else if(r.sound)$('msg').textContent='已检测到声音。播放完毕后请停止录制，等候文件保存。';
- else $('msg').textContent='现在可以播放回放。请检查音量条是否跳动。';
- if(seconds>=r.c.limit)end(r,'达到时长上限');
+ if((r.frames-r.sound)/f.rate>8)show('msg','status.silent');
+ else if(r.c.video&&r.screen.muted)show('msg','status.noVideo');
+ else if(r.c.meeting)show('msg',meetingMessage(r));
+ else show('msg',r.sound?'status.sound':'status.play');
+ if(seconds>=r.c.limit)end(r,'reason.limit');
 }
 function meetingMessage(r){
- return r.mic?.enabled?'录制台麦克风独立工作，在会议中静音不会暂停这里的录音。':'仅录入会议页声音，你的发言可能不会录入。';
+ return r.mic?.enabled?'mic.independent':'mic.tabOnly';
 }
 function cleanup(r){
  clearInterval(r.check);
@@ -469,16 +525,19 @@ function cleanup(r){
 
  $('route').hidden=true;$('monitor').srcObject=null;$('monitor').hidden=true;$('empty').hidden=false;
 }
-async function end(r,reason='录制结束'){
+function reportText(messages){
+ return ()=>messages.map(render).join(' ');
+}
+async function end(r,reason='reason.finished'){
  if(!r||r!==active||r.stopping||!r.started)return;
- r.stopping=true;ready();$('extend').hidden=$('untimed').hidden=true;$('remaining').textContent='正在保存';
- label('busy','正在保存','请保留本页，等待数据全部写入。');
- if(r.rec&&r.rec.state!=='inactive'){try{r.rec.stop()}catch(e){r.failure=e.message}}
+ r.stopping=true;ready();$('extend').hidden=$('untimed').hidden=true;show('remaining','status.saving');
+ label('busy','status.saving','status.wait');
+ if(r.rec&&r.rec.state!=='inactive'){try{r.rec.stop()}catch{r.failure='error.encoder'}}
  releaseMic(r);
  const flushed=new Promise(resolve=>{r.ack=resolve;setTimeout(resolve,1800);r.node.port.postMessage('end')});
  if(r.rec){
   let timeout;
-  await Promise.race([r.recDone,new Promise(ok=>{timeout=setTimeout(()=>{r.failure='等待视频编码结束超时，视频尾部可能缺失。';ok()},18000)})]);clearTimeout(timeout);
+  await Promise.race([r.recDone,new Promise(ok=>{timeout=setTimeout(()=>{r.failure='error.timeout';ok()},18000)})]);clearTimeout(timeout);
  }
  await flushed;r.done=true;
  cleanup(r);
@@ -491,31 +550,35 @@ async function end(r,reason='录制结束'){
  for(let i=0;i<final.length;i++){
   const s=r.sinks[i],f=final[i];
   if(f.status==='fulfilled')files.push({sink:s,blob:f.value});
-  else{await s.abort();problems.push(s.ext.toUpperCase()+' 未完整保存，'+f.reason.message)}
+  else{
+   await s.abort();
+   const format=formatName(s.ext),key=errorKey(f.reason,'error.write');
+   problems.push(()=>t('error.incomplete',{format,detail:t(key)}));
+  }
  }
  const ok=files.length>0;
- const summary=problems.length?problems.join('。'):r.dir?'已保存到「'+r.dir.name+'」。建议检查画面、声音和结束位置。':'请在下方逐个下载文件，确认保存后再关闭本页。';
- if(ok)addRecording(r,files,reason+'。'+(r.sound?'':'未检测到明显声音。')+problems.join('。'));
- $('previewTitle').textContent=ok?'录制已结束':'没有生成可用文件';
- $('previewHint').textContent=ok?'在本页下方检查录制结果。':'请检查浏览器权限和磁盘空间。';
- $('meterText').textContent='已停止';$('level').style.width='0%';$('size').textContent=size(r.sinks.reduce((a,s)=>a+s.n,0));
- label(problems.length?'err':'done',problems.length?'请检查文件':r.dir?'已保存':'录制结束',summary);
+ const summary=problems.length?reportText(problems):r.dir?message('status.savedHint',{folder:r.dir.name}):'status.download';
+ if(ok)addRecording(r,files,reportText([reason,...(r.sound?[]:['reason.silent']),...problems]));
+ show('previewTitle',ok?'preview.ended':'preview.failed');
+ show('previewHint',ok?'preview.results':'preview.check');
+ show('meterText','status.stopped');$('level').style.width='0%';showSize(r.sinks.reduce((a,s)=>a+s.n,0));
+ label(problems.length?'err':'done',problems.length?'error.checkFiles':r.dir?'status.saved':'status.done',summary);
  active=null;
  const next=config();
  ready(next);refreshOptions(next);
- $('remaining').textContent='已录制 '+clock(r.frames/r.c.fmt.rate);
- if(!r.c.video)$('audioDescription').textContent=$('previewTitle').textContent+'。'+$('previewHint').textContent;
+ show('remaining',message('timer.recorded',{time:clock(r.frames/r.c.fmt.rate)}));
+ if(!r.c.video)show('audioDescription',ok?'preview.audioDone':'preview.audioFailed');
 }
 async function start(){
  if(active||!ready())return;
  for(const player of $('recordings').querySelectorAll('audio,video'))player.pause();
  const c=config(),date=new Date(),stamp=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,19).replace('T','_').replaceAll(':','');
- const r=active={c,date,dir:folder,name:modeNames[c.mode]+'_'+stamp+'_'+crypto.randomUUID().slice(0,6),sinks:[],frames:0,blocks:[],sound:0,part:0};
- ready();label('busy','选择共享来源','请只选择要录制的标签页，并勾选共享标签页音频。');
+ const r=active={c,date,dir:folder,name:t(modeNames[c.mode]).replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')+'_'+stamp+'_'+crypto.randomUUID().slice(0,6),sinks:[],frames:0,blocks:[],sound:0,part:0};
+ ready();label('busy','status.select','status.selectHint');
  try{
   const p=c.profile;
   r.context=new AudioContext({sampleRate:c.fmt.rate});
-  if(r.context.sampleRate!==c.fmt.rate||!r.context.audioWorklet)throw Error('当前浏览器不能处理所选音频格式。请改用其他采样率。');
+  if(r.context.sampleRate!==c.fmt.rate||!r.context.audioWorklet)throw new RecorderError('error.audioFormat');
   // 视频混音保持 48 kHz，独立 WAV 使用所选采样率。
   if(c.mic&&c.video&&c.fmt.rate!==48000)r.mixer=new AudioContext({sampleRate:48000});
   const resumed=Promise.all([r.context.resume(),r.mixer?.resume()]);resumed.catch(()=>{});
@@ -529,22 +592,22 @@ async function start(){
    }catch(ignore){}
   }
   const quiet=!c.meeting&&$('quiet').checked;
-  if(quiet&&navigator.mediaDevices.getSupportedConstraints?.().suppressLocalAudioPlayback===false)throw Error('浏览器不支持单独关闭回放声音，本次未开始。接受外放时可取消勾选后重试。');
+  if(quiet&&navigator.mediaDevices.getSupportedConstraints?.().suppressLocalAudioPlayback===false)throw new RecorderError('error.muteUnsupported');
   r.stream=await navigator.mediaDevices.getDisplayMedia({...control,video:v,audio:{suppressLocalAudioPlayback:quiet,echoCancellation:false,noiseSuppression:false,autoGainControl:false},
     systemAudio:'exclude',selfBrowserSurface:'exclude',surfaceSwitching:'exclude',monitorTypeSurfaces:'exclude',preferCurrentTab:false});
   r.screen=r.stream.getVideoTracks()[0];r.audio=r.stream.getAudioTracks()[0];
-  if(r.screen?.getSettings().displaySurface!=='browser')throw Error('请选择“Chrome 标签页”，不接收整个屏幕或窗口。');
-  if(!r.audio)throw Error('没有收到音轨，请重新选择标签页并勾选“共享标签页音频”。');
+  if(r.screen?.getSettings().displaySurface!=='browser')throw new RecorderError('error.tab');
+  if(!r.audio)throw new RecorderError('error.noAudio');
   if(quiet&&r.stream.getAudioTracks()[0].getSettings().suppressLocalAudioPlayback!==true){
-    throw Error('浏览器没有确认已关闭本机回放声音，已停止共享。请先暂停回放，若接受外放可取消勾选后重试。');
+    throw new RecorderError('error.muteUnconfirmed');
   }
   if(!c.video)r.screen.enabled=false;
   else{try{r.screen.contentHint='detail'}catch(e){}}
   const tracks=[r.screen,r.audio];
   for(const t of tracks){
-   if(t.readyState!=='live')throw Error('共享已结束，请重新选择标签页。');
+   if(t.readyState!=='live')throw new RecorderError('error.shareAgain');
    t.addEventListener('ended',()=>{
-    if(r.started)end(r,'已停止共享');
+    if(r.started)end(r,'reason.stopped');
     else r.mic?.stop(); // 准备编码器或等待文件夹写入时也立即释放麦克风。
    },{once:true});
   }
@@ -557,33 +620,34 @@ async function start(){
   for(const sink of r.sinks)await sink.open();
   r.node=new AudioWorkletNode(r.context,'pcm-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCountMode:'max',processorOptions:c.fmt});
   r.node.port.onmessage=e=>update(r,e.data);
-  r.node.onprocessorerror=()=>{r.failure='音频处理意外中断';end(r)};
-  if(tracks.some(t=>t.readyState!=='live'))throw Error('共享已结束，请重新选择标签页。');
-  if(r.mic&&r.mic.readyState!=='live')throw Error('麦克风已断开，请检查设备。');
+  r.node.onprocessorerror=()=>{r.failure='error.processor';end(r)};
+  if(tracks.some(t=>t.readyState!=='live'))throw new RecorderError('error.shareAgain');
+  if(r.mic&&r.mic.readyState!=='live')throw new RecorderError('error.micDisconnected');
   r.source.connect(r.node);r.node.connect(r.context.destination);
   r.rec?.start(2000);r.started=performance.now()||1;
   if(c.video){
    const preview=$('monitor');preview.muted=true;preview.srcObject=r.stream;preview.hidden=false;$('empty').hidden=true;
    preview.play().catch(()=>{});
-   $('videoFormat').textContent=videoFormat(r.video.ext);
-  }else{$('audioDescription').textContent='仅保存声音，不保存画面。请留意音量条。'}
+   const format=formatName(r.video.ext);
+   show('videoFormat',()=>format);
+  }else{show('audioDescription','audio.only')}
   micStatus(c.mic,r.mic);
   $('route').hidden=false;
-  $('route').textContent=quiet?'本机不播放回放声音，所选标签页的原声仍会录入。':'已保留本机回放声音。';
-  $('size').textContent='0.0 MB';$('format').textContent=videoInfo(r);$('clock').textContent='00:00:00';
+  show('route',quiet?'audio.muted':'audio.audible');
+  showSize(0);showVideoInfo(r);$('clock').textContent='00:00:00';
   timer(c.limit,0,true);estimate(c);
-  ready();label('rec','正在录制',c.meeting?meetingMessage(r):'现在可以播放回放。请检查音量条是否跳动。');
+  ready();label('rec','status.recording',c.meeting?meetingMessage(r):'status.play');
   r.check=setInterval(()=>{
    if(r.stopping)return;
-   $('format').textContent=videoInfo(r);
-   if((performance.now()-r.started)/1000>=c.limit+0.5)end(r,'达到时长上限');
-   if(r.context.state!=='running')$('msg').textContent='音频处理暂停，请检查浏览器是否允许音频播放。';
+   showVideoInfo(r);
+   if((performance.now()-r.started)/1000>=c.limit+0.5)end(r,'reason.limit');
+   if(r.context.state!=='running')show('msg','status.paused');
   },1000);
  }catch(e){
   cleanup(r);
   for(const sink of r.sinks)await sink.abort();
   active=null;settings();
-  label('err','未开始录制',e.name==='NotAllowedError'?'共享或文件夹访问没有获准，请重新选择。':e.message);
+  label('err','error.start',e.name==='NotAllowedError'?'error.permission':errorKey(e,'error.unknown'));
  }
 }
 $('folder').onclick=async()=>{
@@ -591,7 +655,7 @@ $('folder').onclick=async()=>{
  try{
   const dir=await window.showDirectoryPicker({mode:'readwrite'});
   folder=dir;settings();
- }catch(e){if(e.name!=='AbortError')label('err','无法使用该文件夹','请选择普通文件夹或使用手动下载。')}
+ }catch(e){if(e.name!=='AbortError')label('err','error.folder','error.chooseFolder')}
 };
 $('unset').onclick=()=>{folder=null;settings()};
 $('setup').onchange=updateSettings;
@@ -604,7 +668,7 @@ $('toggleMic').onclick=()=>{
  r.mic.enabled=!r.mic.enabled;
  r.micGain.gain.value=r.mic.enabled?1:0;
  micStatus(true,r.mic);
- $('msg').textContent=meetingMessage(r);
+ show('msg',meetingMessage(r));
 };
 $('start').onclick=start;$('stop').onclick=()=>end(active);
 window.addEventListener('beforeunload',e=>{if(active||$('recordings').querySelector('.pending')){e.preventDefault();e.returnValue=''}});
