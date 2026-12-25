@@ -1,11 +1,15 @@
 # TabRecorder 开发约定
 
-开始前查看 `git status -sb` 和 [CONTRIBUTING.md](CONTRIBUTING.md)，保留工作区中已有的改动。
+开始前查看 `git status -sb` 和 [贡献指南](CONTRIBUTING.md)，保留工作区中已有的改动。按[开发流程与分支规范](docs/development-workflow.md)确认任务类型、当前分支和目标分支。
+
+## 维护项目约定
+
+已有流程变更时，在同一个 PR 中更新对应指南。新增可复用的流程时，优先补充已有文档。独立主题可在 `docs/` 下单独成文，写明适用场景、操作步骤和验证方法，在本文和 [README 开发与反馈](README.md#开发与反馈)中添加入口。分支进度、提交哈希和临时测试结果写入 PR 或交接说明。
 
 ## 分支和提交
 
-- 长期保留 `main`（正式版）和 `dev`（集成开发）。日常从最新 `dev` 创建 `feat/...`、`fix/...`、`docs/...`、`chore/...` 等短期分支，向 `dev` 提交 PR。已有对应工作分支时继续使用它。日常开发不直接提交或推送到长期分支。
-- 一项独立改动一个 PR。提交和 PR 标题使用 Conventional Commits，例如 `fix(wav): 修正导出时长`。普通 PR 用 Squash and merge。`release/X.Y.Z` 从 `dev` 创建，向 `main` 发起 PR，用 Create a merge commit 保留历史。紧急修复从 `main` 创建 `hotfix/...`，合并到 `main` 后同步回 `dev`。同步长期分支用快进或合并提交，不做 squash，不删除长期分支。
+- 日常任务复用对应的工作分支，或从最新 `dev` 创建短期分支。一个独立改动一个 PR，显式指定目标 `dev`，使用 Squash and merge。提交和 PR 标题遵循 Conventional Commits。
+- 日常开发不直接提交或推送到长期分支，不删除 `main` 或 `dev`。发布、紧急修复和发版后同步按[分支选择表](docs/development-workflow.md#选择分支)操作。
 - 面向用户的变化写入 [CHANGELOG.md](CHANGELOG.md) 的「未发布」。仅在发版或开启开发周期时调整版本。正式标签 `vX.Y.Z` 只能指向已验收的 `main` 主线提交，推送后会公开发布。
 
 ## 源码和构建
@@ -18,4 +22,4 @@
 ## 验证
 
 - 提交前运行 `python tools/check.py` 和 `git diff --check`。若改了构建或发布流程，在隔离副本中模拟版本升级，核对发布文件与更新说明。
-- 涉及运行行为时，按 [TESTING.md](TESTING.md) 用自制素材验证受影响的入口和录制模式。交付时列明已执行的检查、实际结果和未验证的部分。
+- 涉及运行行为时，按 [TESTING.md](TESTING.md) 用自制素材验证受影响的入口和录制模式。按 [Agent 交接清单](docs/development-workflow.md#agent-交接)报告分支进度、已执行的检查、实际结果和未验证的部分。
