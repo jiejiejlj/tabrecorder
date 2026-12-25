@@ -1,5 +1,7 @@
 # TabRecorder · 页录
 
+**Pick a tab. We'll record it.**
+
 TabRecorder 可以录制你指定的 Chrome 标签页，将有声视频、独立 WAV 或两者保存到本机。适合留存已获许可的课程、产品演示和会议回放。导出的 WAV 可直接交给语音转写工具。
 
 **桌面版 Chrome** · **本机处理** · **无需服务器** · **[MIT](LICENSE)**
