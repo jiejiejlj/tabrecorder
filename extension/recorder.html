@@ -10,27 +10,38 @@
 <body>
 <main>
 <header><div class="name"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 12v4m6-11v18m7-21v24m7-19v14m6-10v6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h1>TabRecorder · 页录</h1><span class="version">0.1.0</span></div>
- <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8.5 12l2.3 2.3 4.8-5"/></svg>本地处理　·　仅限所选标签页　·　不使用麦克风</small>
+ <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8.5 12l2.3 2.3 4.8-5"/></svg>本机处理　·　仅录制已获许可的内容</small>
 </header>
 <div class="layout">
  <section class="panel settings" id="setup" aria-label="录制设置">
    <fieldset>
     <legend>工作模式<button type="button" popovertarget="modeHelp" aria-label="工作模式说明">?</button></legend>
     <div class="modes">
-     <label class="choice"><input type="radio" name="mode" value="both" checked>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v5M8 7l5 3-5 3zM13 16v2m3-5v8m3-10v11m3-7v4"/></svg>
-      视频 + WAV
-     </label>
-     <label class="choice"><input type="radio" name="mode" value="video">
+     <label class="choice"><input type="radio" name="mode" value="screen" checked>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14.5" height="14" rx="2.5"/><path d="m16.5 10 5.5-3.5v11L16.5 14z"/></svg>
-      有声视频
+      录屏
      </label>
-     <label class="choice"><input type="radio" name="mode" value="wav">
+     <label class="choice"><input type="radio" name="mode" value="audio">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg>
-      仅 WAV
+      录音
+     </label>
+     <label class="choice"><input type="radio" name="mode" value="meeting">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v2"/></svg>
+      会议
      </label>
     </div>
    </fieldset>
+   <section id="meetingOptions" hidden>
+    <div class="flex">
+     <div class="caption"><label for="mic">同时录入我的麦克风</label><button type="button" popovertarget="micHelp" aria-label="麦克风说明">?</button></div>
+     <input id="mic" type="checkbox" role="switch" autocomplete="off" aria-describedby="micTip">
+    </div>
+    <p class="minor" id="micTip"></p>
+   </section>
+   <section id="outputOptions" class="flex">
+    <div class="caption"><label for="output">保存内容</label><button type="button" popovertarget="filesHelp" aria-label="保存内容说明">?</button></div>
+    <select id="output"><option value="both">有声视频 + WAV</option><option value="video">有声视频</option><option value="wav" hidden>仅 WAV</option></select>
+   </section>
    <section class="output" aria-live="polite" aria-atomic="true">
     <div class="flex">
      <div class="caption"><h2>预计输出</h2><button type="button" popovertarget="outputHelp" aria-label="预计输出说明">?</button></div>
@@ -96,7 +107,7 @@
       <label>秒<input id="seconds" type="number" step="1" min="0" max="59" required value="0" inputmode="numeric"></label>
      </div>
     <p id="error" role="alert" hidden></p>
-    <div class="quiet flex">
+    <div class="quiet flex" id="quietOption">
      <div class="caption"><label for="quiet">录制时关闭本机回放声音</label><button type="button" popovertarget="quietHelp" aria-label="本机回放声音说明">?</button></div>
      <input id="quiet" type="checkbox" role="switch" aria-describedby="quietTip" checked>
     </div>
@@ -117,10 +128,11 @@
   </div>
   <div class="counter"><div id="clock">00:00:00</div><div class="bars"><div class="flex"><span>−60</span><span id="meterText">音频电平</span><span>0</span></div><div class="bar"><i id="level"></i></div></div></div>
   <div class="timing flex"><span id="remaining"></span><span class="mono" id="size">0.0 MB</span></div>
+  <div class="flex" id="sources" hidden><span>标签页原声</span><span id="micState" role="status"></span></div>
   <div class="notice">
    <div class="message"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.3m0 3.7v4"/></svg><p id="msg" role="status"></p></div>
    <p id="route" hidden></p>
-   <p class="disclosure">仅录制已获许可的内容。共享画面和声音可能含聊天与通知。仅 WAV 模式不保存画面。录制文件保存在本机，不上传。</p>
+   <p class="disclosure">共享画面和声音可能含聊天与通知。仅保存 WAV 时不保存画面。录制文件保存在本机，不上传。</p>
   </div>
  </section>
  <section class="controls panel flex" aria-label="保存与录制控制">
@@ -133,6 +145,7 @@
    <div class="actions" id="folderActions"><button type="button" id="folder">选择文件夹</button><button id="unset" type="button" hidden>改为手动下载</button></div>
   </div>
   <div class="actions">
+   <button id="toggleMic" type="button" hidden>暂停录入麦克风</button>
    <button id="extend" hidden>延长 10 分钟</button><button id="untimed" hidden>取消定时</button>
    <button type="button" popovertarget="recordHelp" aria-label="共享和录制说明">?</button>
    <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg><span id="startLabel">选择标签页并录制</span></button>
@@ -147,12 +160,23 @@
 <li>看到“正在录制”再以 1 倍速播放，确认音量条有变化。保留录制台和来源标签页，尽量让播放器可见，避免刷新、跳转、静音或让电脑休眠。</li>
 <li>先暂停播放器，再停止录制。选择了文件夹时，请等到显示“已保存”。手动下载时，请逐个下载文件，确认保存后再关闭页面。</li>
 </ol></details>
-<footer class="minor">仅录制你有权留存的内容。数据不上传。视频格式由本机浏览器的编码能力决定，独立 WAV 直接取自共享的音轨。</footer>
+<footer class="minor">仅录制你有权留存的内容。数据不上传。视频格式由本机浏览器的编码能力决定。</footer>
 </main>
 <div id="modeHelp" popover>
- <b>要保存哪些内容？</b>
- <p>需要对照画面校对字幕时，选“视频 + WAV”。只回看选“有声视频”，只转写选“仅 WAV”。</p>
- <p>三种模式都使用所选标签页的原声，不使用麦克风。</p>
+ <b>工作模式怎么选？</b>
+ <p>录屏保留画面和声音，可额外保存 WAV。录音只保存标签页声音。</p>
+ <p>参加在线会议时选“会议”，本机照常播放会议声音。需要录下自己时可单独开启麦克风。</p>
+</div>
+<div id="micHelp" popover>
+ <b>能录到我自己的发言吗？</b>
+ <p>会议页通常只播放其他人的声音。需要录下自己时，请开启并授权麦克风。录制台只将声音混入文件，不会播放或发送给参会者。</p>
+ <p>会议中静音不会暂停这里的录音。可在底栏暂停录入麦克风，停止录制后会自动关闭。</p>
+ <p>录制台会请求浏览器消除回声，仍建议戴耳机，避免麦克风再次录入外放的声音。</p>
+</div>
+<div id="filesHelp" popover>
+ <b>要保存哪些文件？</b>
+ <p>只想回看选“有声视频”。还需要转写时选“有声视频 + WAV”。会议也可以只保存 WAV。</p>
+ <p>开启麦克风后，视频和 WAV 都会包含混合后的声音。</p>
 </div>
 <div id="outputHelp" popover>
  <b>文件大小怎么算？</b>
@@ -205,8 +229,8 @@
 </div>
 <div id="recordHelp" popover>
  <b>怎样共享标签页？</b>
- <p>在共享框中选择“Chrome 标签页”，选中回放所在的标签页，勾选“共享标签页音频”。窗口和整个屏幕不支持录制。</p>
- <p>“仅 WAV”模式也要通过同一个共享框授权，授权后只保存声音。回放结束后，请先暂停播放器再停止录制。</p>
+ <p>在共享框中选择“Chrome 标签页”，选中来源标签页，勾选“共享标签页音频”。窗口和整个屏幕不支持录制。</p>
+ <p>只保存声音也需要共享标签页。会议模式下若开启了麦克风，还需要麦克风授权。</p>
 </div>
 <script src="recorder.js"></script>
 </body>

@@ -3,7 +3,7 @@
   "name": "TabRecorder · 页录",
   "version": "0.1.0",
   "minimum_chrome_version": "116",
-  "description": "录制你选择并授权的单个标签页，保存有声视频、独立 WAV 或两者。可定时停止、设置音频格式，内容仅在本机处理。",
+  "description": "录制你选择并授权的单个标签页，保存有声视频、独立 WAV 或两者。会议模式可单独授权录入麦克风，内容仅在本机处理。",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",

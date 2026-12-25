@@ -8,7 +8,7 @@ body{margin:0;background:var(--paper);color:var(--fg);font:14px/1.5 'Microsoft Y
 main{max-width:1150px;padding:13px 18px;margin:auto}
 h1,h2,p,figure{margin:0}
 h1{font-size:20px;line-height:1.4}
-h2,.general label[for=limit]{font-size:15px;font-weight:700}
+h2,label[for=limit],label[for=output]{font-size:15px;font-weight:700}
 small,.minor{color:var(--muted);font-size:12px}
 .mono{font-family:var(--mono)}
 svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
@@ -75,6 +75,10 @@ legend{font-size:17px;font-weight:700;margin-bottom:11px}
  font:bold 11px/14px sans-serif;text-align:center;background:var(--green);color:white;pointer-events:none
 }
 .settings section{margin-top:var(--section)}
+#meetingOptions{padding:9px 12px;border-radius:10px;background:var(--wash)}
+#meetingOptions:has(:checked){background:#fff5e4}
+#meetingOptions label{font-weight:600;cursor:pointer}
+#meetingOptions:has(:checked) p{color:#805016}
 .output{padding:12px 13px;background:#f5f8f6;border-radius:10px}
 .output .flex{flex-wrap:wrap;gap:4px}
 #estimate{font-size:14px;color:var(--green)}
@@ -96,16 +100,17 @@ select:enabled:hover{border-color:var(--green)}
 input[type=number]{font:15px var(--mono)}
 input:invalid{border-color:#bd513e}
 .preset{display:flex;align-items:center;gap:6px}
-.preset select,#limit{margin:0;height:min(var(--field),34px)}
+.preset select,#limit,#output{margin:0;height:min(var(--field),34px)}
+#output{width:58%}
 .preset select{width:auto;height:min(var(--field),31px)}
 #limit{width:49%}
 .settings p{margin-top:6px;line-height:1.6}
 #error{color:#a33728}
 .quiet{font-weight:600;margin-top:var(--section)}
 .quiet label{cursor:pointer}
-#quiet{appearance:none;display:flex;align-items:center;flex:none;width:36px;height:21px;border:0;border-radius:14px;padding:3px;background:#7d938a}
-#quiet:checked{background:var(--green);justify-content:flex-end}
-#quiet::before{content:'';width:15px;height:15px;border-radius:50%;background:white}
+input[role=switch]{appearance:none;display:flex;align-items:center;flex:none;width:36px;height:21px;border:0;border-radius:14px;padding:3px;background:#7d938a}
+input[role=switch]:checked{background:var(--green);justify-content:flex-end}
+input[role=switch]::before{content:'';width:15px;height:15px;border-radius:50%;background:white}
 #quietTip{margin-top:4px}
 
 /* 监视区 */
@@ -139,6 +144,8 @@ figure,.audioPanel{
 .bar i{height:100%;width:0;display:block;background:#9ce3b9;transition:width .1s}
 .bar::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(4% - 3px),var(--stage) calc(4% - 3px) 4%)}
 .timing{margin-top:-5px;font-variant-numeric:tabular-nums}
+#sources{color:#cdf1e0;font-size:13px;flex-wrap:wrap}
+#micState.enabled{color:#ffcf92;font-weight:600}
 .notice{border-top:1px solid #36605a;padding-top:14px;line-height:1.65;overflow-wrap:anywhere}
 .message{color:#dbf4e8;align-items:flex-start}
 .message svg{width:17px;height:17px;margin-top:3px}
@@ -155,6 +162,8 @@ figure,.audioPanel{
 #destination{vertical-align:middle}
 #saveTip{margin-top:3px}
 .actions{flex:none;flex-wrap:wrap}
+.controls>.actions{max-width:100%;justify-content:flex-end}
+#toggleMic{border-color:var(--green)}
 #unset,#untimed{border-color:transparent;padding-inline:5px}
 #start,#stop,a.save{border:0;color:white;background:var(--green)}
 #start,#stop{font-size:15px;min-width:188px;padding:12px 18px;border-radius:10px}
@@ -197,6 +206,8 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
  .controls{padding-block:9px}
 }
 @media(max-width:900px){
+ .controls:has(#toggleMic:not([hidden])){flex-wrap:wrap}
+ .controls:has(#toggleMic:not([hidden]))>.actions{margin-left:auto}
  main{padding-inline:12px}
  .layout{column-gap:12px}
  .panel,.stage{padding-inline:14px}
@@ -235,7 +246,7 @@ footer{border-top:1px solid var(--line);padding-top:13px;margin-bottom:9px}
  button{padding-inline:6px}
 }
 @media(forced-colors:active){
- #quiet{appearance:auto}
- #quiet::before{display:none}
+ input[role=switch]{appearance:auto}
+ input[role=switch]::before{display:none}
  .choice:has(:checked){outline:2px solid Highlight}
 }
