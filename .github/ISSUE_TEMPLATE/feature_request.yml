@@ -1,0 +1,27 @@
+name: 功能建议
+description: 描述希望改进的录制场景或使用体验
+title: "[建议] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: 反馈会公开显示。请用虚构示例说明场景，避免分享私人录音、截图或链接。
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 你想完成什么？
+      description: 请描述使用方式、具体场景和目前遇到的困难。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 你希望怎样操作，得到什么结果？
+      description: 如有需要，请注明适用于 Chrome 扩展、单文件版还是两者。
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: 目前的替代办法（可选）
+      description: 你试过什么办法？还有哪些不便？

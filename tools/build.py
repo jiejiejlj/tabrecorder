@@ -4,6 +4,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import base64
 import hashlib
 import json
+import re
 
 ROOT = Path(__file__).resolve().parent.parent
 EXT = ROOT / "extension"
@@ -48,12 +49,31 @@ def standalone():
     return (page + "\n").encode("utf-8")
 
 
-def build():
+def sync(path, data, check):
+    if path.is_file() and path.read_bytes() == data:
+        return
+    if check:
+        raise SystemExit(f"{path.relative_to(ROOT)} is out of date. Run python tools/build.py")
+    path.write_bytes(data)
+
+
+def build(*, check=False):
     DIST.mkdir(exist_ok=True)
-    (ROOT / "standalone").mkdir(exist_ok=True)
-    license_text = (ROOT / "LICENSE").read_bytes()
-    (EXT / "LICENSE").write_bytes(license_text)
     manifest = json.loads(read("manifest.json"))
+    version = manifest["version"]
+    if (not re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,5}){2}", version)
+            or version == "0.0.0"
+            or any(str(int(n)) != n or int(n) > 65535 for n in version.split("."))):
+        raise ValueError(f"Invalid Chrome extension version (expected X.Y.Z): {version!r}")
+
+    # Keep the unpacked extension usable without running a build at startup.
+    page = EXT / "recorder.html"
+    html, count = re.subn(r'<span class="version">[^<]*</span>',
+                          f'<span class="version">{version}</span>', page.read_text(encoding="utf-8"))
+    if count != 1:
+        raise ValueError("Expected one version badge in recorder.html")
+    sync(page, html.encode("utf-8"), check)
+    sync(EXT / "LICENSE", (ROOT / "LICENSE").read_bytes(), check)
     files = {
         "manifest.json", "LICENSE", "launch.js", "recorder.html", "recorder.js",
         "pcm-worklet.js", "studio.css", *manifest["icons"].values(),
@@ -68,11 +88,14 @@ def build():
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             out.writestr(entry, src.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
-    html = DIST / "tabrecorder.html"
-    html.write_bytes(standalone())
-    (ROOT / "standalone" / html.name).write_bytes(html.read_bytes())
-    for asset in [archive, html]:
+    single_file = DIST / "tabrecorder.html"
+    single_file.write_bytes(standalone())
+    if not check:
+        (ROOT / "standalone").mkdir(exist_ok=True)
+    sync(ROOT / "standalone" / single_file.name, single_file.read_bytes(), check)
+    for asset in [archive, single_file]:
         print(hashlib.sha256(asset.read_bytes()).hexdigest(), asset.name)
+    return version
 
 
 if __name__ == "__main__":
