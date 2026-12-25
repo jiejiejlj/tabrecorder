@@ -47,7 +47,9 @@ for (const {meta, messages} of localePacks) {
 // 静态标记和业务代码直接引用完整的翻译键，避免拼接键名掩盖拼写错误。
 const used = new Set(['app.description', 'app.open', 'help.firstUse.standalone']);
 for (const match of source('recorder.html').matchAll(/data-i18n(?:-aria-label)?="([^"]+)"/g)) used.add(match[1]);
-for (const match of source('recorder.js').matchAll(/['"]([a-z]+\.[\w.]+)['"]/g)) used.add(match[1]);
+for (const script of ['recorder.js','asr.js']) {
+ for (const match of source(script).matchAll(/['"]([a-z]+\.[\w.]+)['"]/g)) used.add(match[1]);
+}
 checkKeys(used, 'Recorder / referenced keys');
 
 // 模拟偏好和不可用的本地存储，不需要在 CI 启动浏览器。

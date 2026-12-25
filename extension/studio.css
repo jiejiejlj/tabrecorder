@@ -117,6 +117,29 @@ input[role=switch]:checked{background:var(--green);justify-content:flex-end}
 input[role=switch]::before{content:'';width:15px;height:15px;border-radius:50%;background:white}
 #quietTip{margin-top:4px}
 
+/* 可选的本地转写 */
+.transcription label[for=transcribe]{font-weight:700;font-size:15px;cursor:pointer}
+#modelOptions{padding:10px 12px;background:var(--wash);border-radius:10px;margin-top:7px;overflow-wrap:anywhere}
+#modelOptions p:first-child{margin-top:0}
+#modelStatus{color:var(--green);font-weight:600}
+#modelImport .actions,#forgetModel{margin-top:8px}
+#modelOptions button,.copyText{padding:5px 10px;font-size:12px}
+#modelOptions a{color:var(--green);font-size:12px;text-underline-offset:3px}
+.remember{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;cursor:pointer}
+.remember input{accent-color:var(--green)}
+.transcript{margin-top:12px;padding:12px 14px;border-radius:11px;background:var(--wash);overflow-wrap:anywhere}
+.transcript h2{font-size:14px}
+.transcript .flex{flex-wrap:wrap;gap:5px}
+.cues{max-height:210px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cues p{display:flex;gap:12px;align-items:baseline;margin-top:7px;line-height:1.6}
+.cues span{font:12px var(--mono);color:var(--muted);flex:none}
+#live{margin:0;background:#0a2d2a;border:1px solid #42625e}
+#live .cues{max-height:112px}
+#live .cues span,#draft{color:#9de2c9}
+#live button{color:#ddf7eb;background:#16423d;border-color:#42625e}
+#draft:not(:empty),#liveStatus{margin-top:8px;line-height:1.6}
+#draft{max-height:5em;overflow:auto}
+.stage:has(#live:not([hidden])) :is(figure,.audioPanel){aspect-ratio:auto;min-height:196px}
 /* 监视区 */
 .stage{background:var(--stage);color:white;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
 .stage .minor,.timing{color:#c2dfd6;font-size:13px}

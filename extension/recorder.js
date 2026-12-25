@@ -154,7 +154,8 @@ function estimate(c){
  const wav=c.wav?seconds*c.fmt.bps:0;
  const parts=c.wav&&timed?Math.ceil(wav/c.fmt.partBytes):Number(c.wav);
  const count=Number(c.video)+parts;
- show('count',message(timed?'output.files':'output.formats',{count}));
+ const mediaCount=message(timed?'output.files':'output.formats',{count});
+ show('count',$('transcribe').checked?()=>t('asr.count',{media:mediaCount()}):mediaCount);
  show('estimate',seconds>0?()=>t(timed?'output.total':'output.hourly',{size:size(video+wav)}):'output.unknown');
  show('videoSize',()=>seconds>0?size(video):'—');
  show('wavSize',()=>seconds>0?size(wav):'—');
@@ -266,8 +267,9 @@ function label(mode,headline,body){
 }
 function ready(c=config()){
  const can=capable&&(!c.video||c.types.length>0);
+ transcription.sync();
  const running=!!active?.started;
- $('start').disabled=!!active||!can||!(c.limit>0);
+ $('start').disabled=!!active||!can||!transcription.available||!(c.limit>0);
  $('start').hidden=running;
  show('startLabel',active?'action.connecting':c.mic?'action.shareMic':$('result').hidden?'action.start':'action.again');
  $('stop').hidden=!running;
@@ -294,6 +296,7 @@ function settings(){
  show('previewHint',c.meeting?'preview.meetingHint':'preview.screenHint');
  if(!(c.limit>0))label('err','error.checkDuration','error.duration');
  else if(!can)label('err','error.unavailable',capable?'error.noEncoder':'error.browser');
+ else if(!transcription.available)label('idle','asr.title','asr.before');
  else if(c.meeting)label('idle','status.ready',c.mic?'status.meetingMic':'status.meeting');
  else label('idle','status.ready','status.screen');
 }
@@ -359,12 +362,13 @@ function addFile(entry,s,blob){
  const ext=formatName(s.ext);
  row.querySelector('b').textContent=s.name;
  const bytes=blob.size,fmt=s.wav?s.session.c.fmt:null;
- show(row.querySelector('.info'),()=>[size(bytes),fmt?formatText(fmt):''].filter(Boolean).join('　'));
+ show(row.querySelector('.info'),()=>[bytes<100000?formatNumber(bytes)+' B':size(bytes),fmt?formatText(fmt):''].filter(Boolean).join('　'));
  show(row.querySelector('.fileState'),s.handle?message('results.savedTo',{folder:s.session.dir.name}):'results.waiting');
  row.classList.add(s.handle?'saved':'pending');
  show(button,message(s.handle?'results.copy':'results.download',{format:ext}));
  button.dataset.url=URL.createObjectURL(blob);
  entry.querySelector('.fileList').append(row);
+ if(s.ext==='txt'||s.ext==='srt')return;
  const player=document.createElement(s.wav?'audio':'video');
  player.controls=true;player.preload='none';player.playsInline=true;
  player.setAttribute('controlslist','nodownload');
@@ -382,6 +386,7 @@ function addRecording(r,files,report){
  show(entry.querySelector('.sessionInfo'),()=>[duration,t('output.files',{count}),mic?t('results.mic'):''].filter(Boolean).join(' · '));
  show(entry.querySelector('.report'),report);
  show(entry.querySelector('.remove'),()=>t('results.removeLabel',{title:title()}),true);
+ transcription.render(entry,r.transcript?.cues);
  for(const {sink,blob} of files)addFile(entry,sink,blob);
  for(const group of $('recordings').querySelectorAll('details[open]'))group.open=false;
  $('recordings').prepend(entry);
@@ -494,6 +499,7 @@ function update(r,block){
  const frames=Math.min(r.c.limit*f.rate-r.frames,block.pcm.length/f.align);
  if(!(frames>0))return;
  r.frames+=frames;
+ transcription.feed(r,block.pcm,frames);
  if(r.wav){
   r.blocks.push(block.pcm.subarray(0,frames*f.align));
   if(r.blocks.length>=10)commitBlocks(r);
@@ -528,6 +534,31 @@ function cleanup(r){
 function reportText(messages){
  return ()=>messages.map(render).join(' ');
 }
+// 先完成媒体写入。若文件夹不可写，保留可手动下载的转写副本。
+async function addTextFiles(r,files,problems){
+ const cues=r.transcript?.cues;
+ if(!cues?.length)return;
+ const exports=[
+  ['txt','text/plain',asrCore.plain(cues)],
+  ['srt','application/x-subrip',asrCore.subtitles(cues)]
+ ];
+ for(const [ext,mime,content] of exports){
+  const sink=new Sink(r,ext,mime);
+  const blob=new Blob([content],{type:mime+';charset=utf-8'});
+  if(r.dir){
+   try{
+    await sink.open();
+    sink.push(blob);
+    await sink.close();
+   }catch{
+    await sink.abort();
+    sink.handle=null;
+    problems.push(message('asr.saveFailed',{format:formatName(ext)}));
+   }
+  }
+  files.push({sink,blob});
+ }
+}
 async function end(r,reason='reason.finished'){
  if(!r||r!==active||r.stopping||!r.started)return;
  r.stopping=true;ready();$('extend').hidden=$('untimed').hidden=true;show('remaining','status.saving');
@@ -541,6 +572,7 @@ async function end(r,reason='reason.finished'){
  }
  await flushed;r.done=true;
  cleanup(r);
+ const textDone=transcription.finish(r);
  if(r.wav)commitBlocks(r);
  const final=await Promise.allSettled(r.sinks.map(async s=>{
   if(!s.result)return s.close();
@@ -556,13 +588,17 @@ async function end(r,reason='reason.finished'){
    problems.push(()=>t('error.incomplete',{format,detail:t(key)}));
   }
  }
+ await textDone;
+ await addTextFiles(r,files,problems);
+ const textStatus=r.transcript&&(r.transcript.problem||(!r.transcript.cues.length&&'asr.empty'));
  const ok=files.length>0;
  const summary=problems.length?reportText(problems):r.dir?message('status.savedHint',{folder:r.dir.name}):'status.download';
- if(ok)addRecording(r,files,reportText([reason,...(r.sound?[]:['reason.silent']),...problems]));
+ if(ok)addRecording(r,files,reportText([reason,...(r.sound?[]:['reason.silent']),...(textStatus?[textStatus]:[]),...problems]));
  show('previewTitle',ok?'preview.ended':'preview.failed');
  show('previewHint',ok?'preview.results':'preview.check');
  show('meterText','status.stopped');$('level').style.width='0%';showSize(r.sinks.reduce((a,s)=>a+s.n,0));
- label(problems.length?'err':'done',problems.length?'error.checkFiles':r.dir?'status.saved':'status.done',summary);
+ label(problems.length?'err':'done',problems.length?'error.checkFiles':r.dir?'status.saved':'status.done',
+  textStatus?reportText([summary,textStatus]):summary);
  active=null;
  const next=config();
  ready(next);refreshOptions(next);
@@ -570,7 +606,7 @@ async function end(r,reason='reason.finished'){
  if(!r.c.video)show('audioDescription',ok?'preview.audioDone':'preview.audioFailed');
 }
 async function start(){
- if(active||!ready())return;
+ if(active||!ready()||!transcription.available)return;
  for(const player of $('recordings').querySelectorAll('audio,video'))player.pause();
  const c=config(),date=new Date(),stamp=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,19).replace('T','_').replaceAll(':','');
  const r=active={c,date,dir:folder,name:t(modeNames[c.mode]).replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')+'_'+stamp+'_'+crypto.randomUUID().slice(0,6),sinks:[],frames:0,blocks:[],sound:0,part:0};
@@ -625,6 +661,7 @@ async function start(){
   if(r.mic&&r.mic.readyState!=='live')throw new RecorderError('error.micDisconnected');
   r.source.connect(r.node);r.node.connect(r.context.destination);
   r.rec?.start(2000);r.started=performance.now()||1;
+  transcription.begin(r);
   if(c.video){
    const preview=$('monitor');preview.muted=true;preview.srcObject=r.stream;preview.hidden=false;$('empty').hidden=true;
    preview.play().catch(()=>{});
@@ -673,4 +710,5 @@ $('toggleMic').onclick=()=>{
 $('start').onclick=start;$('stop').onclick=()=>end(active);
 window.addEventListener('beforeunload',e=>{if(active||$('recordings').querySelector('.pending')){e.preventDefault();e.returnValue=''}});
 $('mic').checked=false;
+const transcription=createTranscription();
 settings();

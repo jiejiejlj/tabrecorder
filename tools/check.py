@@ -5,7 +5,7 @@ import re
 import subprocess
 from zipfile import ZipFile
 
-from build import DIST, EXT, ROOT, SCRIPTS, build, read, version_numbers
+from build import ASR_FILES, DIST, EXT, ROOT, SCRIPTS, build, read, version_numbers
 
 
 def check_assets():
@@ -13,14 +13,14 @@ def check_assets():
         manifest = json.loads(archive.read("manifest.json"))
         required = {
             manifest["background"]["service_worker"], *manifest["icons"].values(),
-            "manifest.json", "recorder.html", *SCRIPTS, "pcm-worklet.js", "studio.css", "LICENSE",
+            "manifest.json", "recorder.html", *SCRIPTS, *ASR_FILES, "pcm-worklet.js", "studio.css", "LICENSE",
             *(path.relative_to(EXT).as_posix() for path in (EXT / "_locales").glob("*/messages.json")),
         }
         for name in sorted(required):
             if archive.read(name) != (EXT / name).read_bytes():
                 raise ValueError(f"Incorrect ZIP entry: {name}")
 
-    for script in sorted(EXT.glob("*.js")):
+    for script in sorted(EXT.rglob("*.js")):
         subprocess.run(["node", "--check", script], check=True)
     page = (DIST / "tabrecorder.html").read_text(encoding="utf-8")
     scripts = re.findall(r"<script>(.*?)</script>", page, re.DOTALL)
@@ -35,6 +35,12 @@ def check_locales():
     # Run the same locale selection and formatting code used by both pages.
     tests = (ROOT / "tools/check-i18n.js").read_text(encoding="utf-8")
     code = "\n".join([read("locales.generated.js"), read("i18n.js"), tests])
+    subprocess.run(["node", "-"], cwd=EXT, input=code.encode(), check=True)
+
+
+def check_asr():
+    tests = (ROOT / "tools/check-asr.js").read_text(encoding="utf-8")
+    code = read("asr-core.js") + "\n" + tests
     subprocess.run(["node", "-"], cwd=EXT, input=code.encode(), check=True)
 
 
@@ -71,6 +77,7 @@ if __name__ == "__main__":
     version = build(check=True)
     check_assets()
     check_locales()
+    check_asr()
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     notes = release_notes(text, version, args.tag, args.channel)
     if args.tag is not None:
