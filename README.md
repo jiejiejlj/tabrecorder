@@ -13,7 +13,7 @@ TabRecorder 可以录制你指定的 Chrome 标签页，将有声视频、独立
 | 临时录一次 | [下载单文件版](https://github.com/jiejiejlj/tabrecorder/releases/latest/download/tabrecorder.html)，用桌面版 Chrome 打开。 |
 | 经常录制 | [下载扩展 ZIP](https://github.com/jiejiejlj/tabrecorder/releases/latest/download/tabrecorder-extension.zip)，解压到固定位置，再按下方步骤安装。 |
 
-上方链接始终指向最新正式版。想试用新功能，可在 [dev 的 CI 记录](https://github.com/jiejiejlj/tabrecorder/actions/workflows/ci.yml?query=branch%3Adev+event%3Apush)中打开最近一次成功的开发版构建，登录 GitHub 后下载 Artifacts 中的 `tabrecorder-dev-…`。附件保留 14 天。解压后可直接打开 HTML，或继续解压其中的扩展 ZIP。
+上方链接始终指向最新正式版，历史版本见 [GitHub Releases](https://github.com/jiejiejlj/tabrecorder/releases)。想试用新功能，可在 [dev 的 CI 记录](https://github.com/jiejiejlj/tabrecorder/actions/workflows/ci.yml?query=branch%3Adev+event%3Apush)中打开最近一次成功的开发版构建，登录 GitHub 后下载 Artifacts 中的 `tabrecorder-dev-…`。附件保留 14 天。解压后可直接打开 HTML，或继续解压其中的扩展 ZIP。
 
 录制台顶部显示版本号。带 `-dev` 的是开发版，带 `-rc.1` 等后缀的是候选版。重要录制建议使用正式版。
 
@@ -88,11 +88,10 @@ Use the language menu in the top right to switch between English and 简体中�
 
 推理使用随程序提供的 [sherpa-onnx WebAssembly](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.12.20)，第三方声明见 [NOTICES.txt](extension/vendor/NOTICES.txt)。模型权重由使用者单独导入。维护推理库时使用 `python tools/vendor_asr.py <官方运行库归档路径>`，按脚本中的版本、摘要和 [转写验收步骤](TESTING.md#实时转写) 核对。普通构建不下载依赖。
 
-欢迎提交改进。日常开发从 `dev` 创建短期分支，按[贡献指南](CONTRIBUTING.md)检查后向 `dev` 发起 Pull Request。`main` 保留正式版代码。合并到 `main` 后，维护者推送正式版本标签才会更新 [GitHub Releases](https://github.com/jiejiejlj/tabrecorder/releases) 的下载文件。
-
 | 路径 | 内容 |
 | --- | --- |
-| [开发流程与分支规范](docs/development-workflow.md) | 选择分支、提交 PR、合并、同步和交接 |
+| [贡献指南](CONTRIBUTING.md) | 构建、验证和发布 |
+| [Git 工作流](docs/git-workflow-template.md) | 分支、提交和合并 |
 | [AGENTS.md](AGENTS.md) | Agent 开始任务前的检查项和项目约定 |
 | [extension/](extension) | Manifest V3 扩展，包括工具栏入口、录制台和 PCM 音频处理模块 |
 | [standalone/](standalone) | 可独立打开的 HTML 文件 |

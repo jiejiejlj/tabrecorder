@@ -2,11 +2,7 @@
 
 欢迎[反馈问题、提出建议](https://github.com/jiejiejlj/tabrecorder/issues/new/choose)或直接提交改进。复现问题请用自制的有声演示页。公开反馈中请移除姓名、账号、会议链接和私人录制内容。
 
-## 开始开发
-
-先按[开发流程与分支规范](docs/development-workflow.md)选择分支。普通改动从最新的 `dev` 开始，向 `dev` 提交 Pull Request（PR）。没有仓库写入权限时，先 Fork，再从自己的分支向上游提交 PR。
-
-新建分支或换设备继续已有工作时，参见[开始或继续任务](docs/development-workflow.md#开始或继续任务)。Agent 同时遵循 [AGENTS.md](AGENTS.md) 中的项目约定。
+分支、提交、合并和标签规则见 [Git 工作流](docs/git-workflow-template.md)。没有写入权限时，先 Fork，再从自己的仓库提交 Pull Request（PR）。
 
 ## 修改与验证
 
@@ -32,7 +28,9 @@
 
 ## 提交与合并
 
-按[修改与提交](docs/development-workflow.md#修改与提交)检查提交范围和标题，再按[推送与合并](docs/development-workflow.md#推送与合并)核对 PR 目标与合并方式。开发版附件、CI 通道和公开发布的触发条件见 [CI 与发布](docs/development-workflow.md#ci-与发布)。
+按 [PR 模板](.github/pull_request_template.md)填写说明，标题写清改动效果。合并前核对差异，确认 **Build and check** 通过。压缩合并时用 PR 标题作为提交标题。
+
+推送到 `dev` 并通过 [CI](.github/workflows/ci.yml) 后，可[下载开发版](README.md#选择使用方式)。若文件与 `main` 完全相同，CI 只检查稳定版，不上传附件。
 
 ## 版本来源
 
@@ -50,23 +48,23 @@
 
 由维护者执行。版本号采用 `主版本.次版本.修订号`。在 0.x 阶段，修复通常递增修订号（如 0.1.1），新增功能通常递增次版本（如 0.2.0）。不兼容的变化请在更新记录中说明影响和迁移方法。
 
-1. 从最新 `dev` 创建 `release/0.3.0`。按上表准备候选版和更新记录，核对 README 与隐私说明，构建并按 [TESTING.md](TESTING.md) 验收。候选版可在同一分支上递增序号。
-2. 验收通过后移除 `version_name`，运行 `python tools/build.py` 和 `python tools/check.py --channel stable --tag v0.3.0`，检查 `dist/release-notes.md`。在 Chrome 中验证 `dist/` 下的 HTML 和解压后的 ZIP，再向 `main` 提交发布准备 PR。带 `--tag` 的本地检查不会创建标签或上传文件。
-3. 用 **Create a merge commit** 合并。确认当前 `main` 对应已验收的提交且 CI 通过。以下命令以 `v0.3.0` 为例，执行时替换为本次版本。**推送标签会公开发布。**
+1. 在发布分支准备候选版和更新记录，核对 README 与隐私说明，构建并按 [TESTING.md](TESTING.md) 验收。更新候选版时可递增序号。
+2. 验收通过后移除 `version_name`，运行 `python tools/build.py` 和 `python tools/check.py --channel stable --tag v0.3.0`。检查 `dist/release-notes.md`，在 Chrome 中验证 `dist/` 下的 HTML 和解压后的 ZIP，再合并发布 PR。带 `--tag` 的本地检查不会创建标签或上传文件。
+3. 切换到 `main` 并同步，确认当前提交已通过验收和 CI。获准后创建新标签，不移动已发布的标签。请将示例中的 `v0.3.0` 换成本次版本。
 
    ```sh
-   git switch main
-   git pull --ff-only origin main
    git log -1 --oneline
    python tools/check.py --channel stable --tag v0.3.0
    git tag -a v0.3.0 -m "TabRecorder v0.3.0"
+   ```
+
+   **推送标签会公开发布。** 单独取得发布授权后再执行以下命令。
+
+   ```sh
    git push origin refs/tags/v0.3.0
    ```
 
-4. 查看 [Release 工作流](https://github.com/jiejiejlj/tabrecorder/actions/workflows/release.yml)。它会沿 `main` 的第一父提交历史核对标签指向的提交，再检查正式版本和更新记录，最后将本期说明和两个文件发布到 GitHub Releases。验证 README 中的下载链接，保持附件名 `tabrecorder-extension.zip` 和 `tabrecorder.html` 不变。
-5. 按[同步判断表](docs/development-workflow.md#ci-与发布)检查远端分支。若可快进，切回 `dev`，确认本地与 `origin/dev` 一致，再运行 `git merge --ff-only origin/main`、`git push origin dev`。从同步后的 `dev` 创建短期分支，设置下一开发版本和 `-dev` 后缀，重新构建并向 `dev` 提交 PR。
-6. 若两个分支已分叉，从最新的 `dev` 创建同步分支并合并 `origin/main`，保留下一版本的开发标识和未发布内容，重新构建。同步 PR 用 **Create a merge commit** 合并回 `dev`，保留双方历史。
+4. [Release 工作流](https://github.com/jiejiejlj/tabrecorder/actions/workflows/release.yml)会检查标签是否位于 `main` 的第一父提交历史，并核对版本和更新记录。发布后验证 [README 下载链接](README.md#选择使用方式)指向本次的 `tabrecorder-extension.zip` 和 `tabrecorder.html`。
+5. 回流后若 `dev` 仍为正式版，设置下一开发版本并重新构建。若已进入下一开发周期，保留开发标识和「未发布」内容。
 
-### 紧急修复
-
-需要单独修复正式版时，从最新 `main` 创建 `hotfix/X.Y.Z`，递增修订号，写入本次修复的版本说明。按正式版流程构建、验收并向 `main` 发起 PR。用 **Squash and merge** 合并后检查主线、推送新标签并同步回 `dev`，保留在开发中的功能。不要移动已发布的标签。
+**紧急修复**　在修复分支上递增修订号，只记录本次修复。构建并验收后从第 2 步继续。
