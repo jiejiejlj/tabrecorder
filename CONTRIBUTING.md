@@ -22,9 +22,9 @@
 
 ## 界面文案与翻译
 
-在 `extension/locales/` 中维护所有语言，以 `zh-CN.json` 为基准。新增文案时使用稳定的英文语义键和完整句子，保留变量占位符。请同时翻译帮助说明、无障碍标签、错误和确认提示。界面改动需检查各语言的窄窗口布局和录制中切换。
+在 [extension/i18n/locales/](extension/i18n/locales/) 中维护所有语言，以 `zh-CN.json` 为基准。新增文案时使用稳定的英文语义键和完整句子，保留变量占位符。请同时翻译帮助说明、无障碍标签、错误和确认提示。界面改动需检查各语言的窄窗口布局和录制中切换。
 
-新增语言只需增加一份 JSON 源文件并构建。将生成的 `extension/locales.generated.js`、`extension/_locales/` 和单文件版随源文件一起提交，详见[国际化维护指南](docs/i18n.md)。
+新增语言只需增加一份 JSON 源文件并构建。将生成的 `extension/i18n/locales.generated.js`、`extension/_locales/` 和单文件版随源文件一起提交，详见[国际化维护指南](docs/i18n.md)。
 
 ## 提交与合并
 

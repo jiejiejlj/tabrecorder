@@ -1,6 +1,6 @@
 'use strict';
 
-// 所有语言都随程序提供。单文件版和扩展版共用这套选择和格式化规则。
+// 扩展版和单文件版共用此入口。翻译源文件在 locales/，维护步骤见 docs/i18n.md。
 const i18n = (() => {
  const storageKey = 'tabrecorder.locale';
  const packs = new Map(localePacks.map(pack => [pack.meta.locale, pack]));
@@ -10,7 +10,8 @@ const i18n = (() => {
  }
  const listeners = new Set();
  const numbers = new Map();
- let current, plurals, dates;
+ const bindings = new WeakMap();
+ let current, plurals, dates, languageMenu;
 
  function preferredLocale() {
   try {
@@ -59,11 +60,35 @@ const i18n = (() => {
   }
  }
 
+ // 动态文案保留键或计算函数，切换语言时只更新文字。移除节点后绑定可随之释放。
+ function message(key, params) {
+  return () => t(key, params);
+ }
+
+ function render(text) {
+  return typeof text === 'function' ? text() : t(text);
+ }
+
+ function renderBound(node) {
+  const {text, aria} = bindings.get(node);
+  const value = render(text);
+  if (aria) node.setAttribute('aria-label', value);
+  else if (node.textContent !== value) node.textContent = value;
+ }
+
+ function show(target, text, aria = false) {
+  const node = typeof target === 'string' ? document.getElementById(target) : target;
+  if (!bindings.has(node)) node.dataset.localized = '';
+  bindings.set(node, {text, aria});
+  renderBound(node);
+ }
+
  function setLocale(locale, remember = true) {
   if (!packs.has(locale)) return;
   if (remember) {
    try { localStorage.setItem(storageKey, locale); } catch {}
   }
+  if (languageMenu) languageMenu.value = locale;
   if (current?.meta.locale === locale) return;
   current = packs.get(locale);
   plurals = new Intl.PluralRules(locale);
@@ -72,15 +97,33 @@ const i18n = (() => {
   document.documentElement.lang = locale;
   document.documentElement.dir = current.meta.direction;
   translate();
+  // 按钮等元素可能同时有静态默认值和动态状态，后者优先。
+  document.querySelectorAll('[data-localized]').forEach(renderBound);
   for (const listener of listeners) listener(locale);
  }
 
+ function getLocales() {
+  return localePacks.map(pack => pack.meta);
+ }
+
+ function init(menu) {
+  if (menu) {
+   languageMenu = menu;
+   menu.replaceChildren(...getLocales().map(({locale, name}) => {
+    const option = new Option(name, locale);
+    option.lang = locale;
+    return option;
+   }));
+   menu.onchange = () => setLocale(menu.value);
+  }
+  setLocale(preferredLocale(), false);
+ }
+
  return {
-  init: () => setLocale(preferredLocale(), false),
+  init, getLocales,
   getLocale: () => current.meta.locale,
-  getLocales: () => localePacks.map(pack => pack.meta),
   onChange: listener => listeners.add(listener),
-  setLocale, t, translate, formatNumber,
+  setLocale, t, translate, show, message, render, formatNumber,
   formatDate: date => dates.format(date)
  };
 })();

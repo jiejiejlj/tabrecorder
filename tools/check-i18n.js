@@ -1,4 +1,4 @@
-// tools/check.py 在 Node 中先加载两个入口共用的语言包与 i18n.js。
+// tools/check.py 在 Node 中按页面顺序加载语言包和 i18n 模块。
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const source = name => readFileSync(name, 'utf8');
@@ -54,23 +54,56 @@ checkKeys(used, 'Recorder / referenced keys');
 
 // 模拟偏好和不可用的本地存储，不需要在 CI 启动浏览器。
 const navigator = {languages: ['zh-Hans-SG', 'en-US']};
-const document = {documentElement: {}, querySelectorAll: () => []};
+const copy = {dataset:{i18n:'asr.copy'}};
+const player = {
+ dataset:{}, textContent:'demo.wav',
+ setAttribute(key, value) { this[key] = value; }
+};
+const document = {
+ documentElement: {},
+ getElementById: id => id === 'copy' ? copy : null,
+ querySelectorAll(selector) {
+  if (selector === '[data-i18n]') return [copy];
+  if (selector === '[data-localized]') return [copy, player].filter(node => 'localized' in node.dataset);
+  return [];
+ }
+};
+function Option(text, value) {
+ this.text = text;
+ this.value = value;
+}
+const menu = {replaceChildren(...options) { this.options = options; }};
 let saved = 'removed-locale';
 const localStorage = {
  getItem: () => saved,
  setItem: (key, value) => { saved = value; }
 };
-i18n.init();
+i18n.init(menu);
 assert.equal(i18n.getLocale(), 'zh-CN');
 assert.equal(saved, 'removed-locale');
-i18n.setLocale('en');
+assert.equal(menu.value, 'zh-CN');
+assert.deepEqual(menu.options.map(({text, value, lang}) => [text, value, lang]),
+ localePacks.map(({meta}) => [meta.name, meta.locale, meta.locale]));
+
+// 切换后保留按钮的动态状态，播放器只改无障碍标签，通知页面时文字已更新。
+assert.equal(copy.textContent, base['asr.copy']);
+i18n.show('copy', 'asr.copied');
+i18n.show(player, i18n.message('results.preview', {name:'demo.wav'}), true);
+assert.equal(copy.textContent, base['asr.copied']);
+let copied;
+i18n.onChange(() => { copied = copy.textContent; });
+menu.value = 'en';
+menu.onchange();
+const english = localePacks.find(pack => pack.meta.locale === 'en').messages;
+assert.equal(copied, english['asr.copied']);
+assert.equal(player['aria-label'], english['results.preview'].replace('{name}', 'demo.wav'));
+assert.equal(player.textContent, 'demo.wav');
 assert.equal(saved, 'en');
 i18n.init();
 assert.equal(document.documentElement.lang, 'en');
 assert.equal(i18n.t('output.files', {count:0}), '0 files');
 assert.equal(i18n.t('output.files', {count:1}), '1 file');
 assert.equal(i18n.t('output.files', {count:2}), '2 files');
-const english = localePacks.find(pack => pack.meta.locale === 'en').messages;
 const ready = english['status.ready'];
 delete english['status.ready'];
 assert.equal(i18n.t('status.ready'), base['status.ready']);
@@ -84,6 +117,7 @@ i18n.init();
 assert.equal(i18n.getLocale(), 'en');
 for (const {meta} of localePacks) {
  i18n.setLocale(meta.locale);
+ assert.equal(menu.value, meta.locale);
  assert.equal(document.documentElement.dir, meta.direction);
  assert.equal(i18n.getLocale(), meta.locale);
  assert.ok(i18n.t('timer.remaining', {time:'12:34:56'}).includes('12:34:56'));

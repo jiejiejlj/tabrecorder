@@ -5,7 +5,11 @@ import re
 import subprocess
 from zipfile import ZipFile
 
-from build import ASR_FILES, DIST, EXT, ROOT, SCRIPTS, build, read, version_numbers
+from build import ASR_FILES, DIST, EXT, I18N_SCRIPTS, ROOT, SCRIPTS, build, read, version_numbers
+
+
+def i18n_source():
+    return "\n".join(read(name) for name in I18N_SCRIPTS)
 
 
 def check_assets():
@@ -27,14 +31,14 @@ def check_assets():
     if len(scripts) != 1 or "chrome.runtime." in scripts[0] or "<script src=" in page:
         raise ValueError("Expected a single inline script independent of the extension")
     subprocess.run(["node", "--check", "-"], input=scripts[0].encode("utf-8"), check=True)
-    if read("locales.generated.js") not in scripts[0] or read("i18n.js") not in scripts[0]:
+    if i18n_source() not in scripts[0]:
         raise ValueError("Missing translations in standalone HTML")
 
 
 def check_locales():
     # Run the same locale selection and formatting code used by both pages.
     tests = (ROOT / "tools/check-i18n.js").read_text(encoding="utf-8")
-    code = "\n".join([read("locales.generated.js"), read("i18n.js"), tests])
+    code = i18n_source() + "\n" + tests
     subprocess.run(["node", "-"], cwd=EXT, input=code.encode(), check=True)
 
 

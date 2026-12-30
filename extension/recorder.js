@@ -1,41 +1,12 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const {t,formatNumber}=i18n;
+const {t,formatNumber,show,message,render}=i18n;
 
-// 只更新已经显示的文字。保留当前状态、媒体节点和下载地址，移除记录后绑定随节点释放。
-const bindings=new WeakMap();
-function render(message){
- return typeof message==='function'?message():t(message);
-}
-function renderBound(node){
- const {message,aria}=bindings.get(node);
- const value=render(message);
- if(aria)node.setAttribute('aria-label',value);
- else if(node.textContent!==value)node.textContent=value;
-}
-function show(target,message,aria=false){
- const node=typeof target==='string'?$(target):target;
- if(!bindings.has(node))node.dataset.localized='';
- bindings.set(node,{message,aria});
- renderBound(node);
-}
-function message(key,params){
- return ()=>t(key,params);
-}
 function updateTitle(){
  document.title=($('stage').dataset.mode==='rec'?'● ':'')+$('status').textContent+' · TabRecorder';
 }
-i18n.init();
-for(const {locale,name} of i18n.getLocales()){
- const option=new Option(name,locale);
- option.lang=locale;
- $('language').add(option);
-}
-$('language').value=i18n.getLocale();
-$('language').onchange=()=>i18n.setLocale($('language').value);
-i18n.onChange(locale=>{
- $('language').value=locale;
- document.querySelectorAll('[data-localized]').forEach(renderBound);
+i18n.init($('language'));
+i18n.onChange(()=>{
  updateTitle();
  requestAnimationFrame(positionHelp);
 });

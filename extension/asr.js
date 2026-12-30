@@ -20,6 +20,7 @@ async function modelStore(action,blob){
 }
 
 function createTranscription(){
+ const {show}=i18n;
  const toggle=$('transcribe'),picker=$('modelFiles'),live=$('live');
  const list=live.querySelector('.cues'),draft=$('draft'),copy=live.querySelector('button');
  let worker,job,phase='off',generation=0,loadingTimer,canClear=false;

@@ -94,6 +94,7 @@ Use the language menu in the top right to switch between English and 简体中�
 | [Git 工作流](docs/git-workflow-template.md) | 分支、提交和合并 |
 | [AGENTS.md](AGENTS.md) | Agent 开始任务前的检查项和项目约定 |
 | [extension/](extension) | Manifest V3 扩展，包括工具栏入口、录制台和 PCM 音频处理模块 |
+| [extension/i18n/](extension/i18n/) | 扩展版和单文件版共用的语言包、语言选择和文案更新逻辑 |
 | [standalone/](standalone) | 可独立打开的 HTML 文件 |
 | [tools/build.py](tools/build.py) | 从扩展源码生成单文件 HTML 和扩展 ZIP |
 | [tools/check.py](tools/check.py) | 检查 JavaScript 语法、构建产物、版本号和更新记录 |
