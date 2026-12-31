@@ -1,7 +1,10 @@
-// tools/check.py 在 Node 中按页面顺序加载语言包和 i18n 模块。
-const assert = require('node:assert/strict');
-const {readFileSync} = require('node:fs');
-const source = name => readFileSync(name, 'utf8');
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {i18n} from '../extension/i18n/index.js';
+import {localePacks} from '../extension/i18n/locales.generated.js';
+
+const root = new URL('../extension/', import.meta.url);
+const source = name => readFileSync(new URL(name, root), 'utf8');
 const base = localePacks.find(pack => pack.meta.locale === 'zh-CN').messages;
 const keys = Object.keys(base).sort();
 const tags = new Set();
@@ -44,12 +47,26 @@ for (const {meta, messages} of localePacks) {
  }
 }
 
-// 静态标记和业务代码直接引用完整的翻译键，避免拼接键名掩盖拼写错误。
+// 从录制台入口追踪静态导入，同时检查各模块直接引用的翻译键。
 const used = new Set(['app.description', 'app.open']);
 for (const match of source('recorder.html').matchAll(/data-i18n(?:-aria-label)?="([^"]+)"/g)) used.add(match[1]);
-for (const script of ['recorder.js','asr/index.js']) {
- for (const match of source(script).matchAll(/['"]([a-z]+\.[\w.]+)['"]/g)) used.add(match[1]);
+const imports = /(?:^|;)\s*(?:import|export)\s*(?:[^;'"]*?\bfrom\s*)?['"]([^'"]+)['"]/gm;
+const modules = new Set(['recorder.js']);
+for (const script of modules) {
+ const code = source(script);
+ for (const [, path] of code.matchAll(imports)) {
+  const url = new URL(path, new URL(script, root));
+  assert.ok(/^\.\.?\//.test(path) && url.href.startsWith(root.href), script + ': invalid import ' + path);
+  modules.add(url.href.slice(root.href.length));
+ }
+ if (script === 'asr/core.js' || script === 'i18n/locales.generated.js') continue;
+ for (const [, key] of code.matchAll(/['"]([a-z]+\.[\w.]+)['"]/g)) {
+  if (key !== 'tabrecorder.locale') used.add(key);
+ }
 }
+// tools/check.py 提供打包白名单。单独运行此脚本也能检查全部可达模块中的文案。
+const expected = process.argv.slice(2);
+if (expected.length) assert.deepEqual([...modules].sort(), expected.sort(), 'Recorder module list');
 checkKeys(used, 'Recorder / referenced keys');
 
 // 模拟偏好和不可用的本地存储，不需要在 CI 启动浏览器。
@@ -78,6 +95,9 @@ const localStorage = {
  getItem: () => saved,
  setItem: (key, value) => { saved = value; }
 };
+for (const [name, value] of Object.entries({navigator, document, Option, localStorage})) {
+ Object.defineProperty(globalThis, name, {configurable:true, value});
+}
 i18n.init(menu);
 assert.equal(i18n.getLocale(), 'zh-CN');
 assert.equal(saved, 'removed-locale');

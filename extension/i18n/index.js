@@ -1,7 +1,7 @@
-'use strict';
+import {localePacks} from './locales.generated.js';
 
 // 翻译源文件在 locales/，维护步骤见 docs/i18n.md。
-const i18n = (() => {
+export const i18n = (() => {
  const storageKey = 'tabrecorder.locale';
  // 按语言代码索引语言包，并将别名映射到对应的语言代码。
  const packs = new Map(localePacks.map(pack => [pack.meta.locale, pack]));

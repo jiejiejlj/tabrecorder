@@ -1,7 +1,8 @@
-'use strict';
+import {i18n} from '../i18n/index.js';
+import {asrCore} from './core.js';
 
 // 模型可跨场次复用，每次录制单独保存文字和进度。
-function createTranscription(onChange) {
+export function createTranscription(onChange) {
  const {show} = i18n;
  const $ = id => document.getElementById(id);
  const toggle = $('transcribe'), picker = $('modelFiles'), forget = $('forgetModel');

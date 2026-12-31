@@ -6,7 +6,7 @@
 
 ## 修改与验证
 
-1. 修改 `extension/` 中的源码。在桌面 Chrome 的 `chrome://extensions/` 加载这个目录，修改后重新加载扩展，再打开录制台。
+1. 修改 `extension/` 中的源码。各功能的入口及新增文件的打包步骤见[录制台模块](docs/recorder.md)。在桌面 Chrome 的 `chrome://extensions/` 加载这个目录，修改后重新加载扩展，再打开录制台。
 2. 提交前在项目根目录运行 `python tools/check.py` 和 `git diff --check`。修改录制台或构建逻辑后，按下列顺序完成构建和验证。需要 Python 3.10+ 和 Node.js（建议 24），无需安装第三方包。
 
    ```sh

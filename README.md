@@ -86,11 +86,12 @@ Use the language menu in the top right to switch between English and 简体中�
 | [贡献指南](CONTRIBUTING.md) | 构建、验证和发布 |
 | [Git 工作流](docs/git-workflow-template.md) | 分支、提交和合并 |
 | [AGENTS.md](AGENTS.md) | Agent 开始任务前的检查项和项目约定 |
-| [extension/](extension) | Manifest V3 扩展，包括工具栏入口、录制台和 PCM 音频处理模块 |
+| [extension/](extension) | Manifest V3 扩展，工具栏入口为 `launch.js`，录制台入口为 `recorder.js` |
+| [录制台模块](docs/recorder.md) | 录制设置、标签页采集、文件写入、历史结果和界面分工 |
 | [extension/i18n/](extension/i18n/) | 语言包、语言选择和文案更新逻辑 |
 | [extension/asr/](extension/asr/) | 本地模型加载、实时转写和字幕导出逻辑 |
 | [tools/build.py](tools/build.py) | 从扩展源码生成安装包 |
-| [tools/check.py](tools/check.py) | 检查 JavaScript 语法、构建产物、版本号和更新记录 |
+| [tools/check.py](tools/check.py) | 检查模块依赖、录制行为、构建产物、版本号和更新记录 |
 | [docs/i18n.md](docs/i18n.md) | 维护翻译、新增语言和验证切换效果 |
 | [docs/asr.md](docs/asr.md) | 维护转写会话、字幕时间轴和离线推理库 |
 | [assets/](assets) | 用本地演示素材录制的界面截图 |

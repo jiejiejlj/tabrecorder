@@ -8,7 +8,9 @@
 | 模型文件顺序与摘要、PCM 转换、时间轴、TXT 和 SRT 排版 | [core.js](../extension/asr/core.js) |
 | 运行库加载、流式识别、分句和末句处理 | [worker.js](../extension/asr/worker.js) |
 | 离线推理库和第三方声明 | [vendor/](../extension/asr/vendor/) |
-| 录制、文件命名、写入目录和下载 | [recorder.js](../extension/recorder.js) |
+| 录制计时、会话起止和文件名前缀 | [recorder.js](../extension/recorder.js) |
+| 媒体与字幕写入、失败时保留字幕副本 | [output/](../extension/output/) |
+| 历史列表、预览和逐文件下载 | [results/](../extension/results/) |
 
 ## 一场录制如何转写
 
@@ -24,4 +26,4 @@
 
 普通构建直接使用仓库中的运行库。需要重新生成时，按 [tools/vendor_asr.py](../tools/vendor_asr.py) 指定的版本准备官方运行库归档，运行 `python tools/vendor_asr.py <官方运行库归档路径>`。脚本核对归档摘要后生成 `asr/vendor/sherpa.js`。升级时核对[第三方声明](../extension/asr/vendor/NOTICES.txt)和[自动检查](../tools/check-asr.js)中的 WASM 摘要。
 
-扩展直接加载 `asr/worker.js`，其中的 `importScripts` 路径相对 Worker 所在目录。[构建脚本](../tools/build.py)将识别线程、依赖脚本和第三方声明按原目录结构打入扩展 ZIP。改动路径或加载方式后运行 `python tools/build.py`、`python tools/check.py` 和 `git diff --check`，再按[转写验收步骤](../TESTING.md#实时转写)测试解压后的扩展。
+`asr/worker.js` 通过 `importScripts('vendor/sherpa.js')` 加载经典脚本，收到模型后通过 `import('./core.js')` 加载与页面共用的模块。两个路径都相对 Worker 所在目录。[构建脚本](../tools/build.py)保留原目录结构。改动路径或加载方式后运行 `python tools/build.py`、`python tools/check.py` 和 `git diff --check`，再按[转写验收步骤](../TESTING.md#实时转写)测试解压后的扩展。

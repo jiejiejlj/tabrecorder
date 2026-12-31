@@ -1,12 +1,13 @@
 'use strict';
 
-// 依赖路径相对于扩展包中的 asr/worker.js。
-importScripts('core.js', 'vendor/sherpa.js');
+// sherpa 是经典脚本。与页面共享的模块在加载模型时导入。
+importScripts('vendor/sherpa.js');
 
-let engine, stream, format;
+let engine, stream, format, asrCore;
 
 // 本地解压随包提供的 WASM。模型由主线程校验后转交，不从网络读取。
 async function load(pack) {
+ ({asrCore} = await import('./core.js'));
  const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(sherpaGzip) :
   Uint8Array.from(atob(sherpaGzip), c => c.charCodeAt(0));
  const source = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));

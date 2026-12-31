@@ -1,7 +1,5 @@
-'use strict';
-
 // 页面和 Worker 共用的模型布局、音频转换和字幕格式。这里不依赖浏览器界面。
-const asrCore = (() => {
+export const asrCore = (() => {
  // 内存文件名、导入文件名和字节数。拼接顺序必须与 Emscripten 的文件偏移一致。
  const parts = [
   ['encoder.onnx', 'encoder-epoch-99-avg-1.int8.onnx', 42980793],
