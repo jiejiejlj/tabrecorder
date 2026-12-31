@@ -1,74 +1,39 @@
 # 参与 TabRecorder · 页录
 
-欢迎[反馈问题、提出建议](https://github.com/jiejiejlj/tabrecorder/issues/new/choose)或直接提交改进。复现问题请用自制的有声演示页。公开反馈中请移除姓名、账号、会议链接和私人录制内容。
+[文档导航](docs/README.md) · [Git 工作流](docs/git-workflow-template.md) · [测试与验收](TESTING.md) · [版本与发布](docs/release.md)
 
-分支、提交、合并和标签规则见 [Git 工作流](docs/git-workflow-template.md)。没有写入权限时，先 Fork，再从自己的仓库提交 Pull Request（PR）。
+欢迎[反馈问题或提出建议](https://github.com/jiejiejlj/tabrecorder/issues/new/choose)。请提供页录版本、Chrome 版本、操作系统、安装方式和可复现的步骤。用自制素材演示，公开反馈中请移除私人录音、账号、会议链接和敏感截图。
+
+## 开始开发
+
+1. 从 `dev` 建立日常开发分支，按[分支约定](docs/git-workflow-template.md#branch-definitions)命名。没有仓库写入权限时，可先 Fork，再提交 Pull Request。
+2. 准备 Python 3.10+。自动检查另需 Node.js，建议使用 24。无需安装第三方包。以下命令都在仓库根目录执行。
+3. 运行 `python tools/build.py --watch`。首次构建完成后，打开 `chrome://extensions/`，开启「开发者模式」，加载 **`dist/extension/`**。
+4. 编辑 [src/](src/) 下的源码。监听进程重建完成后，在 Chrome 中重新加载扩展，再打开录制台。按 Ctrl+C 停止监听。只构建一次可用 `python tools/build.py`。
 
 ## 修改与验证
 
-构建需要 Python 3.10+，自动检查还需要 Node.js（建议 24）。无需安装第三方包。以下命令在仓库根目录运行。
+| 改动范围 | 从哪里开始 | 重点验证 |
+| --- | --- | --- |
+| 页面布局、设置和结果列表 | [控件与源码对照](docs/recorder.md#定位页面元素) | [模式切换、窄窗口、回放和下载](TESTING.md#录制工作台验收) |
+| 采集、编码、计时或保存 | [录制流程](docs/recorder.md#一场录制的边界) | 用自制素材试录，检查导出文件、授权中断、停止时的末块和设备释放 |
+| 界面文字与新语言 | [国际化维护](docs/i18n.md) | [所有语言及录制中切换](TESTING.md#中英文切换) |
+| 模型、实时识别或字幕 | [转写维护](docs/asr.md) | [末句、字幕时间和识别中断后的媒体保存](TESTING.md#实时转写) |
+| 页面组装、打包或发布工具 | [构建与调试](docs/build.md) | [监听和重建](TESTING.md#页面与构建)，在隔离副本中[模拟版本升级](TESTING.md#版本与发布流程) |
 
-1. 首次运行 `python tools/build.py`，再到桌面 Chrome 的 `chrome://extensions/` 加载 `dist/extension/`。同一次构建会生成 `dist/tabrecorder-extension.zip`。
-2. 编辑 [src/](src/) 下的源码，具体分工见[录制台模块](docs/recorder.md)。运行 `python tools/build.py --watch` 可监听 `src/` 和根目录 `LICENSE` 的变化，按 Ctrl+C 停止。修改构建脚本后需重新启动监听。每次重建后，在扩展管理页点击「重新加载」并重新打开录制台。
-3. 提交前运行以下命令，重新构建并执行 [tests/](tests/) 下的自动化测试。
-
-   ```sh
-   python tools/check.py
-   git diff --check
-   ```
-
-4. 按[验收步骤](TESTING.md)验证受影响的功能。涉及采集、编码或保存时，在 Chrome 中加载解压后的扩展，试录并打开导出文件。涉及权限和数据处理时，同时核对[隐私说明](PRIVACY.md)。
-5. 用户能感知的变化写入[更新记录](CHANGELOG.md)的「未发布」区，按需使用「新增」「优化」「修复」等三级标题。普通功能 PR 保留现有版本号。不要提交 `dist/`、录制文件或本地配置。
-
-## 界面文案与翻译
-
-在 [src/i18n/locales/](src/i18n/locales/) 中维护所有语言，以 `zh-CN.json` 为基准。新增文案时使用稳定的英文语义键和完整句子，保留变量占位符。请同时翻译帮助说明、无障碍标签、错误和确认提示。界面改动需检查各语言的窄窗口布局和录制中切换。
-
-新增语言只需增加一份 JSON 源文件并构建。录制台语言包和 Chrome 扩展元信息都会生成到 `dist/extension/`，详见[国际化维护指南](docs/i18n.md)。
-
-## 实时转写
-
-在 [src/asr/](src/asr/) 中维护模型加载、识别线程和字幕导出。模块分工与运行库更新步骤见[转写维护指南](docs/asr.md)。普通构建和自动检查无需下载模型。实录时按[验收步骤](TESTING.md#实时转写)使用自制语音，检查末句、时间轴和转写中断后的媒体保存。
+涉及权限、数据处理或存储时，对照[隐私说明](PRIVACY.md)核实行为。录制由用户授权启动，范围限于选定标签页和用户明确开启的会议麦克风。音视频与识别在本机处理，保持扩展无需远程脚本和遥测。
 
 ## 提交与合并
 
-按 [PR 模板](.github/pull_request_template.md)填写说明，标题写清改动效果。合并前核对差异，确认 **Build and check** 通过。压缩合并时用 PR 标题作为提交标题。
+提交前运行以下命令。第一条会重新构建、检查安装包并运行 [tests/](tests/) 下的测试。浏览器实录和交互按改动范围单独验收。
 
-推送到 `dev` 并通过 [CI](.github/workflows/ci.yml) 后，可[下载开发版](README.md#安装-chrome-扩展)。若文件与 `main` 完全相同，CI 只检查稳定版，不上传附件。
+```sh
+python tools/check.py
+git diff --check
+```
 
-## 版本来源
+- 提交源码、相关测试与说明。生成的 `dist/`、录制素材、模型权重及本地配置留在本机。
+- 用户能感知的变化写入[更新记录](CHANGELOG.md)的「未发布」，普通功能 PR 保持现有版本号。
+- 按 [PR 模板](.github/pull_request_template.md)说明改动、实际验证结果及未测项。日常 PR 目标为 `dev`，合并前确认 **Build and check** 通过。压缩合并时用 PR 标题作为提交标题。
 
-只在 [src/manifest.json](src/manifest.json) 中设置版本。构建时用 `version_name` 填充录制台版本号，没有该字段时用 `version`。`dist/extension/` 和 ZIP 中的版本号一致。
-
-| 阶段 | `version` | `version_name` | 更新记录 |
-| --- | --- | --- | --- |
-| 开发 | `0.3.0` | `0.3.0-dev` | 保留最近正式版标题，新内容写入「未发布」 |
-| 候选 | `0.3.0` | `0.3.0-rc.1` | 「未发布」留空，下一节为 `## 0.3.0` |
-| 正式 | `0.3.0` | 移除字段 | 沿用已验收的本期说明 |
-
-开发版的数字版本须高于最近正式版。候选序号从 1 开始。切换阶段时更新清单和更新记录，用 `python tools/check.py --channel dev`、`--channel rc` 或 `--channel stable` 构建并检查当前阶段。
-
-## 发布正式版本
-
-由维护者执行。版本号采用 `主版本.次版本.修订号`。在 0.x 阶段，修复通常递增修订号（如 0.1.1），新增功能通常递增次版本（如 0.2.0）。不兼容的变化请在更新记录中说明影响和迁移方法。
-
-1. 在发布分支准备候选版和更新记录，核对 README 与隐私说明，构建并按 [TESTING.md](TESTING.md) 验收。更新候选版时可递增序号。
-2. 验收通过后移除 `version_name`，运行 `python tools/build.py` 和 `python tools/check.py --channel stable --tag v0.3.0`。检查 `dist/release-notes.md`，解压 `dist/tabrecorder-extension.zip`，在 Chrome 中加载并验证扩展，再合并发布 PR。带 `--tag` 的本地检查不会创建标签或上传文件。
-3. 切换到 `main` 并同步，确认当前提交已通过验收和 CI。获准后创建新标签，不移动已发布的标签。请将示例中的 `v0.3.0` 换成本次版本。
-
-   ```sh
-   git log -1 --oneline
-   python tools/check.py --channel stable --tag v0.3.0
-   git tag -a v0.3.0 -m "TabRecorder v0.3.0"
-   ```
-
-   **推送标签会公开发布。** 单独取得发布授权后再执行以下命令。
-
-   ```sh
-   git push origin refs/tags/v0.3.0
-   ```
-
-4. [Release 工作流](https://github.com/jiejiejlj/tabrecorder/actions/workflows/release.yml)会检查标签是否位于 `main` 的第一父提交历史，并核对版本和更新记录。发布后验证 [README 下载链接](README.md#安装-chrome-扩展)指向本次的 `tabrecorder-extension.zip`。
-5. 回流后若 `dev` 仍为正式版，设置下一开发版本并重新构建。若已进入下一开发周期，保留开发标识和「未发布」内容。
-
-**紧急修复**　在修复分支上递增修订号，只记录本次修复。构建并验收后从第 2 步继续。
+开发版附件、候选版、正式版和紧急修复见[版本与发布](docs/release.md)。

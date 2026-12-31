@@ -6,42 +6,53 @@ TabRecorder 是一款 Chrome 扩展，可以录制你指定的标签页，将有
 
 **桌面版 Chrome** · **本机处理** · **无需服务器** · **[MIT](LICENSE)**
 
+[安装](#安装-chrome-扩展) · [第一次录制](#第一次录制) · [在线会议](#录制在线会议) · [实时转写](#实时转写) · [保存与回放](#管理录制结果) · [开发文档](docs/README.md)
+
 ## 安装 Chrome 扩展
 
-1. 使用桌面版 Chrome 116 或更新版本。[下载最新版扩展 ZIP](https://github.com/jiejiejlj/tabrecorder/releases/latest/download/tabrecorder-extension.zip)，解压到固定的文件夹。
-2. 打开 `chrome://extensions/`，开启「开发者模式」，点击「加载已解压的扩展程序」。
-3. 选择解压后直接包含 `manifest.json` 的文件夹。如果下载的是完整源码，请先[构建扩展](#开发与反馈)，再选择 `dist/extension/`。
-4. 打开浏览器工具栏的扩展菜单，将 TabRecorder 固定到工具栏。加载后保留这个目录。更新本地文件后，到扩展管理页点「重新加载」。
+使用桌面版 Chrome 116 或更新版本。**安装正式版只需下载并解压 ZIP**，无需安装 Python 或 Node.js。
 
-上方链接指向最新正式版，历史版本见 [GitHub Releases](https://github.com/jiejiejlj/tabrecorder/releases)。想试用新功能，可在 [dev 的 CI 记录](https://github.com/jiejiejlj/tabrecorder/actions/workflows/ci.yml?query=branch%3Adev+event%3Apush)中打开最近一次成功的开发版构建，登录 GitHub 后下载 Artifacts 中的 `tabrecorder-dev-…`。附件保留 14 天。解压附件，再解压其中的 `tabrecorder-extension.zip`，按上方步骤加载扩展。
+| 安装来源 | 加载前的准备 |
+| --- | --- |
+| [最新正式版 ZIP](https://github.com/jiejiejlj/tabrecorder/releases/latest/download/tabrecorder-extension.zip) | 将 `tabrecorder-extension.zip` 解压到固定文件夹。 |
+| [开发版 CI 附件](https://github.com/jiejiejlj/tabrecorder/actions/workflows/ci.yml?query=branch%3Adev+event%3Apush) | 登录 GitHub，打开成功的开发版构建，下载 `tabrecorder-dev-…`。先解压附件，再解压其中的 `tabrecorder-extension.zip`。 |
+| 仓库源码 | 在仓库根目录用 Python 3.10+ 运行 `python tools/build.py`，使用生成的 `dist/extension/`。[查看构建说明](docs/build.md) |
 
-录制台顶部显示版本号。带 `-dev` 的是开发版，带 `-rc.1` 等后缀的是候选版。重要录制建议使用正式版。
+1. 打开 `chrome://extensions/`，开启「开发者模式」，点击「加载已解压的扩展程序」。
+2. 选择直接包含 `manifest.json` 和 `_locales/` 的文件夹。使用源码时请选择 **`dist/extension/`**，`src/` 中的页面片段还需要组装。
+3. 在浏览器的扩展菜单中将 TabRecorder 固定到工具栏。保留加载目录，更新文件后回到扩展管理页点「重新加载」。
 
-![TabRecorder 录制本地演示课件及实时声音](assets/recording.png)
-
-## 切换语言 / Language
-
-在录制台右上角的语言菜单中选择「简体中文」或「English」。录制和回放都不会中断。首次打开时按浏览器偏好选择语言，未匹配时使用英文。浏览器允许本地存储时，扩展会记住你的选择。
-
-Use the language menu in the top right to switch between English and 简体中文, even while recording. Chrome controls the language of its own sharing and permission dialogs.
+录制台顶部显示版本。带 `-dev` 的是开发版，带 `-rc.1` 等后缀的是候选版。重要录制建议使用正式版。[查看历史版本](https://github.com/jiejiejlj/tabrecorder/releases)
 
 ## 第一次录制
 
-不确定参数怎么选时，把鼠标移到旁边的问号上查看说明。点击问号可固定说明，按 Esc 或点击空白处收起。
+| 模式 | 保存内容 | 声音来源 |
+| --- | --- | --- |
+| 录屏 | 有声视频，可另存 WAV | 所选标签页 |
+| 录音 | 仅 WAV | 所选标签页 |
+| 会议 | 有声视频、WAV 或两者 | 所选标签页，可加麦克风 |
 
-1. 在同一 Chrome 个人资料中打开来源标签页，将播放器暂停在起点，保持播放器自身有声。
-2. 点击工具栏图标打开录制台，已打开时会切回原来的录制台。
-3. 在左侧选「录屏」「录音」或「会议」，再查看保存内容和预计大小。录屏可另外保存 WAV，录音保存 WAV，会议可选择视频、WAV 或两者。语音建议先用 16 kHz、16 位、单声道。WAV 参数不改变视频音轨。
-4. 建议先选「试录 30 秒」。默认在停止后手动下载。长录制请先在底栏点「选择文件夹」，给浏览器授权写入专用文件夹。
-5. 点击底栏的「选择标签页并录制」，在 Chrome 共享框选择来源标签页并勾选共享标签页音频。不要选窗口或屏幕。看到右侧计时开始后播放内容，确认音量条有变化。
-6. 可以切换去其他程序工作。保留录制台与来源标签页，避免刷新、关闭或电脑休眠。来源网页在后台自行暂停或降帧时，录制也会受影响。
-7. 录制时可在底栏延长 10 分钟或取消定时。结束时先暂停播放器，再点「停止录制」。选择过文件夹时，等显示「已保存」。手动下载模式请在「录制结果」中逐个下载文件，在关闭页面前确认下载完成。
+1. 在同一个 Chrome 个人资料中打开来源标签页，暂停在起点，保持播放器自身有声。点击工具栏图标打开录制台，再次点击会回到已打开的录制台。
+2. 选好模式和保存内容，建议先选「试录 30 秒」。录制语音可用 16 kHz、16 位、单声道。长录制建议先在底栏点「选择文件夹」，授权写入专用目录。
+3. 点击「选择标签页并录制」。在共享框选择「Chrome 标签页」，选中来源并勾选「共享标签页音频」。**只录声音也需要共享标签页。** 选择窗口或整个屏幕无法开始录制。
+4. 看到计时开始后播放内容，确认音量条有变化。可以切到其他程序工作，请保持来源标签页和录制台打开，避免刷新、休眠或调整来源窗口大小。
+5. 结束前先暂停来源播放器，再点「停止录制」。已选文件夹时等到显示「已保存」，否则在「录制结果」逐个下载。关闭页面前请检查文件能否播放、声音和结束位置是否正确。
+
+把鼠标移到问号上可查看参数说明。点击问号可固定说明，按 Esc 或点击空白处收起。
+
+![TabRecorder 录制本地演示课件及实时声音](assets/recording.png)
+
+## 录制在线会议
+
+会议模式会保留本机播放。会议标签页通常只播放其他人的声音。需要录下自己的发言时，在共享前开启「同时录入我的麦克风」，点击「共享并授权麦克风」。选好带音频的标签页后，允许录制台使用麦克风。如果会议页已播放自己的声音，保持开关关闭即可。
+
+开启后，视频和 WAV 都会包含混音。录制台会请求浏览器消除回声，仍建议佩戴耳机，避免外放的声音被重复录入。**在会议中静音不会暂停录制台的麦克风。** 可在底栏独立暂停或恢复录入。停止录制后开关复位。
 
 ## 实时转写
 
-首次打开时默认关闭。录屏、录音和会议都能转写，只保存视频也可以。中文和英文共用一个模型，切换界面语言不改变识别语言。
+实时转写默认关闭。若录制台没有「实时转写」开关，请先确认所用版本是否包含这项功能，或按[安装说明](#安装-chrome-扩展)试用开发版。录屏、录音和会议都能转写，只保存视频也可以。中文和英文共用一个模型，切换界面语言不改变识别语言。
 
-1. 开启「实时转写」，点「导入本地模型」。已有验证版的 `zh-en-small.bin` 可以直接选择。
+1. 开启「实时转写」。若希望下次直接使用，先勾选「在此浏览器中记住模型」。已有匹配的 `zh-en-small.bin` 时，点击「导入本地模型」选择它，然后跳到第 3 步。
 2. 没有模型时，手动[下载官方中英双语小模型压缩包](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-bilingual-zh-en-2023-02-16.tar.bz2)（约 458 MB），解压到能看到 `tokens.txt` 的目录。打开「导入本地模型」，在该目录全选 ONNX 和 TXT 文件。使用顶层文件，跳过 `64` 和 `96` 子目录。程序从中选取下列文件并校验合并后的内容。
 
    - `encoder-epoch-99-avg-1.int8.onnx`
@@ -49,56 +60,41 @@ Use the language menu in the top right to switch between English and 简体中�
    - `joiner-epoch-99-avg-1.int8.onnx`
    - `tokens.txt`
 
-3. 希望下次直接使用时，在导入前勾选「在此浏览器中记住模型」。只缓存约 60 MB 的模型数据。看到「模型已就绪」后再开始录制。无需联网，运行时需要数百 MB 内存。关闭转写可卸载模型，「卸载并清除缓存」可删除本机缓存。
+3. 看到「模型已就绪」后再开始录制。识别可离线运行，需要数百 MB 内存。选择记住模型时，浏览器会缓存约 60 MB 的模型数据。关闭转写可卸载模型，「卸载并清除缓存」可删除本机缓存。
 4. 录制时右侧会显示正在修订的文字和已确认的句子，可以复制全文。停止后在「录制结果」查看按时间排列的文本。识别到语音时会额外生成同名 TXT 和 SRT。默认逐个下载，已选文件夹时一并保存。SRT 可与视频一起放入支持外挂字幕的播放器。
 
 会议中开启麦克风后，转写使用与录制相同的混音，不区分发言人。字幕时间依据录制的音频和模型时间戳估算，整场共用一条时间轴。噪声、口音、中英混说、数字和专有名词可能造成错漏，请对照原音确认。设备负载过高时会停止转写，继续录制，并保留已确认的句子。
 
-## 录制在线会议
-
-会议模式会保留本机播放。会议标签页通常只播放其他人的声音。需要录下自己的发言时，在共享前开启「同时录入我的麦克风」，并允许录制台使用麦克风。如果会议页已播放自己的声音，保持开关关闭即可。
-
-开启后，视频和 WAV 都会包含混音。录制台会请求浏览器消除回声，仍建议佩戴耳机，避免外放的声音被重复录入。**在会议中静音不会暂停录制台的麦克风。** 可在底栏独立暂停或恢复录入。停止录制后开关复位。
-
 ## 管理录制结果
 
-- 默认在「录制结果」逐个点击下载，使用 Chrome 的下载位置，通常是系统的 Downloads 文件夹。若浏览器设置了下载前询问，请按提示选择位置。
-- 「已发起下载」只表示已向浏览器发出请求。请在 Chrome 中确认文件已保存。取消或失败后可选择「再次下载」，确认后重试。选过文件夹的录制会直接写入该目录，无需再次下载。
-- 本页按录制时间保留多次结果，最新一条排在最前。展开记录可以回看、试听和下载。移除一条不会删除磁盘文件。刷新或关闭页面后列表会清空，未保存的录制无法恢复。
-- 多次长录制会占用浏览器临时存储空间。建议先选专用文件夹，保存后及时移除不再需要的预览。
+- **手动下载**沿用 Chrome 下载设置。「已发起下载」只表示浏览器收到了请求。取消或失败后可点「再次下载」，确认后重试。
+- 录制前点**「选择文件夹」**，录制时会分块写入所选目录，保存成功后无需再下载。若某份转写文件写入失败，可在结果中单独下载。
+- **最新录制排在最前**，展开记录可回看、试听和下载。移除记录可以释放预览占用的资源，已存到磁盘的文件仍会保留。
+
+**刷新或关闭录制台会清空历史列表，未保存的录制无法恢复。** 多次长录制会占用浏览器临时存储空间，建议保存后及时移除不再需要的预览。
+
+## 切换语言 / Language
+
+在录制台右上角的语言菜单中选择「简体中文」或「English」。录制和回放都不会中断。首次打开时按浏览器偏好选择语言，未匹配时使用英文。浏览器允许本地存储时，扩展会记住你的选择。
+
+Use the language menu in the top right to switch between English and 简体中文, even while recording. Chrome controls the language of its own sharing and permission dialogs.
 
 ## 功能与限制
 
 - 视频支持三种分辨率和帧率上限，优先尝试 MP4，也可选 WebM。实际编码能力由浏览器和设备决定。
-- WAV 支持 8 至 48 kHz 的七档采样率、单声道或双声道、16／24／32 位整数 PCM。单份接近 2 GB 会自动分卷。
-- 定时包括中途暂停与等待，默认 1 小时，可手动停止、延长或取消定时。来源网页播放结束时请检查是否已停止。
+- WAV 参数不改变视频音轨。WAV 支持 8 至 48 kHz 的七档采样率、单声道或双声道、16／24／32 位整数 PCM。单份接近 2 GB 会自动分卷。
+- 定时默认 1 小时，暂停来源播放器或等待也会计时。可手动停止、延长 10 分钟或取消定时。来源网页在后台暂停或降帧时，录制也会受影响。来源播放结束后请确认录制已停止。
 - 录屏和录音默认尝试关闭所选标签页的本机回放声音。若浏览器不能确认该设置，录制台会停止本次尝试，避免意外外放。
 - 录制按播放时间进行。扩展不提供受限内容解锁或后台下载。请遵守适用的录制许可与平台规则。
 
 ## 开发与反馈
 
-从源码安装时，请使用 Python 3.10 或更新版本，在仓库根目录运行 `python tools/build.py`。在 Chrome 扩展管理页加载 **`dist/extension/`**。构建还会生成可分发的 `dist/tabrecorder-extension.zip`。录制时不需要 Python。
+[文档导航](docs/README.md) · [贡献指南](CONTRIBUTING.md) · [构建与调试](docs/build.md) · [录制台模块](docs/recorder.md) · [测试与验收](TESTING.md)
 
-开发时编辑 `src/` 中的 JavaScript、HTML 和 CSS。可运行 `python tools/build.py --watch` 监听改动并自动重建。重建后在扩展管理页点击「重新加载」，再打开录制台。
+从源码开发时编辑 `src/`，运行 `python tools/build.py --watch` 自动重建。每次构建成功后在 Chrome 中重新加载扩展，再打开录制台。
 
 推理使用随程序提供的 [sherpa-onnx WebAssembly](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.12.20)，第三方声明见 [NOTICES.txt](src/asr/vendor/NOTICES.txt)。模型权重由使用者单独导入。普通构建不下载依赖。
 
-| 路径 | 内容 |
-| --- | --- |
-| [贡献指南](CONTRIBUTING.md) | 构建、验证和发布 |
-| [Git 工作流](docs/git-workflow-template.md) | 分支、提交和合并 |
-| [AGENTS.md](AGENTS.md) | Agent 开始任务前的检查项和项目约定 |
-| [src/](src/) | Manifest V3 扩展源码，工具栏入口为 `launch.js`，录制台入口为 `recorder.js` |
-| [录制台模块](docs/recorder.md) | 录制设置、标签页采集、文件写入、历史结果和界面分工 |
-| [src/i18n/](src/i18n/) | 语言包、语言选择和文案更新逻辑 |
-| [src/asr/](src/asr/) | 本地模型加载、实时转写和字幕导出逻辑 |
-| [tools/build.py](tools/build.py) | 组装页面、样式和语言包，生成扩展目录和 ZIP |
-| [tools/check.py](tools/check.py) | 检查模块依赖、录制行为、构建产物、版本号和更新记录 |
-| [tests/](tests/) | Python 和 JavaScript 自动化测试 |
-| [docs/i18n.md](docs/i18n.md) | 维护翻译、新增语言和验证切换效果 |
-| [docs/asr.md](docs/asr.md) | 维护转写会话、字幕时间轴和离线推理库 |
-| [assets/](assets) | 用本地演示素材录制的界面截图 |
+提交 [Issue](https://github.com/jiejiejlj/tabrecorder/issues/new/choose) 时请说明页录版本、Chrome 版本、系统、安装方式和复现步骤。请用自制素材复现，避免上传私人录音、视频、会议链接或含敏感信息的截图。
 
-提交 [Issue](https://github.com/jiejiejlj/tabrecorder/issues) 时请说明 Chrome 版本、系统、录制模式和复现步骤。请勿上传涉及他人隐私的录音、视频或截图。
-
-[隐私说明](PRIVACY.md) · [更新记录](CHANGELOG.md) · [测试范围](TESTING.md) · [MIT 许可证](LICENSE)
+[隐私说明](PRIVACY.md) · [更新记录](CHANGELOG.md) · [MIT 许可证](LICENSE)

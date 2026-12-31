@@ -1,42 +1,54 @@
 # 录制台模块
 
-[工具栏入口](../src/launch.js)负责打开或复用录制台。[recorder.html](../src/recorder.html) 只加载一个原生 ES 模块 [recorder.js](../src/recorder.js)，由它协调一场录制的开始、计时和结束。
+[文档导航](README.md) · [构建与调试](build.md) · [录制工作台验收](../TESTING.md#录制工作台验收)
 
-| 要修改的行为 | 源码位置 |
-| --- | --- |
-| 录制模式、音频预设、时长校验、文件数量和容量估算 | [settings/](../src/settings/) |
-| 共享范围、麦克风授权、混音、PCM 采样、视频编码和设备释放 | [capture/](../src/capture/) |
-| 分块写入、WAV 文件头和分卷、文件夹保存与失败处理 | [output/](../src/output/) |
-| 历史记录、播放器、待下载计数、下载确认和预览地址释放 | [results/](../src/results/) |
-| 录制状态、预览、音量、帮助弹框与显示格式 | [ui/](../src/ui/) |
-| 界面文案、语言选择、数字和日期格式 | [国际化维护指南](i18n.md) |
-| 模型、实时转写、字幕生成和历史文字 | [转写维护指南](asr.md) |
+点击工具栏图标时，[launch.js](../src/launch.js) 打开录制台，或切回已有的录制台。页面骨架在 [src/recorder.html](../src/recorder.html)，唯一的页面脚本入口是 [src/recorder.js](../src/recorder.js)。页面在构建时组装，排查界面问题时可从 Chrome 开发者工具复制元素 ID，回到 `src/` 查找对应片段。
 
 ## 定位页面元素
 
-| 界面区域 | HTML 片段 | 样式 |
-| --- | --- | --- |
-| 页面骨架、首次使用说明与页脚 | [recorder.html](../src/recorder.html) | [studio.css](../src/studio.css) |
-| 页眉、监视区、底栏 | [header.html](../src/ui/header.html)、[monitor.html](../src/ui/monitor.html)、[controls.html](../src/ui/controls.html) | [ui/studio.css](../src/ui/studio.css) |
-| 录制模式、预计输出、音视频参数与时长 | [settings/settings.html](../src/settings/settings.html) | [settings.css](../src/settings/settings.css) |
-| 模型导入与实时转写 | [asr/settings.html](../src/asr/settings.html)、[asr/live.html](../src/asr/live.html) | [asr.css](../src/asr/asr.css) |
-| 结果列表、单场记录与文件模板 | [results.html](../src/results/results.html) | [results.css](../src/results/results.css) |
-| 帮助弹框 | [help.html](../src/ui/help.html) | [help.css](../src/ui/help.css) |
+下表中的文件路径均相对 [src/](../src/)。HTML 决定元素位置，CSS 控制外观，JavaScript 负责行为和动态状态。
 
-在页面中单独一行写入 `<!-- include: ui/header.html -->` 即可插入片段。路径始终相对 `src/`，片段可以嵌套。例如，转写设置由录制设置引入，实时文字由监视区引入。保持整页元素 ID 唯一。页眉中的 `{{version}}` 由清单提供，修改版本时只需编辑 [manifest.json](../src/manifest.json)。
+| 界面区域与示例 ID | HTML | CSS | 交互与状态 |
+| --- | --- | --- | --- |
+| 页面布局、使用说明、页脚 | [recorder.html](../src/recorder.html) | [studio.css](../src/studio.css) | [recorder.js](../src/recorder.js) |
+| 页眉、版本和语言菜单 `#language` | [ui/header.html](../src/ui/header.html) | [ui/studio.css](../src/ui/studio.css) | [i18n/index.js](../src/i18n/index.js) |
+| 模式、麦克风、输出估算、音视频参数和时长 `#setup` | [settings/settings.html](../src/settings/settings.html) | [settings/settings.css](../src/settings/settings.css) | [settings/index.js](../src/settings/index.js) |
+| 模型导入 `#modelOptions` | [asr/settings.html](../src/asr/settings.html) | [asr/asr.css](../src/asr/asr.css) | [asr/index.js](../src/asr/index.js) |
+| 监视区、音量、剩余时间 `#remaining` | [ui/monitor.html](../src/ui/monitor.html) | [ui/studio.css](../src/ui/studio.css) | [ui/studio.js](../src/ui/studio.js)、[ui/format.js](../src/ui/format.js) |
+| 实时文字与复制 `#live` | [asr/live.html](../src/asr/live.html) | [asr/asr.css](../src/asr/asr.css) | [asr/index.js](../src/asr/index.js) |
+| 底栏、文件夹、开始与停止 `#start` | [ui/controls.html](../src/ui/controls.html) | [ui/studio.css](../src/ui/studio.css) | [recorder.js](../src/recorder.js) 绑定操作，[ui/studio.js](../src/ui/studio.js) 控制按钮状态 |
+| 历史列表、记录和文件模板 `#recordings` | [results/results.html](../src/results/results.html) | [results/results.css](../src/results/results.css) | [results/index.js](../src/results/index.js) |
+| 帮助弹框 `#asrHelp` 等 | [ui/help.html](../src/ui/help.html) | [ui/help.css](../src/ui/help.css) | [ui/help.js](../src/ui/help.js) |
 
-新增样式表时按层叠顺序加入 [tools/build.py](../tools/build.py) 的 `CSS_FILES`。构建会把完整页面和合并后的样式写入 `dist/extension/recorder.html` 与 `dist/extension/studio.css`。开发时运行 `python tools/build.py --watch`，每次重建后在 Chrome 重新加载 `dist/extension/`。
+例如，要修改「实时转写」旁的问号，按钮在 `asr/settings.html`，它的 `popovertarget="asrHelp"` 指向 `ui/help.html` 中的弹框。要改说明文字，沿 `data-i18n` 的键去[语言源文件](../src/i18n/locales/)修改。弹框的悬停、固定和定位由 `ui/help.js` 统一处理。
 
 ## 一场录制的边界
 
-1. 点击开始时读取设置，按当时的界面语言确定文件名前缀。在这次点击触发的调用中请求标签页共享。仅在会议模式勾选麦克风、且已确认共享范围和音轨后请求麦克风。
-2. 采集模块选定实际支持的视频格式后，输出模块打开文件。文件就绪后再次检查轨道，再连接采样节点并启动编码器。准备失败时先释放设备，再撤销写入。
-3. 录制台按有效 PCM 帧数计时，超过定时终点的采样会被截掉。WAV 和转写收到的采样范围一致，识别线程只取得副本。设置估算与实际分卷都使用 [wav.js](../src/output/wav.js) 中的格式参数。
-4. 手动停止、定时结束、共享中断或写入失败都进入同一结束流程。先停麦，等待最后的采样和视频块，再并行完成媒体写入和末句识别。字幕写入失败时保留手动下载入口。
-5. 每条历史记录独立管理文件和预览地址。移除记录会释放该条记录的播放器和地址，已保存的文件保持原样。切换语言仅刷新文字。
+### 读取设置与授权
+
+[settings/index.js](../src/settings/index.js) 的 `readSettings()` 读取模式、是否录入麦克风、输出格式和时长。`estimate()` 与实际分卷共用 [output/wav.js](../src/output/wav.js) 中的格式参数。只改了预估大小或分卷规则时，也要核对另一处的结果。
+
+[recorder.js](../src/recorder.js) 的 `start()` 暂停旧记录的回放，用当时的界面语言生成文件名前缀。在启动点击的调用链中，[capture/index.js](../src/capture/index.js) 的 `prepare()` 请求共享并核对标签页与音轨。仅在会议模式且用户勾选麦克风时，才继续申请麦克风权限。
+
+### 采集、计时与写入
+
+采集模块选定实际视频格式后，[output/index.js](../src/output/index.js) 打开文件。采集模块在开始前再次检查轨道。若准备失败，先释放设备，再撤销已打开的写入。
+
+| 数据 | 处理位置 | 交付方式 |
+| --- | --- | --- |
+| 标签页与会议麦克风 | [capture/audio.js](../src/capture/audio.js) | 混音送入视频编码和音频采样，会议麦克风可单独暂停或恢复。 |
+| PCM 音频 | [capture/pcm-worklet.js](../src/capture/pcm-worklet.js)、[recorder.js](../src/recorder.js) 的 `update()` | 按有效帧数计时，截去定时终点之后的采样。WAV 使用有效数据，转写线程接收其副本。 |
+| 视频 | [capture/video.js](../src/capture/video.js) | 按支持情况尝试编码器，每个视频块交给 `writeVideo()`。 |
+| 转写与字幕 | [asr/index.js](../src/asr/index.js)、[asr/worker.js](../src/asr/worker.js) | 只保存视频时也可转写。识别中断时继续录制，保留已有定稿。详见[转写维护](asr.md)。 |
+
+### 停止与历史记录
+
+1. 手动停止、定时结束、共享中断和录制中写入失败都由 `end()` 协调。停止麦克风后，等待采集模块送完最后的视频块和 PCM。
+2. `output.finish()` 接收转写结束的 Promise，并行完成媒体写入和末句识别。各文件分别报告结果。字幕写入目录失败时仍可手动下载。
+3. [results/index.js](../src/results/index.js) 克隆 `#recording` 和 `#file` 模板。每场分别维护预览地址和待下载状态。移除时只释放该场播放器与地址，磁盘文件保留。
+
+切换语言只刷新文字和无障碍标签。请保留当前录制、播放位置、文件名前缀和下载地址，具体写法见[国际化维护](i18n.md#增加或修改一条文案)。异步错误通过 [errors.js](../src/errors.js) 保留翻译键，显示时再按当前语言生成提示。
 
 ## 新增或移动脚本
 
-页面模块用带 `.js` 后缀的相对路径导入，并同步修改 [tools/build.py](../tools/build.py) 的 `PAGE_MODULES`。独立加载的 AudioWorklet、Worker 和第三方资源在 `runtime_files()` 中列出，移动时同时更新调用路径。
-
-根目录的 `package.json` 让 Node.js 直接导入 `dist/extension/` 下的扩展模块执行测试，无需安装依赖。运行 `python tools/check.py` 后，按[验收步骤](../TESTING.md)检查受影响的模式。
+页面模块、Worker 和 AudioWorklet 的打包方式不同。按[新增或移动文件](build.md#新增或移动文件)更新路径与资源清单，再根据[测试对照表](../TESTING.md)选择受影响的测试。
