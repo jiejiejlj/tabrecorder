@@ -1,0 +1,72 @@
+/* 就近查看参数说明，不改变表单布局 */
+.caption {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+button[popovertarget] {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  vertical-align: middle;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: -3px 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #58736c;
+  font: 600 11px/1 Arial, sans-serif;
+}
+button[popovertarget]::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #8ea99f;
+  border-radius: 50%;
+}
+button[popovertarget]:is(:hover, :focus-visible, [aria-expanded=true]) {
+  color: var(--green);
+  background: var(--wash);
+}
+button[popovertarget]:is(:hover, :focus-visible, [aria-expanded=true])::before {
+  border-color: currentColor;
+}
+.preset button[popovertarget] { margin-inline: -6px; }
+.actions button[popovertarget] {
+  font-size: 13px;
+  width: 30px;
+  height: 30px;
+}
+.actions button[popovertarget]:has(+ #start[hidden]) { display: none; }
+
+/* 帮助浮层 */
+[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(308px, 100% - 16px);
+  max-height: calc(100% - 16px);
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  box-shadow: 0 5px 22px #0d38262b;
+  background: white;
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.65;
+}
+[popover] b { font-size: 14px; color: var(--green); }
+[popover] p { margin-top: 6px; }
+
+@media (pointer: coarse) {
+  button[popovertarget] {
+    width: 32px;
+    height: 32px;
+    margin: -4px 0;
+    font-size: 13px;
+  }
+  button[popovertarget]::before { inset: 7px; }
+}

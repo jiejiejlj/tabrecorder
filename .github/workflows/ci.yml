@@ -19,7 +19,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 -m unittest discover -s tools
       - name: Check the target branch and build the extension
         id: build
         run: |

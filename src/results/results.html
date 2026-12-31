@@ -1,0 +1,37 @@
+<section class="panel result" id="result" aria-labelledby="resultsTitle" hidden>
+  <div class="flex">
+    <h2 id="resultsTitle" data-i18n="results.title"></h2>
+    <span class="minor" id="resultCount" role="status"></span>
+  </div>
+  <p class="minor" data-i18n="results.notice"></p>
+  <div id="recordings"></div>
+</section>
+
+<template id="recording">
+  <article class="recording">
+    <details open>
+      <summary><span class="sessionName"></span><span class="sessionInfo"></span><span class="progress"></span></summary>
+      <p class="minor report"></p>
+      <section class="transcript" hidden>
+        <div class="flex">
+          <h2 data-i18n="asr.title"></h2>
+          <button type="button" class="copyText" data-i18n="asr.copy"></button>
+        </div>
+        <div class="cues" tabindex="0" role="region" data-i18n-aria-label="asr.title"></div>
+      </section>
+      <div class="fileList"></div>
+      <div class="players"></div>
+    </details>
+    <button type="button" class="remove" data-i18n="results.remove"></button>
+  </article>
+</template>
+
+<template id="file">
+  <div class="files">
+    <div>
+      <b></b>
+      <p class="minor"><span class="info"></span>　<span class="fileState"></span></p>
+    </div>
+    <button type="button" class="save"></button>
+  </div>
+</template>

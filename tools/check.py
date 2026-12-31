@@ -1,49 +1,46 @@
-"""Build and check the Chrome extension ZIP without rewriting tracked files."""
+"""Build TabRecorder and verify the unpacked extension, ZIP, tests and release metadata."""
 import argparse
-from html.parser import HTMLParser
 import json
 import re
 import subprocess
+import sys
 from zipfile import ZipFile
 
-from build import DIST, EXT, PAGE_ENTRY, PAGE_MODULES, ROOT, build, extension_files, version_numbers
-
-
-class RecorderPage(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.scripts = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "script":
-            attrs = dict(attrs)
-            self.scripts.append((attrs.get("type"), attrs.get("src")))
+if __package__:
+    from . import build as builder
+else:
+    import build as builder
 
 
 def check_assets():
-    with ZipFile(DIST / "tabrecorder-extension.zip") as archive:
-        manifest = json.loads(archive.read("manifest.json"))
-        locales = [path.relative_to(EXT).as_posix() for path in (EXT / "_locales").glob("*/messages.json")]
-        required = extension_files(manifest, locales)
-        if manifest["background"]["service_worker"] != "launch.js":
-            raise ValueError("Unexpected background service worker")
+    ext = builder.EXT
+    manifest = json.loads((ext / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["background"]["service_worker"] != "launch.js":
+        raise ValueError("Unexpected background service worker")
+    locales = {f"_locales/{p.stem.replace('-', '_')}/messages.json"
+               for p in (builder.SRC / "i18n/locales").glob("*.json")}
+    required = builder.runtime_files(manifest) | locales | {
+        "recorder.html", "studio.css", "LICENSE", builder.LOCALE_BUNDLE,
+    }
+    actual = {path.relative_to(ext).as_posix() for path in ext.rglob("*") if path.is_file()}
+    if actual != required:
+        raise ValueError(f"Unexpected unpacked contents: {actual ^ required}")
+    with ZipFile(builder.ARCHIVE) as archive:
         if sorted(archive.namelist()) != sorted(required):
             raise ValueError(f"Unexpected ZIP contents: {set(archive.namelist()) ^ required}")
         for name in sorted(required):
-            if archive.read(name) != (EXT / name).read_bytes():
+            if archive.read(name) != (ext / name).read_bytes():
                 raise ValueError(f"Incorrect ZIP entry: {name}")
-        page = RecorderPage()
-        page.feed(archive.read("recorder.html").decode("utf-8"))
-        page.close()
-        if page.scripts != [("module", PAGE_ENTRY)]:
-            raise ValueError(f"Expected one recorder module entry, got {page.scripts}")
-
-    for script in sorted(EXT.rglob("*.js")):
+    for script in sorted(ext.rglob("*.js")):
         subprocess.run(["node", "--check", script], check=True)
 
 
-def check_module(test_file, *args):
-    subprocess.run(["node", ROOT / "tools" / test_file, *args], cwd=ROOT, check=True)
+def check_tests():
+    root = builder.ROOT
+    subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=root, check=True)
+    for test in sorted((root / "tests").glob("check-*.js")):
+        args = sorted(builder.PAGE_MODULES) if test.name == "check-i18n.js" else []
+        subprocess.run(["node", test, *args], cwd=root, check=True)
 
 
 def release_notes(text, version, tag=None, channel=None):
@@ -62,7 +59,7 @@ def release_notes(text, version, tag=None, channel=None):
     if heading != "未发布" or not notes.strip():
         raise ValueError("Expected '## 未发布' followed by a version with release notes")
     if actual == "dev":
-        if version_numbers(number) <= version_numbers(latest):
+        if builder.version_numbers(number) <= builder.version_numbers(latest):
             raise ValueError(f"Development version {version} must be newer than {latest}")
     elif latest != number:
         raise ValueError(f"Expected '## {number}' immediately after '## 未发布'")
@@ -76,15 +73,11 @@ if __name__ == "__main__":
     parser.add_argument("--tag", help="Validate a release tag and extract its changelog entry")
     parser.add_argument("--channel", choices=("stable", "dev", "rc"), help="Require this kind of build")
     args = parser.parse_args()
-    version = build(check=True)
+    version = builder.build()
     check_assets()
-    check_module("check-i18n.js", *sorted(PAGE_MODULES))
-    check_module("check-asr.js")
-    check_module("check-capture.js")
-    check_module("check-output.js")
-    check_module("check-settings.js")
-    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    check_tests()
+    text = (builder.ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     notes = release_notes(text, version, args.tag, args.channel)
     if args.tag is not None:
-        (DIST / "release-notes.md").write_text(notes, encoding="utf-8", newline="\n")
+        (builder.DIST / "release-notes.md").write_text(notes, encoding="utf-8", newline="\n")
     print(f"TabRecorder v{version} checks passed.")

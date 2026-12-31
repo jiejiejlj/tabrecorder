@@ -6,29 +6,29 @@
 
 ## 修改与验证
 
-1. 修改 `extension/` 中的源码。各功能的入口及新增文件的打包步骤见[录制台模块](docs/recorder.md)。在桌面 Chrome 的 `chrome://extensions/` 加载这个目录，修改后重新加载扩展，再打开录制台。
-2. 提交前在项目根目录运行 `python tools/check.py` 和 `git diff --check`。修改录制台或构建逻辑后，按下列顺序完成构建和验证。需要 Python 3.10+ 和 Node.js（建议 24），无需安装第三方包。
+构建需要 Python 3.10+，自动检查还需要 Node.js（建议 24）。无需安装第三方包。以下命令在仓库根目录运行。
+
+1. 首次运行 `python tools/build.py`，再到桌面 Chrome 的 `chrome://extensions/` 加载 `dist/extension/`。同一次构建会生成 `dist/tabrecorder-extension.zip`。
+2. 编辑 [src/](src/) 下的源码，具体分工见[录制台模块](docs/recorder.md)。运行 `python tools/build.py --watch` 可监听 `src/` 和根目录 `LICENSE` 的变化，按 Ctrl+C 停止。修改构建脚本后需重新启动监听。每次重建后，在扩展管理页点击「重新加载」并重新打开录制台。
+3. 提交前运行以下命令，重新构建并执行 [tests/](tests/) 下的自动化测试。
 
    ```sh
-   python tools/build.py
-   python -m unittest discover -s tools
    python tools/check.py
    git diff --check
    ```
 
-   构建会同步 `extension/recorder.html` 的版本号、`extension/LICENSE` 和语言包，生成 `dist/tabrecorder-extension.zip`。检查同步的差异并随源码一起提交。不要提交 `dist/`、录制文件或本地配置。
-3. 按[验收步骤](TESTING.md)验证受影响的功能。涉及采集、编码或保存时，在 Chrome 中加载解压后的扩展，试录并打开导出文件。涉及权限和数据处理时，同时核对[隐私说明](PRIVACY.md)。
-4. 用户能感知的变化写入[更新记录](CHANGELOG.md)的「未发布」区，按需使用「新增」「优化」「修复」等三级标题。普通功能 PR 保留现有版本号。
+4. 按[验收步骤](TESTING.md)验证受影响的功能。涉及采集、编码或保存时，在 Chrome 中加载解压后的扩展，试录并打开导出文件。涉及权限和数据处理时，同时核对[隐私说明](PRIVACY.md)。
+5. 用户能感知的变化写入[更新记录](CHANGELOG.md)的「未发布」区，按需使用「新增」「优化」「修复」等三级标题。普通功能 PR 保留现有版本号。不要提交 `dist/`、录制文件或本地配置。
 
 ## 界面文案与翻译
 
-在 [extension/i18n/locales/](extension/i18n/locales/) 中维护所有语言，以 `zh-CN.json` 为基准。新增文案时使用稳定的英文语义键和完整句子，保留变量占位符。请同时翻译帮助说明、无障碍标签、错误和确认提示。界面改动需检查各语言的窄窗口布局和录制中切换。
+在 [src/i18n/locales/](src/i18n/locales/) 中维护所有语言，以 `zh-CN.json` 为基准。新增文案时使用稳定的英文语义键和完整句子，保留变量占位符。请同时翻译帮助说明、无障碍标签、错误和确认提示。界面改动需检查各语言的窄窗口布局和录制中切换。
 
-新增语言只需增加一份 JSON 源文件并构建。将生成的 `extension/i18n/locales.generated.js` 和 `extension/_locales/` 随源文件一起提交，详见[国际化维护指南](docs/i18n.md)。
+新增语言只需增加一份 JSON 源文件并构建。录制台语言包和 Chrome 扩展元信息都会生成到 `dist/extension/`，详见[国际化维护指南](docs/i18n.md)。
 
 ## 实时转写
 
-在 [extension/asr/](extension/asr/) 中维护模型加载、识别线程和字幕导出。模块分工与运行库更新步骤见[转写维护指南](docs/asr.md)。普通构建和自动检查无需下载模型。实录时按[验收步骤](TESTING.md#实时转写)使用自制语音，检查末句、时间轴和转写中断后的媒体保存。
+在 [src/asr/](src/asr/) 中维护模型加载、识别线程和字幕导出。模块分工与运行库更新步骤见[转写维护指南](docs/asr.md)。普通构建和自动检查无需下载模型。实录时按[验收步骤](TESTING.md#实时转写)使用自制语音，检查末句、时间轴和转写中断后的媒体保存。
 
 ## 提交与合并
 
@@ -38,7 +38,7 @@
 
 ## 版本来源
 
-只在 [extension/manifest.json](extension/manifest.json) 中设置版本。显示版本优先取 `version_name`，没有该字段时取 `version`。直接加载源码目录和加载解压后的扩展时，录制台显示相同的版本号。
+只在 [src/manifest.json](src/manifest.json) 中设置版本。构建时用 `version_name` 填充录制台版本号，没有该字段时用 `version`。`dist/extension/` 和 ZIP 中的版本号一致。
 
 | 阶段 | `version` | `version_name` | 更新记录 |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@
 | 候选 | `0.3.0` | `0.3.0-rc.1` | 「未发布」留空，下一节为 `## 0.3.0` |
 | 正式 | `0.3.0` | 移除字段 | 沿用已验收的本期说明 |
 
-开发版的数字版本须高于最近正式版。候选序号从 1 开始。切换阶段后运行构建脚本，提交所有同步文件。可以用 `python tools/check.py --channel dev`、`--channel rc` 或 `--channel stable` 检查当前阶段。
+开发版的数字版本须高于最近正式版。候选序号从 1 开始。切换阶段时更新清单和更新记录，用 `python tools/check.py --channel dev`、`--channel rc` 或 `--channel stable` 构建并检查当前阶段。
 
 ## 发布正式版本
 

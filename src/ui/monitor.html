@@ -1,0 +1,55 @@
+<section class="stage" id="stage" data-mode="idle" data-i18n-aria-label="app.monitor">
+  <div class="panelTitle">
+    <span class="status" id="status"></span>
+    <span class="minor" id="format"></span>
+  </div>
+  <figure>
+    <video id="monitor" hidden autoplay muted playsinline disablepictureinpicture></video>
+    <div class="empty" id="empty">
+      <svg viewBox="0 0 56 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="52" height="38" rx="5"/><path d="M2 11h52m-46-4h.5m4 0h.5"/><path d="m24 19 10 6-10 6z" fill="currentColor"/></svg>
+      <b id="previewTitle"></b>
+      <p id="previewHint"></p>
+    </div>
+  </figure>
+  <div class="audioPanel empty" id="audioPanel" hidden>
+    <svg viewBox="0 0 56 42" aria-hidden="true"><path d="M3 18v6m6-13v20m6-24v28m6-19v10m7-23v36m7-27v18m6-23v28m6-20v12m6-9v6"/></svg>
+    <b id="audioTitle"></b>
+    <div class="spec">
+      <span id="sumRate"></span>
+      <span id="sumCh"></span>
+      <span id="sumBits"></span>
+    </div>
+    <p id="audioDescription"></p>
+  </div>
+
+  <!-- include: asr/live.html -->
+  <div class="counter">
+    <div id="clock">00:00:00</div>
+    <div class="bars">
+      <div class="flex">
+        <span>−60</span>
+        <span id="meterText"></span>
+        <span>0</span>
+      </div>
+      <div class="bar">
+        <i id="level"></i>
+      </div>
+    </div>
+  </div>
+  <div class="timing flex">
+    <span id="remaining"></span>
+    <span class="mono" id="size"></span>
+  </div>
+  <div class="flex" id="sources" hidden>
+    <span data-i18n="audio.tab"></span>
+    <span id="micState" role="status"></span>
+  </div>
+  <div class="notice">
+    <div class="message">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.3m0 3.7v4"/></svg>
+      <p id="msg" role="status"></p>
+    </div>
+    <p id="route" hidden></p>
+    <p class="disclosure" data-i18n="app.disclosure"></p>
+  </div>
+</section>

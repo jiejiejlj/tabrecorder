@@ -6,6 +6,10 @@
 
 - 录屏、录音和会议可选本机中英文实时转写。支持导入、缓存及清除轻量模型，录制中可查看和复制文字，停止后可随录制保存 TXT 文本和 SRT 字幕。识别中断时继续录制并保留已确认的句子。
 
+### 变更
+
+- 从源码安装时，先运行 `python tools/build.py`，再在 Chrome 中加载 `dist/extension/`。使用发布版 ZIP 的安装步骤保持不变。
+
 ### 移除
 
 - 停止提供单文件 HTML 版。今后仅发布 Chrome 扩展安装包 `tabrecorder-extension.zip`，解压后在 Chrome 扩展管理页加载。

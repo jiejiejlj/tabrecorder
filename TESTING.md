@@ -4,19 +4,27 @@
 
 ## 提交前检查
 
-在项目根目录运行 `python tools/check.py`，需要 Python 3.10+ 和 Node.js。脚本构建 `dist/tabrecorder-extension.zip`，检查扩展脚本语法和 ZIP 内容，确认录制台版本号、许可证和语言包已同步，并核对更新记录。若提示文件过期，请运行 `python tools/build.py`，检查差异后重新验证。
+在仓库根目录运行 `python tools/check.py`，需要 Python 3.10+ 和 Node.js。脚本运行 Python 单元测试，构建 `dist/extension/` 和 `dist/tabrecorder-extension.zip`，检查扩展脚本语法、打包内容及更新记录，并对构建后的扩展运行 JavaScript 测试。
+
+单独运行 Python 测试可用 `python -m unittest discover -s tests`。单独调试 JavaScript 测试时先运行 `python tools/build.py`，再运行对应脚本，例如 `node tests/check-asr.js`。
 
 检查还会从录制台入口追踪静态导入，核对打包清单。设置测试覆盖模式切换、定时和容量估算。采集测试使用模拟设备与实际 PCM 处理器，检查共享范围、迟到的麦克风授权、停止时的音视频末块和资源释放。输出测试用小容量分卷和内存目录检查 WAV 文件头、异步写入、部分失败及字幕下载回退。浏览器中的预览、下载和历史记录按下方步骤验收。
 
-自动检查不启动 Chrome。改动录制、保存或界面时，请在 Chrome 中加载解压后的扩展，验证受影响的操作，并在 PR 中写明环境、结果和未测项目。
+自动检查不启动 Chrome。改动录制、保存或界面时，请在 Chrome 中加载 `dist/extension/`，验证受影响的操作，并在 PR 中写明环境、结果和未测项目。
+
+## 页面与构建
+
+在隔离副本运行 `python tools/build.py --watch`。修改一个 HTML 片段、一个模块样式和一条翻译，逐次确认 `dist/extension/` 与 ZIP 内容一致。每次在 Chrome 中重新加载扩展并打开录制台，确认修改生效。检查 `src/` 下不会写入组装后的页面、语言包或许可证副本。
+
+分别尝试引用不存在的片段、让片段循环引用和重复使用元素 ID。确认构建能指出错误，修正后监听模式能继续构建。
 
 ## 版本与发布流程
 
-运行 `python -m unittest discover -s tools` 验证版本格式、开发周期、候选版转正式版和错误标签。构建或发布逻辑变更时，再复制源码到隔离目录进行以下检查。全程无需推送标签。
+构建或发布逻辑变更时，在隔离副本中修改 `src/manifest.json` 和 `CHANGELOG.md`，进行以下检查。全程无需推送标签。
 
-1. 在清单中设置高于最近已发布版本的 `version` 和对应的 `version_name`（如 `0.3.0-dev`），在「未发布」中填写测试说明。运行 `python tools/build.py` 和 `python tools/check.py --channel dev`。确认下载包只有 `tabrecorder-extension.zip`，包中录制台的版本标识与清单中的 `version_name` 相同。尝试 `--tag v0.3.0`，应被拒绝。
+1. 在清单中设置高于最近已发布版本的 `version` 和对应的 `version_name`（如 `0.3.0-dev`），在「未发布」中填写测试说明。运行 `python tools/check.py --channel dev`。确认 `dist/extension/` 和 ZIP 中的录制台版本标识与清单中的 `version_name` 相同。尝试 `--tag v0.3.0`，应被拒绝。
 2. 将说明移到 `## 0.3.0`，保留空的「未发布」。改为 `0.3.0-rc.1` 并重新构建，`--channel rc` 应通过，正式标签仍应被拒绝。
-3. 移除 `version_name`，重新构建，运行 `python tools/check.py --channel stable --tag v0.3.0`。核对 `dist/release-notes.md` 仅含本期内容。错误标签、未清空的「未发布」和未同步的页面都应使发布检查失败。
+3. 移除 `version_name`，运行 `python tools/check.py --channel stable --tag v0.3.0`。核对 `dist/release-notes.md` 仅含本期内容。错误标签、未清空的「未发布」和缺失的本期说明都应使发布检查失败。
 4. 解压 `dist/tabrecorder-extension.zip`，在 Chrome 中加载解压目录，核对版本标识与窄窗口布局，并按下方步骤使用自制素材短测。正式发布后核对扩展 ZIP，开发版 CI 附件不应出现在 Releases。
 
 ## 中英文切换
@@ -35,7 +43,7 @@
 
 ## 实时转写
 
-`python tools/check.py` 会核对扩展 ZIP 中的识别线程、运行库与声明文件，并检查解压后的 WASM 摘要。[转写自动检查](tools/check-asr.js)使用合成采样和模拟 Worker，覆盖单声道转换、原始采样保留、末句定稿、连续录制、积压中断、时间轴边界和 TXT、SRT 排版。这些检查不需要模型。以下实录步骤需按 [README](README.md#实时转写) 准备模型。
+`python tools/check.py` 会核对扩展 ZIP 中的识别线程、运行库与声明文件，并检查解压后的 WASM 摘要。[转写自动检查](tests/check-asr.js)使用合成采样和模拟 Worker，覆盖单声道转换、原始采样保留、末句定稿、连续录制、积压中断、时间轴边界和 TXT、SRT 排版。这些检查不需要模型。以下实录步骤需按 [README](README.md#实时转写) 准备模型。
 
 1. 加载解压后的扩展，点击工具栏图标打开录制台。确认默认关闭转写时可以直接录制，不加载模型。开启后先选错误文件，确认无法用于识别，关闭开关即可继续普通录制。
 2. 分别导入验证版数据包和官方解压目录里的四份模型文件。尝试选中「记住模型」，刷新后重新开启，确认可离线加载。清除缓存、关闭后再开启，检查提示重新导入。浏览器禁用存储时应允许单次导入。

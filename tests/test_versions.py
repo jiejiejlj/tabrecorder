@@ -1,8 +1,8 @@
 """Version transitions used by dev, release candidates, stable builds and hotfixes."""
 import unittest
 
-from build import display_version
-from check import release_notes
+from tools.build import display_version
+from tools.check import release_notes
 
 
 class VersionTests(unittest.TestCase):

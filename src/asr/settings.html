@@ -1,0 +1,25 @@
+<section class="transcription">
+  <div class="flex">
+    <div class="caption">
+      <label for="transcribe" data-i18n="asr.title"></label>
+      <button type="button" popovertarget="asrHelp" data-i18n-aria-label="asr.help">?</button>
+    </div>
+    <input type="checkbox" role="switch" id="transcribe" autocomplete="off" aria-controls="modelOptions">
+  </div>
+  <div id="modelOptions" hidden>
+    <p class="minor" id="modelStatus" role="status"></p>
+    <div id="modelImport">
+      <p class="minor" data-i18n="asr.importHint"></p>
+      <label class="remember">
+        <input id="rememberModel" type="checkbox" autocomplete="off">
+        <span data-i18n="asr.remember"></span>
+      </label>
+      <input id="modelFiles" type="file" accept=".bin,.onnx,.txt" multiple hidden>
+      <div class="actions">
+        <button type="button" id="chooseModel" data-i18n="asr.import"></button>
+        <a href="https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-bilingual-zh-en-2023-02-16.tar.bz2" target="_blank" rel="noreferrer" data-i18n="asr.download"></a>
+      </div>
+    </div>
+    <button type="button" id="forgetModel" hidden data-i18n="asr.forget"></button>
+  </div>
+</section>

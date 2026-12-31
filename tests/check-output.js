@@ -1,7 +1,7 @@
 // 用合成采样和内存目录检查真实写入路径，无需浏览器或磁盘权限。
 import assert from 'node:assert/strict';
-import {createOutput} from '../extension/output/index.js';
-import {formatOf, wavHeader} from '../extension/output/wav.js';
+import {createOutput} from '../dist/extension/output/index.js';
+import {formatOf, wavHeader} from '../dist/extension/output/wav.js';
 
 const video = {ext:'webm', mime:'video/webm'};
 const clip = new Blob(['video'], {type:video.mime});

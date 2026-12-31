@@ -10,11 +10,12 @@
 
 ## 源码和构建
 
-- 本仓库只提供 Chrome 扩展。编辑 `extension/` 下的原生 JavaScript、HTML 和 CSS，保持源码目录可直接加载。延续已有的中文界面和文档风格。
+- 本仓库只提供 Chrome 扩展。在 [src/](src/) 按[录制台模块](docs/recorder.md)维护原生 JavaScript、HTML 片段与 CSS。构建工具放在 `tools/`，自动化测试放在 `tests/`。延续已有的中文界面和文档风格。
 - 录制由用户授权启动，仅处理选定标签页。保持本机处理，不引入遥测、远程脚本或额外采集。涉及权限、存储和数据处理时核对 [PRIVACY.md](PRIVACY.md)。
-- `extension/manifest.json` 的 `version` 始终为 `X.Y.Z`。开发版和候选版加 `version_name`，分别为 `X.Y.Z-dev`、`X.Y.Z-rc.N`，正式版移除此字段。执行 `python tools/build.py` 同步录制台版本、许可证和语言包，生成 `dist/tabrecorder-extension.zip`。不要手改 `extension/LICENSE`。提交同步后的差异，不提交 `dist/` 或录制素材。
-- 国际化逻辑集中在 [extension/i18n/](extension/i18n/)。按[国际化维护指南](docs/i18n.md)在 `extension/i18n/locales/*.json` 同步维护所有语言的界面文案，使用语义键和完整句子。切换语言仅更新文字。不要手改生成的 `extension/i18n/locales.generated.js` 或 `extension/_locales/`。改动界面后验证各语言和窄窗口。
-- 实时转写逻辑集中在 [extension/asr/](extension/asr/)，详见[转写维护指南](docs/asr.md)。只将有效 PCM 的副本交给本机识别线程。转写中断时继续录制并保留定稿。模型由用户导入，不随程序打包。
+- `src/manifest.json` 的 `version` 始终为 `X.Y.Z`。开发版和候选版加 `version_name`，分别为 `X.Y.Z-dev`、`X.Y.Z-rc.N`，正式版移除此字段。
+- 在仓库根目录执行 `python tools/build.py`，生成可供 Chrome 加载的 `dist/extension/` 和 `dist/tabrecorder-extension.zip`。开发时可加 `--watch` 自动重建，随后在 Chrome 中重新加载扩展。不要手改或提交 `dist/` 中的产物，不提交录制素材。
+- 国际化逻辑集中在 [src/i18n/](src/i18n/)。按[国际化维护指南](docs/i18n.md)在 `src/i18n/locales/*.json` 同步维护所有语言的界面文案，使用语义键和完整句子。切换语言仅更新文字。改动界面后验证各语言和窄窗口。
+- 实时转写逻辑集中在 [src/asr/](src/asr/)，详见[转写维护指南](docs/asr.md)。只将有效 PCM 的副本交给本机识别线程。转写中断时继续录制并保留定稿。模型由用户导入，不随程序打包。
 
 ## 验证
 

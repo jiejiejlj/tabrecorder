@@ -1,0 +1,30 @@
+<section class="controls panel flex" data-i18n-aria-label="app.controls">
+  <div class="folder">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>
+    <div class="destination">
+      <div>
+        <span class="caption">
+          <b data-i18n="storage.title"></b>
+          <button type="button" popovertarget="saveHelp" data-i18n-aria-label="help.save.label">?</button>
+        </span>
+        <span id="destination"></span>
+      </div>
+      <p class="minor" id="saveTip"></p>
+    </div>
+    <div class="actions" id="folderActions">
+      <button type="button" id="folder"></button>
+      <button id="unset" type="button" hidden data-i18n="storage.manual"></button>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="toggleMic" type="button" hidden></button>
+    <button id="extend" hidden data-i18n="timer.extend"></button>
+    <button id="untimed" hidden data-i18n="timer.cancel"></button>
+    <button type="button" popovertarget="recordHelp" data-i18n-aria-label="help.record.label">?</button>
+    <button id="start">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/></svg>
+      <span id="startLabel"></span>
+    </button>
+    <button id="stop" hidden disabled></button>
+  </div>
+</section>

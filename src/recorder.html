@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title data-i18n="app.title"></title>
+    <link rel="stylesheet" href="studio.css">
+    <link rel="icon" href="icons/icon32.png">
+  </head>
+  <body>
+    <main>
+      <!-- include: ui/header.html -->
+      <div class="layout">
+        <!-- include: settings/settings.html -->
+        <!-- include: ui/monitor.html -->
+        <!-- include: ui/controls.html -->
+      </div>
+      <!-- include: results/results.html -->
+      <details>
+        <summary data-i18n="help.firstUse.title"></summary>
+        <ol>
+          <li data-i18n="help.firstUse.extension"></li>
+          <li data-i18n="help.firstUse.play"></li>
+          <li data-i18n="help.firstUse.stop"></li>
+        </ol>
+      </details>
+      <footer class="minor" data-i18n="app.footer"></footer>
+    </main>
+    <!-- include: ui/help.html -->
+    <script type="module" src="recorder.js"></script>
+  </body>
+</html>

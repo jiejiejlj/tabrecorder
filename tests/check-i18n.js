@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {i18n} from '../extension/i18n/index.js';
-import {localePacks} from '../extension/i18n/locales.generated.js';
+import {i18n} from '../dist/extension/i18n/index.js';
+import {localePacks} from '../dist/extension/i18n/locales.generated.js';
 
-const root = new URL('../extension/', import.meta.url);
+const root = new URL('../dist/extension/', import.meta.url);
 const source = name => readFileSync(new URL(name, root), 'utf8');
 const base = localePacks.find(pack => pack.meta.locale === 'zh-CN').messages;
 const keys = Object.keys(base).sort();

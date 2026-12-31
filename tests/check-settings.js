@@ -1,6 +1,6 @@
 // 用最小的表单数据核对模式、预设、时长与分卷估算。
 import assert from 'node:assert/strict';
-import {estimate, initSettings, readSettings} from '../extension/settings/index.js';
+import {estimate, initSettings, readSettings} from '../dist/extension/settings/index.js';
 
 const mode = {value:'meeting'};
 const fields = {

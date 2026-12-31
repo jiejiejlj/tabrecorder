@@ -10,7 +10,7 @@ TabRecorder 是一款 Chrome 扩展，可以录制你指定的标签页，将有
 
 1. 使用桌面版 Chrome 116 或更新版本。[下载最新版扩展 ZIP](https://github.com/jiejiejlj/tabrecorder/releases/latest/download/tabrecorder-extension.zip)，解压到固定的文件夹。
 2. 打开 `chrome://extensions/`，开启「开发者模式」，点击「加载已解压的扩展程序」。
-3. 选择解压后直接包含 `manifest.json` 的文件夹。如果下载的是完整源码，选择其中的 **extension** 文件夹。
+3. 选择解压后直接包含 `manifest.json` 的文件夹。如果下载的是完整源码，请先[构建扩展](#开发与反馈)，再选择 `dist/extension/`。
 4. 打开浏览器工具栏的扩展菜单，将 TabRecorder 固定到工具栏。加载后保留这个目录。更新本地文件后，到扩展管理页点「重新加载」。
 
 上方链接指向最新正式版，历史版本见 [GitHub Releases](https://github.com/jiejiejlj/tabrecorder/releases)。想试用新功能，可在 [dev 的 CI 记录](https://github.com/jiejiejlj/tabrecorder/actions/workflows/ci.yml?query=branch%3Adev+event%3Apush)中打开最近一次成功的开发版构建，登录 GitHub 后下载 Artifacts 中的 `tabrecorder-dev-…`。附件保留 14 天。解压附件，再解压其中的 `tabrecorder-extension.zip`，按上方步骤加载扩展。
@@ -77,21 +77,24 @@ Use the language menu in the top right to switch between English and 简体中�
 
 ## 开发与反馈
 
-扩展由原生 JavaScript、HTML 和 CSS 组成，可以直接加载 `extension/` 开发。修改后，在扩展管理页点击「重新加载」，再打开录制台。用 Python 3.10 或更新版本运行 `python tools/build.py`，即可生成 `dist/tabrecorder-extension.zip`。录制时不需要 Python。
+从源码安装时，请使用 Python 3.10 或更新版本，在仓库根目录运行 `python tools/build.py`。在 Chrome 扩展管理页加载 **`dist/extension/`**。构建还会生成可分发的 `dist/tabrecorder-extension.zip`。录制时不需要 Python。
 
-推理使用随程序提供的 [sherpa-onnx WebAssembly](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.12.20)，第三方声明见 [NOTICES.txt](extension/asr/vendor/NOTICES.txt)。模型权重由使用者单独导入。普通构建不下载依赖。
+开发时编辑 `src/` 中的 JavaScript、HTML 和 CSS。可运行 `python tools/build.py --watch` 监听改动并自动重建。重建后在扩展管理页点击「重新加载」，再打开录制台。
+
+推理使用随程序提供的 [sherpa-onnx WebAssembly](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.12.20)，第三方声明见 [NOTICES.txt](src/asr/vendor/NOTICES.txt)。模型权重由使用者单独导入。普通构建不下载依赖。
 
 | 路径 | 内容 |
 | --- | --- |
 | [贡献指南](CONTRIBUTING.md) | 构建、验证和发布 |
 | [Git 工作流](docs/git-workflow-template.md) | 分支、提交和合并 |
 | [AGENTS.md](AGENTS.md) | Agent 开始任务前的检查项和项目约定 |
-| [extension/](extension) | Manifest V3 扩展，工具栏入口为 `launch.js`，录制台入口为 `recorder.js` |
+| [src/](src/) | Manifest V3 扩展源码，工具栏入口为 `launch.js`，录制台入口为 `recorder.js` |
 | [录制台模块](docs/recorder.md) | 录制设置、标签页采集、文件写入、历史结果和界面分工 |
-| [extension/i18n/](extension/i18n/) | 语言包、语言选择和文案更新逻辑 |
-| [extension/asr/](extension/asr/) | 本地模型加载、实时转写和字幕导出逻辑 |
-| [tools/build.py](tools/build.py) | 从扩展源码生成安装包 |
+| [src/i18n/](src/i18n/) | 语言包、语言选择和文案更新逻辑 |
+| [src/asr/](src/asr/) | 本地模型加载、实时转写和字幕导出逻辑 |
+| [tools/build.py](tools/build.py) | 组装页面、样式和语言包，生成扩展目录和 ZIP |
 | [tools/check.py](tools/check.py) | 检查模块依赖、录制行为、构建产物、版本号和更新记录 |
+| [tests/](tests/) | Python 和 JavaScript 自动化测试 |
 | [docs/i18n.md](docs/i18n.md) | 维护翻译、新增语言和验证切换效果 |
 | [docs/asr.md](docs/asr.md) | 维护转写会话、字幕时间轴和离线推理库 |
 | [assets/](assets) | 用本地演示素材录制的界面截图 |

@@ -1,0 +1,185 @@
+/* 主题与基础元素 */
+* { box-sizing: border-box; }
+:root {
+  --fg: #183b38;
+  --muted: #526d67;
+  --green: #0e6855;
+  --line: #d3e1d9;
+  --edge: #bfd3c9;
+  --paper: #f1f5f2;
+  --wash: #eef8f3;
+  --stage: #103b37;
+  --mono: Consolas, 'SFMono-Regular', monospace;
+  --gap: 14px;
+  --section: 15px;
+  --field: 36px;
+  --inset: 18px;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--fg);
+  font: 14px/1.5 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+}
+main {
+  max-width: 1150px;
+  padding: 13px 18px;
+  margin: auto;
+}
+h1, h2, p, figure { margin: 0; }
+h1 { font-size: 20px; line-height: 1.4; }
+h2, label[for=limit], label[for=output] { font-size: 15px; font-weight: 700; }
+small, .minor { color: var(--muted); font-size: 12px; }
+.mono { font-family: var(--mono); }
+svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* 共用的横向排列和间距 */
+header, header small, .name, .flex, .fileRow, .status, .panelTitle,
+.counter, .message, .folder, .actions, .files, button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header, .flex, .panelTitle, .files { justify-content: space-between; }
+.actions {
+  flex: none;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+/* 表单、按钮与键盘焦点 */
+[hidden] { display: none !important; }
+button, select, input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--edge);
+  background: white;
+  border-radius: 8px;
+  margin: 0;
+}
+button, select, input[type=checkbox], input[type=radio], summary { cursor: pointer; }
+button {
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+  text-decoration: none;
+  justify-content: center;
+}
+button:hover:enabled { filter: brightness(.95); }
+button:disabled, select:disabled, input:disabled { cursor: default; opacity: .6; }
+:focus-visible, .choice:has(:focus-visible) {
+  outline: 3px solid #d09130;
+  outline-offset: 2px;
+}
+select, input[type=number] {
+  width: 100%;
+  display: block;
+  margin-top: 4px;
+  height: var(--field);
+  padding: 0 7px;
+  color: var(--fg);
+  font-size: 13px;
+}
+select:enabled:hover { border-color: var(--green); }
+input[type=number] { font: 15px var(--mono); }
+input:invalid { border-color: #bd513e; }
+input[role=switch] {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: 36px;
+  height: 21px;
+  border: 0;
+  border-radius: 14px;
+  padding: 3px;
+  background: #7d938a;
+}
+input[role=switch]:checked { background: var(--green); justify-content: flex-end; }
+input[role=switch]::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+}
+
+/* 工作台布局和面板 */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(322px, 41%) minmax(0, 1fr);
+  gap: var(--gap) 17px;
+  margin: var(--gap) 0;
+}
+.panel, .stage { border-radius: 16px; min-width: 0; }
+.panel {
+  padding: var(--inset) 19px;
+  background: white;
+  border: 1px solid var(--line);
+}
+
+/* 折叠说明和页脚 */
+details {
+  padding: 6px 3px 15px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+summary { color: var(--green); font-weight: 600; }
+ol { margin: 10px 0 0 22px; padding: 0; }
+li { margin-top: 7px; }
+footer {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  margin-bottom: 9px;
+}
+
+@media (min-width: 672px) and (max-height: 850px) {
+  :root {
+    --gap: 10px;
+    --section: 9px;
+    --inset: 12px;
+  }
+  main { padding-top: 7px; }
+}
+
+@media (min-width: 672px) and (max-height: 710px) {
+  :root { --field: 30px; --section: 7px; }
+}
+
+@media (max-width: 900px) {
+  main { padding-inline: 12px; }
+  .layout { column-gap: 12px; }
+  select { padding-inline: 4px; }
+  .actions { gap: 6px; }
+}
+
+@media (max-width: 671px) {
+  main { max-width: 536px; padding-top: 10px; }
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  main { padding-inline: 6px; }
+  select { font-size: 12px; padding-inline: 2px; }
+  .actions { gap: 4px; }
+  button { padding-inline: 6px; }
+}
+
+@media (forced-colors: active) {
+  input[role=switch] { appearance: auto; }
+  input[role=switch]::before { display: none; }
+}

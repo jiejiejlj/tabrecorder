@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
-import {asrCore} from '../extension/asr/core.js';
-import {createTranscription} from '../extension/asr/index.js';
-import {i18n} from '../extension/i18n/index.js';
+import {asrCore} from '../dist/extension/asr/core.js';
+import {createTranscription} from '../dist/extension/asr/index.js';
+import {i18n} from '../dist/extension/i18n/index.js';
 
 const {files,remote_package_size:size}=asrCore.index;
 assert.equal(size,60142871);
@@ -39,7 +39,7 @@ assert.equal(asrCore.subtitles([first,last]),
  '1\r\n00:00:07,480 --> 00:00:10,470\r\n你好\r\n\r\n2\r\n00:00:10,470 --> 00:00:11,000\r\nHello\r\n');
 
 // 核对随包提供的 WASM 与固定上游版本一致。
-const vendor = new URL('../extension/asr/vendor/sherpa.js', import.meta.url);
+const vendor = new URL('../dist/extension/asr/vendor/sherpa.js', import.meta.url);
 const encoded=readFileSync(vendor,'utf8').match(/const sherpaGzip = '([^']+)'/)[1];
 const wasm=gunzipSync(Buffer.from(encoded,'base64'));
 assert.equal(createHash('sha256').update(wasm).digest('hex'),

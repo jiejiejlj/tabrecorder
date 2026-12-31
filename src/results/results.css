@@ -1,0 +1,79 @@
+/* 历史记录与逐场下载进度 */
+.result { margin-bottom: 16px; }
+.result h2 { font-size: 17px; }
+.result .minor { font-size: 13px; margin-top: 4px; }
+.result > .flex { flex-wrap: wrap; gap: 4px; }
+.recording {
+  position: relative;
+  border-top: 1px solid var(--line);
+  margin-top: 13px;
+  padding-top: 12px;
+}
+.recording details { padding: 0; color: var(--fg); }
+.recording summary { padding: 3px 90px 3px 0; font-variant-numeric: tabular-nums; }
+.sessionName { color: var(--fg); }
+.sessionInfo, .progress {
+  display: inline-block;
+  margin-left: 14px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.sessionInfo { color: var(--muted); }
+.progress {
+  background: var(--wash);
+  border-radius: 6px;
+  padding: 1px 8px;
+}
+.progress.waiting { color: #805016; background: #fff4df; }
+.recording .remove {
+  position: absolute;
+  top: 12px;
+  right: 0;
+  padding: 5px 8px;
+  border-color: transparent;
+  font-weight: 400;
+  color: var(--muted);
+}
+.recording .remove:hover { color: #a33728; background: #fff4ef; }
+
+/* 单个文件与预览播放器 */
+.pending .save {
+  border: 0;
+  color: white;
+  background: var(--green);
+}
+.files {
+  padding: 10px 13px;
+  flex-wrap: wrap;
+  background: #f5f8f6;
+  border-radius: 10px;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.files > div { min-width: 0; flex: 1; }
+.files .fileState { color: var(--green); }
+.pending .fileState { color: #805016; }
+.result video {
+  width: 100%;
+  max-height: 460px;
+  display: block;
+  margin-top: 13px;
+  background: #0b2928;
+  border-radius: 8px;
+}
+.result audio {
+  width: 100%;
+  margin-top: 12px;
+  display: block;
+}
+
+@media (max-width: 671px) {
+  .sessionName { display: inline-block; }
+  .sessionInfo { margin-left: 0; }
+  .files > div { flex-basis: 100%; }
+  .files .save { margin-left: auto; }
+}
+
+@media (max-width: 380px) {
+  .recording summary { padding-right: 78px; }
+}

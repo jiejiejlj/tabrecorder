@@ -1,6 +1,6 @@
 // 用模拟设备验证采集时序。PCM 处理器运行自制采样，不打开浏览器或申请权限。
 import assert from 'node:assert/strict';
-import {createCapture} from '../extension/capture/index.js';
+import {createCapture} from '../dist/extension/capture/index.js';
 
 class Track extends EventTarget {
  constructor(kind, settings = {}) {
@@ -19,7 +19,7 @@ globalThis.MediaStream = class {
 };
 const devices = {};
 Object.defineProperty(globalThis, 'navigator', {value:{mediaDevices:devices}, configurable:true});
-globalThis.chrome = {runtime:{getURL:path => new URL('../extension/' + path, import.meta.url)}};
+globalThis.chrome = {runtime:{getURL:path => new URL('../dist/extension/' + path, import.meta.url)}};
 
 let processor, recorder, tap;
 const contexts = [], gains = [];

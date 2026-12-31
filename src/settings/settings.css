@@ -1,0 +1,155 @@
+/* 工作模式 */
+.settings { align-self: start; }
+fieldset, legend {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+legend {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 11px;
+}
+.modes, .pair, .triple {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.choice {
+  display: grid;
+  position: relative;
+  justify-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 0 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.choice svg { width: 23px; height: 23px; }
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.choice:has(:enabled:not(:checked)):hover {
+  border-color: var(--edge);
+  background: #f5f8f6;
+}
+.choice:has(:checked) {
+  background: var(--wash);
+  color: var(--green);
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 .6px var(--green);
+}
+.choice:has(:checked)::after {
+  content: '✓';
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  font: bold 11px/14px sans-serif;
+  text-align: center;
+  background: var(--green);
+  color: white;
+  pointer-events: none;
+}
+.settings section { margin-top: var(--section); }
+
+/* 会议麦克风 */
+#meetingOptions {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--wash);
+}
+#meetingOptions:has(:checked) { background: #fff5e4; }
+#meetingOptions label { font-weight: 600; cursor: pointer; }
+#meetingOptions:has(:checked) p { color: #805016; }
+
+/* 预计输出 */
+.output {
+  padding: 12px 13px;
+  background: #f5f8f6;
+  border-radius: 10px;
+}
+.output .flex { flex-wrap: wrap; gap: 4px; }
+#estimate { font-size: 14px; color: var(--green); }
+#count::after { content: ' · '; }
+.fileRow { font-size: 13px; margin-top: 8px; }
+.fileRow .mono {
+  margin-inline-start: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.badge {
+  width: 46px;
+  text-align: center;
+  font: bold 12px/22px var(--mono);
+  border-radius: 5px;
+  background: #d8eee4;
+  color: var(--green);
+}
+#wavFile .badge { background: #e6eaf9; color: #485d97; }
+
+/* 音视频参数、定时和本机回放 */
+#videoOptions:not([hidden]) + #audioOptions, .general {
+  border-top: 1px solid var(--line);
+  padding-top: var(--section);
+}
+.pair, .triple { margin-top: 8px; }
+.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.triple { grid-template-columns: 1.14fr 1fr .86fr; }
+.pair > div, .triple > div, .triple label { min-width: 0; }
+.pair label, .triple label, .preset { color: var(--muted); font-size: 12px; }
+.preset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+#audioOptions > .flex { flex-wrap: wrap; row-gap: 4px; }
+.preset select, #limit, #output { margin: 0; height: min(var(--field), 34px); }
+#output { width: max(58%, 15em); }
+.preset select { width: auto; height: min(var(--field), 31px); }
+#limit { width: 49%; }
+.settings p { margin-top: 6px; line-height: 1.6; }
+#error { color: #a33728; }
+.quiet { font-weight: 600; margin-top: var(--section); }
+.quiet label { cursor: pointer; }
+#quietTip { margin-top: 4px; }
+
+@media (min-width: 672px) and (max-height: 850px) {
+  legend { margin-bottom: 7px; }
+  .choice { padding: 7px 0; gap: 4px; }
+  .output { padding: 8px 12px; }
+  .fileRow { margin-top: 5px; }
+  .pair, .triple { margin-top: 4px; }
+}
+
+@media (min-width: 672px) and (max-height: 710px) {
+  .choice { padding: 4px 0; gap: 1px; }
+  .output { padding: 6px 9px; }
+  .pair, .triple { margin-top: 2px; }
+  .settings p { margin-top: 3px; }
+}
+
+@media (max-width: 900px) {
+  .modes, .triple { gap: 6px; }
+  .choice { font-size: 12px; }
+}
+
+@media (max-width: 380px) {
+  .choice { padding-inline: 2px; }
+  #output { width: 65%; }
+  .pair { grid-template-columns: 1.15fr .85fr; gap: 6px; }
+  .triple { gap: 4px; }
+}
+
+@media (forced-colors: active) {
+  .choice:has(:checked) { outline: 2px solid Highlight; }
+}
