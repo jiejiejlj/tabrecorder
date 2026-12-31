@@ -86,7 +86,7 @@ Use the language menu in the top right to switch between English and 简体中�
 
 扩展由原生 JavaScript、HTML 和 CSS 组成，可以直接加载 `extension/` 开发。修改后，在扩展管理页点击「重新加载」，再打开录制台。用 Python 3.10 或更新版本运行 `python tools/build.py`，即可同步单文件版并在 `dist/` 生成发布文件。录制时不需要 Python。
 
-推理使用随程序提供的 [sherpa-onnx WebAssembly](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.12.20)，第三方声明见 [NOTICES.txt](extension/vendor/NOTICES.txt)。模型权重由使用者单独导入。维护推理库时使用 `python tools/vendor_asr.py <官方运行库归档路径>`，按脚本中的版本、摘要和 [转写验收步骤](TESTING.md#实时转写) 核对。普通构建不下载依赖。
+推理使用随程序提供的 [sherpa-onnx WebAssembly](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.12.20)，第三方声明见 [NOTICES.txt](extension/asr/vendor/NOTICES.txt)。模型权重由使用者单独导入。普通构建不下载依赖。
 
 | 路径 | 内容 |
 | --- | --- |
@@ -95,10 +95,12 @@ Use the language menu in the top right to switch between English and 简体中�
 | [AGENTS.md](AGENTS.md) | Agent 开始任务前的检查项和项目约定 |
 | [extension/](extension) | Manifest V3 扩展，包括工具栏入口、录制台和 PCM 音频处理模块 |
 | [extension/i18n/](extension/i18n/) | 扩展版和单文件版共用的语言包、语言选择和文案更新逻辑 |
+| [extension/asr/](extension/asr/) | 两个入口共用的本地模型加载、实时转写和字幕导出逻辑 |
 | [standalone/](standalone) | 可独立打开的 HTML 文件 |
 | [tools/build.py](tools/build.py) | 从扩展源码生成单文件 HTML 和扩展 ZIP |
 | [tools/check.py](tools/check.py) | 检查 JavaScript 语法、构建产物、版本号和更新记录 |
 | [docs/i18n.md](docs/i18n.md) | 维护翻译、新增语言和验证切换效果 |
+| [docs/asr.md](docs/asr.md) | 维护转写会话、字幕时间轴和离线推理库 |
 | [assets/](assets) | 用本地演示素材录制的界面截图 |
 
 提交 [Issue](https://github.com/jiejiejlj/tabrecorder/issues) 时请说明 Chrome 版本、系统、录制模式和复现步骤。请勿上传涉及他人隐私的录音、视频或截图。

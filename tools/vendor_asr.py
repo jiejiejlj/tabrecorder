@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import tarfile
 
-VENDOR = Path(__file__).resolve().parents[1] / "extension/vendor"
+VENDOR = Path(__file__).resolve().parents[1] / "extension/asr/vendor"
 ASSET = "sherpa-onnx-wasm-simd-v1.12.20-zh-en-asr-zipformer"
 SHA256 = "e889207cd6a84973cbc028c05115cdd778ae8e277867b83169644be5b3a63c53"
 

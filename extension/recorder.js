@@ -126,7 +126,7 @@ function estimate(c){
  const parts=c.wav&&timed?Math.ceil(wav/c.fmt.partBytes):Number(c.wav);
  const count=Number(c.video)+parts;
  const mediaCount=message(timed?'output.files':'output.formats',{count});
- show('count',$('transcribe').checked?()=>t('asr.count',{media:mediaCount()}):mediaCount);
+ show('count',transcription.enabled?()=>t('asr.count',{media:mediaCount()}):mediaCount);
  show('estimate',seconds>0?()=>t(timed?'output.total':'output.hourly',{size:size(video+wav)}):'output.unknown');
  show('videoSize',()=>seconds>0?size(video):'—');
  show('wavSize',()=>seconds>0?size(wav):'—');
@@ -238,7 +238,7 @@ function label(mode,headline,body){
 }
 function ready(c=config()){
  const can=capable&&(!c.video||c.types.length>0);
- transcription.sync();
+ transcription.setBusy(!!active);
  const running=!!active?.started;
  $('start').disabled=!!active||!can||!transcription.available||!(c.limit>0);
  $('start').hidden=running;
@@ -339,7 +339,7 @@ function addFile(entry,s,blob){
  show(button,message(s.handle?'results.copy':'results.download',{format:ext}));
  button.dataset.url=URL.createObjectURL(blob);
  entry.querySelector('.fileList').append(row);
- if(s.ext==='txt'||s.ext==='srt')return;
+ if(!s.mime.startsWith('audio/')&&!s.mime.startsWith('video/'))return;
  const player=document.createElement(s.wav?'audio':'video');
  player.controls=true;player.preload='none';player.playsInline=true;
  player.setAttribute('controlslist','nodownload');
@@ -348,7 +348,7 @@ function addFile(entry,s,blob){
  if(s.wav&&s.session.part>1)row.firstElementChild.append(player);
  else entry.querySelector('.players').append(player);
 }
-function addRecording(r,files,report){
+function addRecording(r,files,report,transcript){
  const entry=$('recording').content.firstElementChild.cloneNode(true);
  i18n.translate(entry);
  const {mode,mic,fmt}=r.c,date=r.date,count=files.length,duration=clock(r.frames/fmt.rate);
@@ -357,7 +357,7 @@ function addRecording(r,files,report){
  show(entry.querySelector('.sessionInfo'),()=>[duration,t('output.files',{count}),mic?t('results.mic'):''].filter(Boolean).join(' · '));
  show(entry.querySelector('.report'),report);
  show(entry.querySelector('.remove'),()=>t('results.removeLabel',{title:title()}),true);
- transcription.render(entry,r.transcript?.cues);
+ transcript?.render(entry);
  for(const {sink,blob} of files)addFile(entry,sink,blob);
  for(const group of $('recordings').querySelectorAll('details[open]'))group.open=false;
  $('recordings').prepend(entry);
@@ -470,13 +470,13 @@ function update(r,block){
  const frames=Math.min(r.c.limit*f.rate-r.frames,block.pcm.length/f.align);
  if(!(frames>0))return;
  r.frames+=frames;
- transcription.feed(r,block.pcm,frames);
+ const pcm=block.pcm.subarray(0,frames*f.align),seconds=r.frames/f.rate;
+ r.transcription?.feed(pcm,seconds);
  if(r.wav){
-  r.blocks.push(block.pcm.subarray(0,frames*f.align));
+  r.blocks.push(pcm);
   if(r.blocks.length>=10)commitBlocks(r);
  }
  if(peak>24/32768)r.sound=r.frames;
- const seconds=r.frames/f.rate;
  $('clock').textContent=clock(seconds);
  showSize((r.video?.n||0)+(r.wav?r.frames*f.align:0));
  const db=20*Math.log10(peak);
@@ -506,16 +506,9 @@ function reportText(messages){
  return ()=>messages.map(render).join(' ');
 }
 // 先完成媒体写入。若文件夹不可写，保留可手动下载的转写副本。
-async function addTextFiles(r,files,problems){
- const cues=r.transcript?.cues;
- if(!cues?.length)return;
- const exports=[
-  ['txt','text/plain',asrCore.plain(cues)],
-  ['srt','application/x-subrip',asrCore.subtitles(cues)]
- ];
- for(const [ext,mime,content] of exports){
-  const sink=new Sink(r,ext,mime);
-  const blob=new Blob([content],{type:mime+';charset=utf-8'});
+async function addTextFiles(r,transcript,files,problems){
+ for(const {ext,blob} of transcript.files){
+  const sink=new Sink(r,ext,blob.type);
   if(r.dir){
    try{
     await sink.open();
@@ -543,7 +536,7 @@ async function end(r,reason='reason.finished'){
  }
  await flushed;r.done=true;
  cleanup(r);
- const textDone=transcription.finish(r);
+ const textDone=r.transcription?.finish(r.frames/r.c.fmt.rate);
  if(r.wav)commitBlocks(r);
  const final=await Promise.allSettled(r.sinks.map(async s=>{
   if(!s.result)return s.close();
@@ -559,12 +552,12 @@ async function end(r,reason='reason.finished'){
    problems.push(()=>t('error.incomplete',{format,detail:t(key)}));
   }
  }
- await textDone;
- await addTextFiles(r,files,problems);
- const textStatus=r.transcript&&(r.transcript.problem||(!r.transcript.cues.length&&'asr.empty'));
+ const transcript=await textDone;
+ if(transcript)await addTextFiles(r,transcript,files,problems);
+ const textStatus=transcript?.status;
  const ok=files.length>0;
  const summary=problems.length?reportText(problems):r.dir?message('status.savedHint',{folder:r.dir.name}):'status.download';
- if(ok)addRecording(r,files,reportText([reason,...(r.sound?[]:['reason.silent']),...(textStatus?[textStatus]:[]),...problems]));
+ if(ok)addRecording(r,files,reportText([reason,...(r.sound?[]:['reason.silent']),...(textStatus?[textStatus]:[]),...problems]),transcript);
  show('previewTitle',ok?'preview.ended':'preview.failed');
  show('previewHint',ok?'preview.results':'preview.check');
  show('meterText','status.stopped');$('level').style.width='0%';showSize(r.sinks.reduce((a,s)=>a+s.n,0));
@@ -632,7 +625,7 @@ async function start(){
   if(r.mic&&r.mic.readyState!=='live')throw new RecorderError('error.micDisconnected');
   r.source.connect(r.node);r.node.connect(r.context.destination);
   r.rec?.start(2000);r.started=performance.now()||1;
-  transcription.begin(r);
+  r.transcription=transcription.begin(c.fmt);
   if(c.video){
    const preview=$('monitor');preview.muted=true;preview.srcObject=r.stream;preview.hidden=false;$('empty').hidden=true;
    preview.play().catch(()=>{});
@@ -681,5 +674,5 @@ $('toggleMic').onclick=()=>{
 $('start').onclick=start;$('stop').onclick=()=>end(active);
 window.addEventListener('beforeunload',e=>{if(active||$('recordings').querySelector('.pending')){e.preventDefault();e.returnValue=''}});
 $('mic').checked=false;
-const transcription=createTranscription();
+const transcription=createTranscription(()=>active?ready():settings());
 settings();

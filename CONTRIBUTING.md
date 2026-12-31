@@ -26,6 +26,10 @@
 
 新增语言只需增加一份 JSON 源文件并构建。将生成的 `extension/i18n/locales.generated.js`、`extension/_locales/` 和单文件版随源文件一起提交，详见[国际化维护指南](docs/i18n.md)。
 
+## 实时转写
+
+在 [extension/asr/](extension/asr/) 中维护模型加载、识别线程和字幕导出。模块分工与运行库更新步骤见[转写维护指南](docs/asr.md)。普通构建和自动检查无需下载模型。实录时按[验收步骤](TESTING.md#实时转写)在两个入口使用自制语音，检查末句、时间轴和转写中断后的媒体保存。
+
 ## 提交与合并
 
 按 [PR 模板](.github/pull_request_template.md)填写说明，标题写清改动效果。合并前核对差异，确认 **Build and check** 通过。压缩合并时用 PR 标题作为提交标题。

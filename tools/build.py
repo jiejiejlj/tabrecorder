@@ -11,8 +11,13 @@ EXT = ROOT / "extension"
 DIST = ROOT / "dist"
 LOCALE_BUNDLE = "i18n/locales.generated.js"
 I18N_SCRIPTS = (LOCALE_BUNDLE, "i18n/index.js")
-SCRIPTS = (*I18N_SCRIPTS, "asr-core.js", "asr.js", "recorder.js")
-ASR_FILES = ("asr-worker.js", "vendor/sherpa.js", "vendor/NOTICES.txt")
+ASR_CORE = "asr/core.js"
+ASR_SCRIPTS = (ASR_CORE, "asr/index.js")
+ASR_WORKER = "asr/worker.js"
+ASR_RUNTIME = "asr/vendor/sherpa.js"
+ASR_NOTICES = "asr/vendor/NOTICES.txt"
+ASR_FILES = (ASR_WORKER, ASR_RUNTIME, ASR_NOTICES)
+SCRIPTS = (*I18N_SCRIPTS, *ASR_SCRIPTS, "recorder.js")
 
 
 def read(name):
@@ -23,6 +28,12 @@ def replace_once(text, old, new):
     if text.count(old) != 1:
         raise ValueError(f"Expected one occurrence of {old!r}")
     return text.replace(old, new, 1)
+
+
+def asr_worker_source():
+    # A blob: worker cannot resolve relative imports. Inline its two local dependencies.
+    return replace_once(read(ASR_WORKER), "importScripts('core.js', 'vendor/sherpa.js');",
+                        read(ASR_CORE) + "\n" + read(ASR_RUNTIME))
 
 
 def standalone():
@@ -38,11 +49,8 @@ def standalone():
         "'data:text/javascript;charset=utf-8,' + encodeURIComponent("
         + json.dumps(processor, ensure_ascii=False) + ")",
     )
-    # The file: worker has no network access. Supply the same local code as the extension.
-    worker = replace_once(read("asr-worker.js"), "importScripts('asr-core.js','vendor/sherpa.js');",
-                          read("asr-core.js") + "\n" + read("vendor/sherpa.js"))
-    inline = json.dumps(worker, ensure_ascii=False).replace("<", r"\u003c")
-    code = replace_once(code, "chrome.runtime.getURL('asr-worker.js')",
+    inline = json.dumps(asr_worker_source(), ensure_ascii=False).replace("<", r"\u003c")
+    code = replace_once(code, f"chrome.runtime.getURL('{ASR_WORKER}')",
                         "URL.createObjectURL(new Blob([" + inline + "],{type:'text/javascript'}))")
     policy = (
         "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data:; "
@@ -51,7 +59,7 @@ def standalone():
         "base-uri 'none'; form-action 'none'"
     )
     icon = base64.b64encode((EXT / "icons/icon32.png").read_bytes()).decode("ascii")
-    notices = read("vendor/NOTICES.txt").replace("-->", "-- >")
+    notices = read(ASR_NOTICES).replace("-->", "-- >")
     page = replace_once(page, "<!doctype html>", "<!doctype html>\n<!--\n" + read("LICENSE") + "\n"
                         + notices + "\n-->")
     page = replace_once(page, '<link rel="stylesheet" href="studio.css">',

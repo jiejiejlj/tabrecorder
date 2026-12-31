@@ -5,7 +5,8 @@ import re
 import subprocess
 from zipfile import ZipFile
 
-from build import ASR_FILES, DIST, EXT, I18N_SCRIPTS, ROOT, SCRIPTS, build, read, version_numbers
+from build import (ASR_FILES, ASR_SCRIPTS, DIST, EXT, I18N_SCRIPTS, ROOT, SCRIPTS,
+                   asr_worker_source, build, read, version_numbers)
 
 
 def i18n_source():
@@ -33,6 +34,11 @@ def check_assets():
     subprocess.run(["node", "--check", "-"], input=scripts[0].encode("utf-8"), check=True)
     if i18n_source() not in scripts[0]:
         raise ValueError("Missing translations in standalone HTML")
+    # The embedded worker is a string literal, so checking the page alone misses syntax errors in it.
+    worker = asr_worker_source()
+    if "importScripts(" in worker or json.dumps(worker, ensure_ascii=False).replace("<", r"\u003c") not in scripts[0]:
+        raise ValueError("Expected a self-contained ASR worker in standalone HTML")
+    subprocess.run(["node", "--check", "-"], input=worker.encode(), check=True)
 
 
 def check_locales():
@@ -44,7 +50,7 @@ def check_locales():
 
 def check_asr():
     tests = (ROOT / "tools/check-asr.js").read_text(encoding="utf-8")
-    code = read("asr-core.js") + "\n" + tests
+    code = "\n".join(read(name) for name in ASR_SCRIPTS) + "\n" + tests
     subprocess.run(["node", "-"], cwd=EXT, input=code.encode(), check=True)
 
 
