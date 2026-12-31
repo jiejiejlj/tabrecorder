@@ -1,6 +1,6 @@
 'use strict';
 
-// 扩展按相对路径加载依赖，构建单文件版时由 tools/build.py 原地内嵌。
+// 依赖路径相对于扩展包中的 asr/worker.js。
 importScripts('core.js', 'vendor/sherpa.js');
 
 let engine, stream, format;

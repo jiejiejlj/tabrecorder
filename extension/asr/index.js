@@ -1,6 +1,6 @@
 'use strict';
 
-// 扩展版和单文件版共用的转写入口。模型可跨场次复用，每次录制单独保存文字和进度。
+// 模型可跨场次复用，每次录制单独保存文字和进度。
 function createTranscription(onChange) {
  const {show} = i18n;
  const $ = id => document.getElementById(id);
@@ -70,14 +70,9 @@ function createTranscription(onChange) {
   status('select', 'asr.failed');
  }
 
- // 扩展从本地路径启动 Worker，单文件版使用构建时内嵌的脚本。
+ // 从扩展包加载识别线程，忽略上一次加载留下的消息。
  function startWorker(pack, current, statusKey) {
-  const url = chrome.runtime.getURL('asr/worker.js');
-  try {
-   worker = new Worker(url);
-  } finally {
-   if (url.startsWith('blob:')) URL.revokeObjectURL(url);
-  }
+  worker = new Worker(chrome.runtime.getURL('asr/worker.js'));
   worker.onmessage = ({data}) => {
    if (current !== generation) return;
    if (data.type === 'error') return fail();

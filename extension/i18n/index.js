@@ -1,6 +1,6 @@
 'use strict';
 
-// 扩展版和单文件版共用此入口。翻译源文件在 locales/，维护步骤见 docs/i18n.md。
+// 翻译源文件在 locales/，维护步骤见 docs/i18n.md。
 const i18n = (() => {
  const storageKey = 'tabrecorder.locale';
  // 按语言代码索引语言包，并将别名映射到对应的语言代码。
@@ -20,7 +20,7 @@ const i18n = (() => {
   try {
    const saved = localStorage.getItem(storageKey);
    if (packs.has(saved)) return saved;
-  } catch {} // 本地文件或浏览器策略可能禁用存储。
+  } catch {} // 浏览器策略可能禁用存储。
   for (const preference of navigator.languages) {
    let tag;
    try { tag = new Intl.Locale(preference).baseName; } catch { continue; }

@@ -2,18 +2,18 @@
 
 **Pick a tab. We'll record it.**
 
-TabRecorder 可以录制你指定的 Chrome 标签页，将有声视频、独立 WAV 或两者保存到本机。适合留存已获许可的课程、产品演示和会议回放。开发版还可以在本机实时转写中英文语音，导出 TXT 文本和 SRT 字幕。
+TabRecorder 是一款 Chrome 扩展，可以录制你指定的标签页，将有声视频、独立 WAV 或两者保存到本机。适合留存已获许可的课程、产品演示和会议回放。开发版还可以在本机实时转写中英文语音，导出 TXT 文本和 SRT 字幕。
 
 **桌面版 Chrome** · **本机处理** · **无需服务器** · **[MIT](LICENSE)**
 
-## 选择使用方式
+## 安装 Chrome 扩展
 
-| 使用场景 | 操作 |
-| --- | --- |
-| 临时录一次 | [下载单文件版](https://github.com/jiejiejlj/tabrecorder/releases/latest/download/tabrecorder.html)，用桌面版 Chrome 打开。 |
-| 经常录制 | [下载扩展 ZIP](https://github.com/jiejiejlj/tabrecorder/releases/latest/download/tabrecorder-extension.zip)，解压到固定位置，再按下方步骤安装。 |
+1. 使用桌面版 Chrome 116 或更新版本。[下载最新版扩展 ZIP](https://github.com/jiejiejlj/tabrecorder/releases/latest/download/tabrecorder-extension.zip)，解压到固定的文件夹。
+2. 打开 `chrome://extensions/`，开启「开发者模式」，点击「加载已解压的扩展程序」。
+3. 选择解压后直接包含 `manifest.json` 的文件夹。如果下载的是完整源码，选择其中的 **extension** 文件夹。
+4. 打开浏览器工具栏的扩展菜单，将 TabRecorder 固定到工具栏。加载后保留这个目录。更新本地文件后，到扩展管理页点「重新加载」。
 
-上方链接始终指向最新正式版，历史版本见 [GitHub Releases](https://github.com/jiejiejlj/tabrecorder/releases)。想试用新功能，可在 [dev 的 CI 记录](https://github.com/jiejiejlj/tabrecorder/actions/workflows/ci.yml?query=branch%3Adev+event%3Apush)中打开最近一次成功的开发版构建，登录 GitHub 后下载 Artifacts 中的 `tabrecorder-dev-…`。附件保留 14 天。解压后可直接打开 HTML，或继续解压其中的扩展 ZIP。
+上方链接指向最新正式版，历史版本见 [GitHub Releases](https://github.com/jiejiejlj/tabrecorder/releases)。想试用新功能，可在 [dev 的 CI 记录](https://github.com/jiejiejlj/tabrecorder/actions/workflows/ci.yml?query=branch%3Adev+event%3Apush)中打开最近一次成功的开发版构建，登录 GitHub 后下载 Artifacts 中的 `tabrecorder-dev-…`。附件保留 14 天。解压附件，再解压其中的 `tabrecorder-extension.zip`，按上方步骤加载扩展。
 
 录制台顶部显示版本号。带 `-dev` 的是开发版，带 `-rc.1` 等后缀的是候选版。重要录制建议使用正式版。
 
@@ -21,23 +21,16 @@ TabRecorder 可以录制你指定的 Chrome 标签页，将有声视频、独立
 
 ## 切换语言 / Language
 
-在录制台右上角的语言菜单中选择「简体中文」或「English」。录制和回放都不会中断。首次打开时按浏览器偏好选择语言，未匹配时使用英文。扩展版和单文件版分别记住选择，移动本地文件或浏览器禁用存储后可能需要重选。
+在录制台右上角的语言菜单中选择「简体中文」或「English」。录制和回放都不会中断。首次打开时按浏览器偏好选择语言，未匹配时使用英文。浏览器允许本地存储时，扩展会记住你的选择。
 
 Use the language menu in the top right to switch between English and 简体中文, even while recording. Chrome controls the language of its own sharing and permission dialogs.
-
-## 安装 Chrome 扩展
-
-1. 使用桌面版 Chrome 116 或更新版本，建议选择较新的稳定版。把扩展 ZIP 解压到一个固定的文件夹。
-2. 打开 `chrome://extensions/`，开启「开发者模式」，点击「加载已解压的扩展程序」。
-3. 选择解压后直接包含 `manifest.json` 的文件夹。如果下载的是完整源码，选择其中的 **extension** 文件夹。
-4. 打开浏览器工具栏的扩展菜单，将 TabRecorder 固定到工具栏。加载后保留这个目录。更新本地文件后，到扩展管理页点「重新加载」。
 
 ## 第一次录制
 
 不确定参数怎么选时，把鼠标移到旁边的问号上查看说明。点击问号可固定说明，按 Esc 或点击空白处收起。
 
 1. 在同一 Chrome 个人资料中打开来源标签页，将播放器暂停在起点，保持播放器自身有声。
-2. 点击工具栏图标打开录制台，已打开时会切回原来的录制台。使用单文件版时，在同一个浏览器里打开下载的 HTML 即可。
+2. 点击工具栏图标打开录制台，已打开时会切回原来的录制台。
 3. 在左侧选「录屏」「录音」或「会议」，再查看保存内容和预计大小。录屏可另外保存 WAV，录音保存 WAV，会议可选择视频、WAV 或两者。语音建议先用 16 kHz、16 位、单声道。WAV 参数不改变视频音轨。
 4. 建议先选「试录 30 秒」。默认在停止后手动下载。长录制请先在底栏点「选择文件夹」，给浏览器授权写入专用文件夹。
 5. 点击底栏的「选择标签页并录制」，在 Chrome 共享框选择来源标签页并勾选共享标签页音频。不要选窗口或屏幕。看到右侧计时开始后播放内容，确认音量条有变化。
@@ -84,7 +77,7 @@ Use the language menu in the top right to switch between English and 简体中�
 
 ## 开发与反馈
 
-扩展由原生 JavaScript、HTML 和 CSS 组成，可以直接加载 `extension/` 开发。修改后，在扩展管理页点击「重新加载」，再打开录制台。用 Python 3.10 或更新版本运行 `python tools/build.py`，即可同步单文件版并在 `dist/` 生成发布文件。录制时不需要 Python。
+扩展由原生 JavaScript、HTML 和 CSS 组成，可以直接加载 `extension/` 开发。修改后，在扩展管理页点击「重新加载」，再打开录制台。用 Python 3.10 或更新版本运行 `python tools/build.py`，即可生成 `dist/tabrecorder-extension.zip`。录制时不需要 Python。
 
 推理使用随程序提供的 [sherpa-onnx WebAssembly](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.12.20)，第三方声明见 [NOTICES.txt](extension/asr/vendor/NOTICES.txt)。模型权重由使用者单独导入。普通构建不下载依赖。
 
@@ -94,10 +87,9 @@ Use the language menu in the top right to switch between English and 简体中�
 | [Git 工作流](docs/git-workflow-template.md) | 分支、提交和合并 |
 | [AGENTS.md](AGENTS.md) | Agent 开始任务前的检查项和项目约定 |
 | [extension/](extension) | Manifest V3 扩展，包括工具栏入口、录制台和 PCM 音频处理模块 |
-| [extension/i18n/](extension/i18n/) | 扩展版和单文件版共用的语言包、语言选择和文案更新逻辑 |
-| [extension/asr/](extension/asr/) | 两个入口共用的本地模型加载、实时转写和字幕导出逻辑 |
-| [standalone/](standalone) | 可独立打开的 HTML 文件 |
-| [tools/build.py](tools/build.py) | 从扩展源码生成单文件 HTML 和扩展 ZIP |
+| [extension/i18n/](extension/i18n/) | 语言包、语言选择和文案更新逻辑 |
+| [extension/asr/](extension/asr/) | 本地模型加载、实时转写和字幕导出逻辑 |
+| [tools/build.py](tools/build.py) | 从扩展源码生成安装包 |
 | [tools/check.py](tools/check.py) | 检查 JavaScript 语法、构建产物、版本号和更新记录 |
 | [docs/i18n.md](docs/i18n.md) | 维护翻译、新增语言和验证切换效果 |
 | [docs/asr.md](docs/asr.md) | 维护转写会话、字幕时间轴和离线推理库 |

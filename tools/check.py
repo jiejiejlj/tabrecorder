@@ -1,4 +1,4 @@
-"""Build and check both downloads without rewriting tracked files."""
+"""Build and check the Chrome extension ZIP without rewriting tracked files."""
 import argparse
 import json
 import re
@@ -6,11 +6,7 @@ import subprocess
 from zipfile import ZipFile
 
 from build import (ASR_FILES, ASR_SCRIPTS, DIST, EXT, I18N_SCRIPTS, ROOT, SCRIPTS,
-                   asr_worker_source, build, read, version_numbers)
-
-
-def i18n_source():
-    return "\n".join(read(name) for name in I18N_SCRIPTS)
+                   build, read, version_numbers)
 
 
 def check_assets():
@@ -21,36 +17,23 @@ def check_assets():
             "manifest.json", "recorder.html", *SCRIPTS, *ASR_FILES, "pcm-worklet.js", "studio.css", "LICENSE",
             *(path.relative_to(EXT).as_posix() for path in (EXT / "_locales").glob("*/messages.json")),
         }
+        if sorted(archive.namelist()) != sorted(required):
+            raise ValueError(f"Unexpected ZIP contents: {set(archive.namelist()) ^ required}")
         for name in sorted(required):
             if archive.read(name) != (EXT / name).read_bytes():
                 raise ValueError(f"Incorrect ZIP entry: {name}")
+        page = archive.read("recorder.html").decode("utf-8")
+        scripts = re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', page)
+        if tuple(scripts) != SCRIPTS:
+            raise ValueError(f"Unexpected recorder scripts or load order: {scripts}")
 
     for script in sorted(EXT.rglob("*.js")):
         subprocess.run(["node", "--check", script], check=True)
-    page = (DIST / "tabrecorder.html").read_text(encoding="utf-8")
-    scripts = re.findall(r"<script>(.*?)</script>", page, re.DOTALL)
-    if len(scripts) != 1 or "chrome.runtime." in scripts[0] or "<script src=" in page:
-        raise ValueError("Expected a single inline script independent of the extension")
-    subprocess.run(["node", "--check", "-"], input=scripts[0].encode("utf-8"), check=True)
-    if i18n_source() not in scripts[0]:
-        raise ValueError("Missing translations in standalone HTML")
-    # The embedded worker is a string literal, so checking the page alone misses syntax errors in it.
-    worker = asr_worker_source()
-    if "importScripts(" in worker or json.dumps(worker, ensure_ascii=False).replace("<", r"\u003c") not in scripts[0]:
-        raise ValueError("Expected a self-contained ASR worker in standalone HTML")
-    subprocess.run(["node", "--check", "-"], input=worker.encode(), check=True)
 
 
-def check_locales():
-    # Run the same locale selection and formatting code used by both pages.
-    tests = (ROOT / "tools/check-i18n.js").read_text(encoding="utf-8")
-    code = i18n_source() + "\n" + tests
-    subprocess.run(["node", "-"], cwd=EXT, input=code.encode(), check=True)
-
-
-def check_asr():
-    tests = (ROOT / "tools/check-asr.js").read_text(encoding="utf-8")
-    code = "\n".join(read(name) for name in ASR_SCRIPTS) + "\n" + tests
+def check_module(scripts, test_file):
+    tests = (ROOT / "tools" / test_file).read_text(encoding="utf-8")
+    code = "\n".join(read(name) for name in scripts) + "\n" + tests
     subprocess.run(["node", "-"], cwd=EXT, input=code.encode(), check=True)
 
 
@@ -86,8 +69,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     version = build(check=True)
     check_assets()
-    check_locales()
-    check_asr()
+    check_module(I18N_SCRIPTS, "check-i18n.js")
+    check_module(ASR_SCRIPTS, "check-asr.js")
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     notes = release_notes(text, version, args.tag, args.channel)
     if args.tag is not None:

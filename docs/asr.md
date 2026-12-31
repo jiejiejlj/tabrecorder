@@ -1,6 +1,6 @@
 # 维护本机实时转写
 
-扩展版和单文件版共用 [extension/asr/](../extension/asr/)。转写默认关闭。开启后使用录制台已有的音频，不单独申请采集权限。模型导入步骤见 [README](../README.md#实时转写)，缓存和数据处理见[隐私说明](../PRIVACY.md#可选的实时转写)。
+扩展的实时转写逻辑集中在 [extension/asr/](../extension/asr/)。转写默认关闭。开启后使用录制台已有的音频，不单独申请采集权限。模型导入步骤见 [README](../README.md#实时转写)，缓存和数据处理见[隐私说明](../PRIVACY.md#可选的实时转写)。
 
 | 修改内容 | 位置 |
 | --- | --- |
@@ -24,4 +24,4 @@
 
 普通构建直接使用仓库中的运行库。需要重新生成时，按 [tools/vendor_asr.py](../tools/vendor_asr.py) 指定的版本准备官方运行库归档，运行 `python tools/vendor_asr.py <官方运行库归档路径>`。脚本核对归档摘要后生成 `asr/vendor/sherpa.js`。升级时核对[第三方声明](../extension/asr/vendor/NOTICES.txt)和[自动检查](../tools/check-asr.js)中的 WASM 摘要。
 
-扩展直接加载 `asr/worker.js`，其中的 `importScripts` 路径相对 Worker 所在目录。[构建脚本](../tools/build.py)将依赖嵌入同一份 Worker 源码，再作为 Blob 写入单文件版。改动路径或加载方式后运行 `python tools/build.py`、`python tools/check.py` 和 `git diff --check`，再按[转写验收步骤](../TESTING.md#实时转写)分别测试解压后的扩展和本地 HTML。
+扩展直接加载 `asr/worker.js`，其中的 `importScripts` 路径相对 Worker 所在目录。[构建脚本](../tools/build.py)将识别线程、依赖脚本和第三方声明按原目录结构打入扩展 ZIP。改动路径或加载方式后运行 `python tools/build.py`、`python tools/check.py` 和 `git diff --check`，再按[转写验收步骤](../TESTING.md#实时转写)测试解压后的扩展。

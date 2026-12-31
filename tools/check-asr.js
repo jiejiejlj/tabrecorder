@@ -1,4 +1,4 @@
-// 执行与两个入口相同的模型清单、采样转换和字幕排版逻辑，无需下载模型。
+// 使用扩展的模型清单、采样转换和字幕排版逻辑，无需下载模型。
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {gunzipSync}=require('node:zlib');

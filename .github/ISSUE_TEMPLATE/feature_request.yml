@@ -17,7 +17,7 @@ body:
     id: outcome
     attributes:
       label: 你希望怎样操作，得到什么结果？
-      description: 如有需要，请注明适用于 Chrome 扩展、单文件版还是两者。
+      description: 请举例说明希望在扩展中如何完成这项操作。
     validations:
       required: true
   - type: textarea

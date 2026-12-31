@@ -19,13 +19,13 @@ jobs:
           persist-credentials: false
       - name: Verify the tag points to a mainline commit
         run: git rev-list --first-parent origin/main | grep -Fx "$(git rev-parse HEAD)"
-      - name: Check both downloads and prepare release notes
+      - name: Check the extension and prepare release notes
         run: python3 tools/check.py --channel stable --tag "$GITHUB_REF_NAME"
-      - name: Publish downloads
+      - name: Publish extension ZIP
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            dist/tabrecorder-extension.zip dist/tabrecorder.html \
+            dist/tabrecorder-extension.zip \
             --verify-tag --title "TabRecorder $GITHUB_REF_NAME · 页录" \
             --notes-file dist/release-notes.md

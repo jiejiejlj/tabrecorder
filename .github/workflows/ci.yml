@@ -20,7 +20,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python3 -m unittest discover -s tools
-      - name: Check the target branch and build both downloads
+      - name: Check the target branch and build the extension
         id: build
         run: |
           channel=stable
@@ -33,13 +33,11 @@ jobs:
           fi
           python3 tools/check.py --channel "$channel"
           echo "channel=$channel" >> "$GITHUB_OUTPUT"
-      - name: Upload development downloads
+      - name: Upload development extension ZIP
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && steps.build.outputs.channel == 'dev'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tabrecorder-dev-${{ github.sha }}
-          path: |
-            dist/tabrecorder-extension.zip
-            dist/tabrecorder.html
+          path: dist/tabrecorder-extension.zip
           if-no-files-found: error
           retention-days: 14

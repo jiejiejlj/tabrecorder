@@ -128,7 +128,6 @@
     "help.files.title": "Which files should I save?",
     "help.firstUse.extension": "Click the extension icon to return to this recorder. In the same browser, pause the source at the start and hide chats and notifications. Make a 30-second test recording to check the sound and picture.",
     "help.firstUse.play": "When you see “Recording”, start playback at normal speed and check the audio meter. Keep both tabs open and the player visible if possible. Avoid reloading, navigating away, muting the player or letting your computer sleep.",
-    "help.firstUse.standalone": "Open this file in desktop Chrome. In the same browser, pause the source at the start and hide chats and notifications. Make a 30-second test recording to check the sound and picture.",
     "help.firstUse.stop": "Pause the player before stopping the recording. If you chose a folder, wait for “Saved”. For manual downloads, download each file and check that it was saved before closing this page.",
     "help.firstUse.title": "First time recording?",
     "help.limit.label": "About recording time",

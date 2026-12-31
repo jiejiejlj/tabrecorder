@@ -7,16 +7,6 @@ body:
     attributes:
       value: |
         反馈会公开显示。请用自制素材复现，描述现象即可。请勿附上私人录音、视频、账号信息、会议链接或含敏感内容的截图。
-  - type: dropdown
-    id: entry
-    attributes:
-      label: 使用方式
-      options:
-        - Chrome 扩展
-        - 单文件 HTML
-        - 两者都有
-    validations:
-      required: true
   - type: input
     id: environment
     attributes:
